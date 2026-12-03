@@ -1,0 +1,4 @@
+# Astro puts a hash of the contents in every file name under /_astro/, so a changed file gets a
+# new name and these can be cached for good. The HTML and /img/ keep the default revalidation.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
