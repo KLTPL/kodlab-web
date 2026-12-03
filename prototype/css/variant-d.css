@@ -50,6 +50,9 @@
     }
 
     & .nav {
+      /* The fitted wordmark's line boxes reach up over the nav; keep the links on top. */
+      position: relative;
+      z-index: 1;
       display: flex;
       flex-wrap: wrap;
       justify-content: end;
