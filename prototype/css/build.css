@@ -15,6 +15,9 @@
   position: absolute;
   inline-size: 1px;
   block-size: 1px;
+  /* A <p> keeps its 1em margins even when absolute; at the end of the page they add a strip of
+     scrollable white below the footer. */
+  margin: -1px;
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
