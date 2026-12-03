@@ -1,6 +1,7 @@
 ---
 // The document shell. The page arrives as plain HTML: these styles only take effect once the
 // visitor clicks the link and src/scripts/build.js sets the build classes on <html>.
+import "../styles/fonts.css";
 import "../styles/build.css";
 import "../styles/built-base.css";
 import "../styles/site.css";
@@ -23,8 +24,6 @@ const { title, description } = Astro.props;
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <script>
       import "../scripts/main.js";
     </script>

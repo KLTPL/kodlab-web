@@ -6,34 +6,18 @@ import { refit } from './fit.js';
 import { mountPeek } from './peek.js';
 import { mountReveal } from './reveal.js';
 
-// Still served by Google Fonts. To do: self-host them, so the site makes no requests to Google (GDPR).
-const FONTS_URL = 'https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900'
-  + '&display=swap';
-
 /**
  * Fonts download while the visitor reads the raw page, so the build never waits on the network.
- * If they cannot load, the build still runs and the design falls back to system fonts.
+ * The @font-face rules live in src/styles/fonts.css. If the files cannot load, the build still
+ * runs and the design falls back to system fonts.
  */
 function loadFonts() {
-  const link = document.createElement('link');
-  link.rel = 'stylesheet';
-  link.href = FONTS_URL;
-  const loaded = new Promise((resolve) => {
-    link.addEventListener('load', resolve, { once: true });
-    link.addEventListener('error', () => {
-      console.warn('KodLab: web fonts unavailable, building with system fonts.');
-      resolve();
-    }, { once: true });
+  return Promise.all([
+    document.fonts.load('900 1em Archivo', 'KodLab'),
+    document.fonts.load('400 1em Archivo', 'Cześć ąęłńóśźż'),
+  ]).then(() => undefined, (error) => {
+    console.warn('KodLab: font load failed, building with system fonts.', error);
   });
-  document.head.append(link);
-  return loaded
-    .then(() => Promise.all([
-      document.fonts.load('900 1em Archivo', 'KodLab'),
-      document.fonts.load('400 1em Archivo', 'Cześć ąęłńóśźż'),
-    ]))
-    .then(() => undefined, (error) => {
-      console.warn('KodLab: font load failed, building with system fonts.', error);
-    });
 }
 
 const fontsReady = loadFonts();
