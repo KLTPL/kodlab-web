@@ -1,7 +1,7 @@
 /*
   The built design, part 3: Realizacje. Client sites as a giant index. Rows come into focus as they scroll
-  in, after 2020.works' catalogue (js/reveal.js). On hover, a framed screenshot of the site floats
-  just above the pointer (js/peek.js).
+  in, after 2020.works' catalogue (src/scripts/reveal.js). On hover, a framed screenshot of the site floats
+  just above the pointer (src/scripts/peek.js).
 */
 
 /* The preview only exists once the page is built; before that it stays out of the way. */
@@ -120,7 +120,7 @@
     & .work tbody th { order: -1; margin-block-end: 0.5rem; }
   }
 
-  /* The preview card. Its position and lean come from js/peek.js; its arrival from here. */
+  /* The preview card. Its position and lean come from src/scripts/peek.js; its arrival from here. */
   & .peek {
     --peek-w: clamp(16rem, 27vw, 28rem);
     --screen-h: calc((var(--peek-w) - 0.75rem) * 0.625);
@@ -220,7 +220,7 @@
 
 @keyframes browse { to { translate: 0 calc(-100% + var(--screen-h)); } }
 
-/* Entries waiting to come into focus (js/reveal.js). 2020.works' catalogue entrance, made stronger
+/* Entries waiting to come into focus (src/scripts/reveal.js). 2020.works' catalogue entrance, made stronger
    and slower: these rows are poster-sized type, and a 20 px nudge vanishes at that scale. The row
    lands on the spring while the focus pulls in slowly, so the blur stays visible for a moment. */
 :root.is-built .reveal {

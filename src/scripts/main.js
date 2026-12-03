@@ -6,7 +6,7 @@ import { refit } from './fit.js';
 import { mountPeek } from './peek.js';
 import { mountReveal } from './reveal.js';
 
-// Prototype only: production self-hosts these files (no requests to Google, GDPR).
+// Still served by Google Fonts. To do: self-host them, so the site makes no requests to Google (GDPR).
 const FONTS_URL = 'https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900'
   + '&display=swap';
 

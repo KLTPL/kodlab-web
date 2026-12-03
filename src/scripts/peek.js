@@ -2,7 +2,7 @@
 // pointer. It follows on a critically damped spring (damping 1, response 0.3 s: it trails a little
 // and never overshoots) and leans into horizontal motion around the pointer. Keyboard focus on a
 // row's link opens it over that row. Decorative: the row already says everything the card shows,
-// so the card is aria-hidden. Styles: css/site-work.css.
+// so the card is aria-hidden. Styles: src/styles/site-work.css.
 
 const RESPONSE = 0.3;
 const OMEGA = (2 * Math.PI) / RESPONSE;

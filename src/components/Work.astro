@@ -1,0 +1,28 @@
+---
+// Client sites as a giant index; src/scripts/peek.js adds the hover preview from `data-shot`.
+import { clients } from "../data/clients";
+---
+
+<section id="realizacje" aria-labelledby="realizacje-tytul">
+  <h2 id="realizacje-tytul">Strony, które zbudowałem dla innych.</h2>
+  <table class="work">
+    <caption>Strony dla klientów, od najnowszej</caption>
+    <thead>
+      <tr><th scope="col">Rok</th><th scope="col">Klient</th><th scope="col">Zakres</th><th scope="col">Adres</th><th scope="col">Status</th></tr>
+    </thead>
+    <tbody>
+      {
+        clients.map((client) => (
+          <tr class={client.offline ? "is-offline" : undefined} data-shot={client.shot}>
+            <td>{client.year}</td>
+            <th scope="row">{client.url ? <a href={client.url}>{client.name}</a> : client.name}</th>
+            <td>{client.scope}</td>
+            <td>{client.address}</td>
+            <td>{client.status}</td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+  <p class="note">Nazwy w&nbsp;obrysie: strony, które właściciele zastąpili nowymi albo wyłączyli.</p>
+</section>

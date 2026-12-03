@@ -1,0 +1,21 @@
+---
+import { lab } from "../data/lab";
+---
+
+<section id="lab" aria-labelledby="lab-tytul">
+  <h2 id="lab-tytul">Rzeczy, które buduję dla siebie.</h2>
+  <ul class="lab">
+    {
+      lab.map((project) => (
+        <li>
+          <h3><a href={project.href}>{project.title}</a></h3>
+          <p>{project.description}</p>
+          <p class="meta">
+            {project.meta}
+            {project.code && <a href={project.code}>Kod</a>}
+          </p>
+        </li>
+      ))
+    }
+  </ul>
+</section>

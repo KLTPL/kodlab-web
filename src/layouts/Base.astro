@@ -1,0 +1,35 @@
+---
+// The document shell. The page arrives as plain HTML: these styles only take effect once the
+// visitor clicks the link and src/scripts/build.js sets the build classes on <html>.
+import "../styles/build.css";
+import "../styles/built-base.css";
+import "../styles/site.css";
+import "../styles/site-slides.css";
+import "../styles/site-work.css";
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+---
+
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <script>
+      import "../scripts/main.js";
+    </script>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
