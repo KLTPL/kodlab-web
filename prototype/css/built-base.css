@@ -1,0 +1,23 @@
+/* Built-state basics shared by every variant. Gated on .is-built like the variants themselves. */
+
+.is-built {
+  @media (prefers-reduced-motion: no-preference) {
+    scroll-behavior: smooth;
+  }
+
+  /* The h1 receives focus after the build; it is a landmark, not a control. */
+  & [tabindex="-1"]:focus { outline: none; }
+
+  /* "Pokaż bez CSS" is an action, so it is a button, dressed as a link. */
+  & .unbuild {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--link, currentColor);
+    font: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: 0.06em;
+    text-underline-offset: 0.18em;
+    cursor: pointer;
+  }
+}

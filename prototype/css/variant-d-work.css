@@ -1,0 +1,237 @@
+/*
+  Variant D, part 3: Realizacje. Client sites as a giant index. Rows come into focus as they scroll
+  in, after 2020.works' catalogue (js/reveal.js). On hover, a framed screenshot of the site floats
+  just above the pointer (js/peek.js).
+*/
+
+/* The preview only ever exists in the built variant D; anywhere else it stays out of the way. */
+.peek { display: none; }
+
+[data-variant="d"].is-built {
+  /* The heading with the key to the outlines beside it, then the list across the full width. */
+  & #realizacje {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 17rem);
+    align-content: start;
+    gap: clamp(2.5rem, 6vw, 5rem) var(--pad);
+    background: var(--black);
+    color: var(--white);
+
+    & h2 {
+      max-inline-size: 14ch;
+      font-size: clamp(2.75rem, 1rem + 5.5vw, 6.75rem);
+      font-stretch: 125%;
+    }
+  }
+
+  & .work {
+    grid-column: 1 / -1;
+    inline-size: 100%;
+    border-collapse: collapse;
+  }
+
+  & .work :is(caption, thead) {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+
+  /* Year | name | scope, address and status stacked at the end. */
+  & .work tbody tr {
+    display: grid;
+    grid-template-columns: 4ch minmax(0, 1fr) minmax(10rem, auto);
+    grid-template-rows: repeat(3, auto);
+    align-items: center;
+    column-gap: var(--pad);
+    padding-block: 1.1rem;
+    border-block-start: 1px solid rgb(255 255 255 / 0.35);
+    cursor: default;
+  }
+
+  & .work tbody tr:last-child { border-block-end: 1px solid rgb(255 255 255 / 0.35); }
+
+  & .work tbody td {
+    grid-column: 3;
+    font-size: 0.875rem;
+    line-height: 1.35;
+    text-align: end;
+  }
+
+  & .work tbody td:first-child {
+    grid-column: 1;
+    grid-row: 1 / -1;
+    align-self: start;
+    text-align: start;
+  }
+
+  & .work tbody th {
+    grid-column: 2;
+    grid-row: 1 / -1;
+    font-size: clamp(1.75rem, 0.6rem + 3.8vw, 4.75rem);
+    font-weight: 900;
+    font-stretch: 112%;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    text-align: start;
+    overflow-wrap: anywhere;
+  }
+
+  /* Sites that are gone are drawn in outline only. */
+  & .work .is-offline th {
+    color: transparent;
+    -webkit-text-stroke: 1.5px var(--white);
+  }
+
+  /* The row under the pointer stays; the others step back, as the page did during the build. */
+  @media (hover: hover) {
+    & .work tbody tr > * { transition: opacity 0.3s ease; }
+    & .work tbody:has(tr:hover) tr:not(:hover) > * { opacity: 0.3; }
+  }
+
+  & #realizacje .note {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: end;
+    margin: 0;
+    font-size: 0.9375rem;
+    text-wrap: pretty;
+  }
+
+  /* Touch screens have no hover: each name carries a small still of its site instead. */
+  @media (hover: none) {
+    & .work tbody tr[style*="--shot"] th::before {
+      content: "";
+      display: inline-block;
+      inline-size: 4.5rem;
+      aspect-ratio: 16 / 10;
+      margin-inline-end: 0.75rem;
+      border: 2px solid var(--white);
+      border-radius: 0.375rem;
+      background: var(--shot) top / cover;
+      vertical-align: middle;
+    }
+  }
+
+  @media (width < 40rem) {
+    & #realizacje { grid-template-columns: minmax(0, 1fr); }
+    & #realizacje .note { grid-column: 1; grid-row: auto; }
+    & .work tbody tr { grid-template-columns: minmax(0, 1fr); }
+    & .work tbody :is(td, th),
+    & .work tbody td:first-child { grid-column: 1; grid-row: auto; text-align: start; }
+    & .work tbody th { order: -1; margin-block-end: 0.5rem; }
+  }
+
+  /* The preview card. Its position and lean come from js/peek.js; its arrival from here. */
+  & .peek {
+    --peek-w: clamp(16rem, 27vw, 28rem);
+    --screen-h: calc((var(--peek-w) - 0.75rem) * 0.625);
+    position: fixed;
+    inset: 0 auto auto 0;
+    z-index: 30;
+    display: block;
+    pointer-events: none;
+  }
+
+  /* Its bottom edge floats 1.25rem above the pointer; it grows out of the pointer and shrinks
+     back into it, and it leans around that same point. */
+  & .peek-card {
+    position: absolute;
+    inset-block-end: 1.25rem;
+    inset-inline-start: calc(var(--peek-w) / -2);
+    inline-size: var(--peek-w);
+    padding: 0.375rem;
+    border-radius: 0.875rem;
+    background: var(--white);
+    color: var(--black);
+    box-shadow: 0 1.5rem 3rem -1rem rgb(0 0 0 / 0.6);
+    transform-origin: 50% calc(100% + 1.25rem);
+    opacity: 0;
+    scale: 0.5;
+    transition: opacity 0.2s ease, scale 0.6s var(--spring);
+  }
+
+  & .peek[data-open] .peek-card {
+    opacity: 1;
+    scale: 1;
+  }
+
+  & .peek-stack { display: grid; }
+
+  & .peek-layer {
+    grid-area: 1 / 1;
+    opacity: 0;
+    filter: blur(6px);
+    transition: opacity 0.35s ease, filter 0.35s ease;
+  }
+
+  & .peek-layer[data-active] {
+    opacity: 1;
+    filter: none;
+  }
+
+  & .peek-screen {
+    block-size: var(--screen-h);
+    overflow: hidden;
+    border-radius: 0.5rem;
+    background: #ececec;
+    /* A hairline over the screenshot's edge, so a white site does not dissolve into the frame. */
+    outline: 1px solid rgb(0 0 0 / 0.12);
+    outline-offset: -1px;
+
+    & img {
+      display: block;
+      inline-size: 100%;
+      block-size: auto;
+    }
+  }
+
+  & .peek-missing {
+    display: grid;
+    place-items: center;
+    block-size: 100%;
+    margin: 0;
+    color: #767676;
+    font-size: 0.875rem;
+  }
+
+  & .peek-caption {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin: 0;
+    padding: 0.55rem 0.4rem 0.2rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.2;
+
+    & span:last-child { font-weight: 400; }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* While the card rests on a site, the site scrolls slowly by, as if someone were reading it. */
+  [data-variant="d"].is-built .peek-layer[data-active] img {
+    animation: browse var(--browse, 8s) 0.9s ease-in-out infinite alternate both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-variant="d"].is-built .peek-card { transition: opacity 0.2s ease; scale: 1; }
+}
+
+@keyframes browse { to { translate: 0 calc(-100% + var(--screen-h)); } }
+
+/* Entries waiting to come into focus (js/reveal.js). 2020.works' catalogue entrance, made stronger
+   and slower: these rows are poster-sized type, and a 20 px nudge vanishes at that scale. The row
+   lands on the spring while the focus pulls in slowly, so the blur stays visible for a moment. */
+[data-variant="d"].is-built .reveal {
+  transition:
+    opacity 0.9s cubic-bezier(0.4, 0, 0.2, 1),
+    filter 0.9s cubic-bezier(0.4, 0, 0.2, 1),
+    translate 0.9s var(--spring);
+
+  &:not(.is-seen) {
+    opacity: 0.3;
+    filter: blur(4px);
+    translate: 0 1.75rem;
+  }
+}

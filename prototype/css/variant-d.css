@@ -1,0 +1,126 @@
+/*
+  Variant D, "A+C": the chosen direction. Variant A's document hero, then variant C's posters, each
+  slide composed on its own. The fields are the browser's own link states: link blue, black, visited
+  purple, white, active red. Archivo's width axis carries the voice: condensed on the white
+  "document" slides, expanded on the coloured posters.
+  This file: tokens, the hero, what every slide shares, the footer. Slides: variant-d-slides.css.
+  The client list and its preview: variant-d-work.css.
+*/
+
+[data-variant="d"] {
+  --pad: clamp(1rem, 0.4rem + 2.6vw, 3rem);
+  --white: #fff;
+  --black: #000;
+  --blue: #0000ee;
+  --purple: #551a8b;
+  --red: #ee0000;
+  --link: var(--blue);
+  --sans: Archivo, "Arial Narrow", Arial, sans-serif;
+
+  /* Hero, build step 1 (typography): variant A, unchanged. */
+  &.is-typeset {
+    & .wordmark {
+      --fit: line;
+      margin: 0;
+      font: 900 6rem/0.8 var(--sans);
+      font-stretch: 62%;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      text-fit: grow per-line-all 2000%;
+      text-box: trim-both cap alphabetic;
+    }
+
+    & .lede {
+      max-inline-size: 13em;
+      font: 500 clamp(2rem, 1rem + 3vw, 4.5rem)/1.02 var(--sans);
+      letter-spacing: -0.02em;
+      text-wrap: balance;
+    }
+
+    & .status { font: 400 1rem/1.5 var(--sans); }
+  }
+
+  /* Hero, build step 2 (layout): variant A, unchanged. */
+  &.is-laid-out {
+    & .intro {
+      display: grid;
+      grid-template-rows: auto auto 1fr auto;
+      min-block-size: 100svh;
+      padding: var(--pad);
+    }
+
+    & .nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: end;
+      gap: 0.25rem 1.5rem;
+      margin-block-end: clamp(1.5rem, 4vw, 3.5rem);
+      font: 400 1rem/1.5 var(--sans);
+
+      & a { color: var(--blue); text-underline-offset: 0.2em; }
+    }
+
+    & .lede { margin: clamp(1.5rem, 3vw, 3rem) 0 0; }
+    & .status { margin: 2rem 0 0; }
+  }
+
+  &.is-built {
+    background: var(--white);
+    color: var(--black);
+    scroll-snap-type: y proximity;
+
+    & body { font: 400 1.125rem/1.45 var(--sans); }
+
+    & a {
+      color: inherit;
+      text-decoration-thickness: 0.08em;
+      text-underline-offset: 0.15em;
+    }
+
+    & a:hover { text-decoration-thickness: 0.16em; }
+    & .nav a { color: var(--blue); }
+
+    & :focus-visible {
+      outline: 3px solid currentColor;
+      outline-offset: 4px;
+    }
+
+    & :is(.intro, main > section, .footer) { scroll-snap-align: start; }
+
+    /* Every slide is at least one screen tall; each one lays itself out in variant-d-slides.css. */
+    & main > section {
+      min-block-size: 100svh;
+      padding: var(--pad);
+      overflow: clip;
+    }
+
+    & h2 {
+      margin: 0;
+      font-weight: 900;
+      line-height: 0.88;
+      letter-spacing: -0.02em;
+      text-wrap: balance;
+    }
+
+    /* Headings broken by hand: one span per line. */
+    & h2 > span { display: block; }
+
+    & .footer {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+      gap: 1rem var(--pad);
+      padding: var(--pad) var(--pad) 6rem;
+      background: var(--black);
+      color: var(--white);
+      font-size: 0.9375rem;
+
+      & p { margin: 0; }
+      & .unbuild { color: inherit; }
+    }
+
+    /* Long Polish words do not fit a phone at the widest setting: narrow the type instead. */
+    @media (width < 30rem) {
+      & :is(h2, h3, dt, .work th) { font-stretch: 100%; }
+    }
+  }
+}

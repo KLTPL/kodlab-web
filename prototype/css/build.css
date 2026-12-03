@@ -1,0 +1,245 @@
+/*
+  Build-time styles: the button, its wind-up, the ripple, and the view transitions that morph the
+  raw page into the design. Every visual rule is gated on a class or element that only JavaScript
+  adds, so the page a visitor lands on renders with the browser's default styles alone.
+*/
+
+:root {
+  /* Critically damped spring (damping ratio 1, response 0.4 s): settles in 0.6 s, never overshoots. */
+  --spring: linear(0, 0.06, 0.186, 0.329, 0.466, 0.584, 0.682, 0.76, 0.821, 0.868, 0.903, 0.929,
+    0.949, 0.963, 0.973, 0.981, 0.986, 0.99, 0.993, 0.995, 0.997, 0.998, 0.998, 0.999, 1);
+  --machine: ui-monospace, "SF Mono", "DejaVu Sans Mono", Menlo, Consolas, monospace;
+}
+
+.sr-only {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* While building: no scrolling; sizes may animate to and from `auto`. */
+.is-building {
+  overflow: hidden;
+  cursor: progress;
+  interpolate-size: allow-keywords;
+}
+
+/* Layout basics, switched on with the layout step. */
+.has-base {
+  & body { margin: 0; }
+  & *, & *::before, & *::after { box-sizing: border-box; }
+}
+
+/* 1. The link turns out to be a button: a pill grows out from behind its text. */
+.trigger.is-button {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  /* 44 px tall. The negative margin cancels the padding in the line, so the pill grows out around
+     the label and the label itself never moves. */
+  margin-block: -0.875em;
+  padding: 0.875em 1.4em;
+  overflow: clip;
+  border-radius: 999px;
+  background-color: #0000ee;
+  color: #fff;
+  font: 600 1rem/1 Archivo, system-ui, sans-serif;
+  white-space: nowrap;
+  text-decoration-color: transparent;
+  cursor: progress;
+  transition:
+    padding calc(0.6s * var(--ts, 1)) var(--spring),
+    margin calc(0.6s * var(--ts, 1)) var(--spring),
+    inline-size calc(0.6s * var(--ts, 1)) var(--spring),
+    background-color calc(0.25s * var(--ts, 1)),
+    color calc(0.2s * var(--ts, 1)),
+    text-decoration-color calc(0.15s * var(--ts, 1));
+}
+
+/* 2. Wind-up: the button closes into a circle and a ring inside it spins up until it closes. */
+.trigger.is-spinning {
+  inline-size: 2.75em;
+  padding-inline: 0;
+  color: transparent;
+}
+
+.ring {
+  position: absolute;
+  inset: 0;
+  rotate: -90deg;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-dasharray: 0 100;
+}
+
+/* While the button winds up, the rest of the page steps back. */
+.is-winding .intro > :not(.trigger-row) {
+  opacity: 0.2;
+  transition: opacity calc(0.5s * var(--ts, 1)) ease;
+}
+
+/* 3. Release: one thin ring of link blue travels out from the button across the page. */
+@property --r {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+.ripple {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+  background: radial-gradient(circle at var(--x) var(--y),
+    #0000 calc(var(--r) - 1.5px), rgb(0 0 238 / 0.55) var(--r), #0000 calc(var(--r) + 1.5px));
+}
+
+/*
+  4. The morphs. Each hero element is a shared element: it glides from its old box to its new one
+  on the spring while the old rendering blurs out and the new one comes into focus. Under reduced
+  motion nothing is named, so each step is a plain cross-fade of the whole page.
+*/
+@media (prefers-reduced-motion: no-preference) {
+  .is-building {
+    & .wordmark { view-transition-name: wordmark; }
+    & .nav { view-transition-name: nav; }
+    & .lede { view-transition-name: lede; }
+    & .status { view-transition-name: status; }
+
+    /* Text boxes hug their text, so a growing word scales instead of stretching. */
+    &:not(.is-typeset) .wordmark,
+    & .status { inline-size: fit-content; }
+
+    /* Last step: only the status line changes; everything else stays still instead of cross-fading. */
+    &.is-finishing :is(.wordmark, .nav, .lede) { view-transition-name: none; }
+  }
+
+  /* Everything unnamed (the empty button row, the ripple) swaps without a cross-fade. */
+  ::view-transition-old(root) { display: none; }
+  ::view-transition-new(root) { animation: none; }
+}
+
+/* The skip button stays clickable through the transition overlay. */
+::view-transition { pointer-events: none; }
+
+::view-transition-group(*) {
+  animation-duration: calc(0.6s * var(--ts, 1));
+  animation-timing-function: var(--spring);
+}
+
+/* plus-lighter: the UA sets it through `animation-name`, which the rules below replace. Without it,
+   two half-transparent renderings of the same text add up to grey instead of black. */
+::view-transition-old(*),
+::view-transition-new(*) {
+  mix-blend-mode: plus-lighter;
+  animation-duration: calc(0.45s * var(--ts, 1));
+  animation-timing-function: ease;
+}
+
+::view-transition-old(*) { animation-name: blur-out; }
+::view-transition-new(*) { animation-name: blur-in; }
+
+/* Reduced motion: the raw page and the built one simply cross-fade, briefly. */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) { animation-duration: 0.3s; }
+}
+
+/* Paragraphs reflow between steps: keep each rendering at its own size instead of scaling it. */
+::view-transition-old(lede),
+::view-transition-new(lede),
+::view-transition-old(status),
+::view-transition-new(status),
+::view-transition-new(nav) {
+  inline-size: auto;
+  block-size: auto;
+}
+
+/* The navigation drops in from the top edge it ends up on. */
+::view-transition-new(nav) { animation-name: drop-in; }
+
+/* The status line narrates the build: each new line rolls up into place. */
+::view-transition-image-pair(status) { overflow: clip; }
+::view-transition-old(status) { animation-name: roll-out; }
+::view-transition-new(status) { animation-name: roll-in; }
+
+/* Reading order: each element follows the one before it by a beat. */
+::view-transition-group(lede) { animation-delay: calc(60ms * var(--ts, 1)); }
+::view-transition-group(status) { animation-delay: calc(120ms * var(--ts, 1)); }
+
+@keyframes blur-out { to { opacity: 0; filter: blur(6px); } }
+@keyframes blur-in { from { opacity: 0; filter: blur(6px); } }
+@keyframes drop-in { from { opacity: 0; translate: 0 -0.75rem; filter: blur(6px); } }
+@keyframes roll-out { to { opacity: 0; translate: 0 -100%; } }
+@keyframes roll-in { from { opacity: 0; translate: 0 100%; } }
+
+/* Skip control: quiet, out of the way, and keyboard reachable. */
+.build-skip {
+  position: fixed;
+  inset-inline-end: 1rem;
+  inset-block-end: 1rem;
+  z-index: 40;
+  padding: 0.75rem 1.1rem;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.06);
+  color: #000;
+  font: 500 0.8125rem/1 Archivo, system-ui, sans-serif;
+  cursor: pointer;
+  animation: appear calc(0.3s * var(--ts, 1)) calc(0.4s * var(--ts, 1)) both;
+
+  &:hover { background: rgb(0 0 0 / 0.1); }
+
+  &:focus-visible {
+    outline: 2px solid #0000ee;
+    outline-offset: 3px;
+  }
+
+  /* Once the layout lands, a corner may hold content (variant C's lede) and the end is a second
+     away: the control steps aside. Esc still skips. */
+  .is-laid-out & {
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity calc(0.2s * var(--ts, 1)), visibility 0s calc(0.2s * var(--ts, 1));
+  }
+}
+
+@keyframes appear { from { opacity: 0; } }
+
+/* PROTOTYPE ONLY: variant switcher. */
+.proto-bar:not([hidden]) {
+  position: fixed;
+  inset-block-end: 1rem;
+  inset-inline-start: 50%;
+  translate: -50% 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: 999px;
+  background: #1d1d1f;
+  color: #fff;
+  font: 500 0.8125rem/1 var(--machine);
+  box-shadow: 0 0.5rem 2rem rgb(0 0 0 / 0.35);
+
+  & button {
+    padding: 0.6rem 0.9rem;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  & button:hover { background: rgb(255 255 255 / 0.14); }
+  & button:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
+  & output { min-inline-size: 13ch; padding-inline: 0.5rem; text-align: center; }
+}

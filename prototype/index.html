@@ -1,0 +1,146 @@
+<!doctype html>
+<!--
+  PROTOTYPE (throwaway). Question: what should the KodLab site look like once it has "built itself"?
+  One HTML document, four built-state variants: ?variant=a (Dokument), b (Indeks), c (Plakat), and
+  d (A+C, the chosen direction and the default).
+  ?speed=0.25 slows the build down for inspection. Run: python3 -m http.server 4173 -d prototype
+-->
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KodLab – strony internetowe, Kacper Lebiedziński</title>
+<meta name="description" content="KodLab Kacper Lebiedziński. Projektuję, koduję i utrzymuję strony oraz aplikacje internetowe.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="css/build.css">
+<link rel="stylesheet" href="css/built-base.css">
+<link rel="stylesheet" href="css/variant-a.css">
+<link rel="stylesheet" href="css/variant-b.css">
+<link rel="stylesheet" href="css/variant-c.css">
+<link rel="stylesheet" href="css/variant-d.css">
+<link rel="stylesheet" href="css/variant-d-slides.css">
+<link rel="stylesheet" href="css/variant-d-work.css">
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<header class="intro">
+  <nav class="nav" aria-label="Sekcje strony" hidden>
+    <a href="#oferta">Oferta</a>
+    <a href="#realizacje">Realizacje</a>
+    <a href="#lab">Lab</a>
+    <a href="#o-mnie">O mnie</a>
+    <a href="#kontakt">Kontakt</a>
+  </nav>
+  <h1 class="wordmark"><span>Kod</span><span>Lab</span></h1>
+  <p class="lede">Cześć, jestem Kacper. Robię strony internetowe.</p>
+  <p class="status">Ta jeszcze nie jest gotowa.</p>
+  <p class="trigger-row"><a class="trigger" href="#strona">Zbuduj ją</a></p>
+</header>
+
+<div id="strona" hidden="until-found">
+<main>
+  <section id="oferta" aria-labelledby="oferta-tytul">
+    <h2 id="oferta-tytul"><span>Jedna osoba</span> <span>od projektu</span> <span>po publikację.</span></h2>
+    <dl class="services">
+      <div>
+        <dt>Strony internetowe</dt>
+        <dd>Wizytówki, strony firm i&nbsp;usług, landing page. Szybkie, wygodne na telefonie i&nbsp;przygotowane pod Google.</dd>
+      </div>
+      <div>
+        <dt>Aplikacje webowe</dt>
+        <dd>Rezerwacje, panele klienta i&nbsp;narzędzia na miarę. Frontend, backend i&nbsp;baza danych.</dd>
+      </div>
+      <div>
+        <dt>Opieka po starcie</dt>
+        <dd>Domena, hosting, aktualizacje i&nbsp;nowe funkcje. Piszesz do jednej osoby.</dd>
+      </div>
+    </dl>
+  </section>
+
+  <section id="realizacje" aria-labelledby="realizacje-tytul">
+    <h2 id="realizacje-tytul">Strony, które zbudowałem dla innych.</h2>
+    <!-- data-shot: a full-page screenshot for the hover preview (js/peek.js), phone numbers and
+         e-mail addresses blurred out. Gone sites are captured from their repos' dev servers. -->
+    <table class="work">
+      <caption>Strony dla klientów, od najnowszej</caption>
+      <thead>
+        <tr><th scope="col">Rok</th><th scope="col">Klient</th><th scope="col">Zakres</th><th scope="col">Adres</th><th scope="col">Status</th></tr>
+      </thead>
+      <tbody>
+        <tr data-shot="img/work/optihalpark.webp"><td>2026</td><th scope="row">OptiQuest HalPark</th><td>Strona inwestycji</td><td>optihalpark.pl</td><td>W&nbsp;budowie</td></tr>
+        <tr data-shot="img/work/optiproestate.webp"><td>2026</td><th scope="row">OptiQuest ProEstate</th><td>Strona firmowa</td><td>optiproestate.pl</td><td>W&nbsp;budowie</td></tr>
+        <tr data-shot="img/work/srubyolawa.webp"><td>2026</td><th scope="row"><a href="https://srubyolawa.pl">Śrub-Tech</a></th><td>Strona sklepu</td><td>srubyolawa.pl</td><td>Online</td></tr>
+        <tr class="is-offline" data-shot="img/work/meeligo.webp"><td>2026</td><th scope="row">Meeligo</th><td>Strona firmowa</td><td>meeligo.pl</td><td>Zastąpiona</td></tr>
+        <tr class="is-offline" data-shot="img/work/ftmrobots.webp"><td>2023</td><th scope="row">FTM Robots</th><td>Strona firmowa</td><td>ftmrobots.pl</td><td>Zastąpiona</td></tr>
+        <tr class="is-offline" data-shot="img/work/certdom.webp"><td>2023</td><th scope="row">CertDOM</th><td>Strona usługowa</td><td>tanieswiadectwaenergetyczne.pl</td><td>Wyłączona</td></tr>
+      </tbody>
+    </table>
+    <p class="note">Nazwy w&nbsp;obrysie: strony, które właściciele zastąpili nowymi albo wyłączyli.</p>
+  </section>
+
+  <section id="lab" aria-labelledby="lab-tytul">
+    <h2 id="lab-tytul">Rzeczy, które buduję dla siebie.</h2>
+    <ul class="lab">
+      <li>
+        <h3><a href="https://kltpl-chess-game.vercel.app">Szachy online</a></h3>
+        <p>Gra w&nbsp;szachy online, pisana ręcznie od zera w&nbsp;latach 2022–2024.</p>
+        <p class="meta">TypeScript. <a href="https://github.com/KLTPL/chess-game">Kod</a></p>
+      </li>
+      <li>
+        <h3><a href="https://github.com/KLTPL/hexonator-rl">Hexonator RL</a></h3>
+        <p>Gra w&nbsp;hex online z&nbsp;modelem uczenia ze wzmocnieniem.</p>
+        <p class="meta">TypeScript.</p>
+      </li>
+      <li>
+        <h3><a href="https://graph-algorithms-visualisation.web.app/">Algorytmy grafowe</a></h3>
+        <p>Wizualizacja pokazująca, jak działają różne algorytmy grafowe.</p>
+        <p class="meta">TypeScript. <a href="https://github.com/KLTPL/graph-algorithms-visualisation">Kod</a></p>
+      </li>
+      <li>
+        <h3><a href="https://github.com/KLTPL/Dotknij-obrazu">Dotknij obrazu</a></h3>
+        <p>Niewidomi poznają obraz dotykiem: obiekt pod palcem gra swój dźwięk, krawędzie wibrują, a&nbsp;podwójne stuknięcie czyta opis.</p>
+        <p class="meta">BEST Hacks 2026, Code For Culture.</p>
+      </li>
+      <li>
+        <h3><a href="https://github.com/KLTPL/Pamiec-na-zywo">Pamięć na żywo</a></h3>
+        <p>Seniorzy opowiadają o&nbsp;przeszłości, a&nbsp;ekran pokazuje pasujące archiwalne zdjęcia Wrocławia z&nbsp;lat 1945–1980.</p>
+        <p class="meta">BEST Hacks 2026.</p>
+      </li>
+      <li>
+        <h3><a href="https://hydrosoil.kodlab.pl">HydroSoil</a></h3>
+        <p>Analiza nawodnienia pól uprawnych i&nbsp;podpowiedzi, jak poprawić retencję gleby.</p>
+        <p class="meta">Python, HackNation 2026. <a href="https://github.com/KLTPL/HydroSoil-hacknation2026">Kod</a></p>
+      </li>
+    </ul>
+  </section>
+
+  <section id="o-mnie" aria-labelledby="o-mnie-tytul">
+    <h2 id="o-mnie-tytul"><span>Strony</span> <span>robię od</span> <span>podstawówki.</span></h2>
+    <div class="about">
+      <p>Nazywam się Kacper Lebiedziński. Studiuję Informatykę Algorytmiczną na Politechnice Wrocławskiej i&nbsp;jestem fullstack developerem w&nbsp;kole naukowym Solvro.</p>
+      <p>KodLab to moja jednoosobowa firma. Rozmawiasz bezpośrednio ze mną, od pierwszego szkicu po publikację i&nbsp;opiekę.</p>
+      <p>Na co dzień piszę w&nbsp;TypeScripcie: Next.js, NestJS, Astro, React, PostgreSQL, Docker.</p>
+    </div>
+  </section>
+
+  <section id="kontakt" aria-labelledby="kontakt-tytul">
+    <h2 id="kontakt-tytul"><span>Zbudujmy</span> <span>Twoją stronę.</span></h2>
+    <p>Napisz w&nbsp;kilku zdaniach, czego potrzebujesz.</p>
+    <p class="email"><a href="mailto:kontakt@kodlab.pl">kontakt@kodlab.pl</a></p>
+    <ul class="elsewhere">
+      <li><a href="https://www.linkedin.com/in/kacper-lebiedzinski-kodlab/">LinkedIn</a></li>
+      <li><a href="https://github.com/KLTPL">GitHub</a></li>
+    </ul>
+  </section>
+</main>
+
+<footer class="footer">
+  <p>KodLab Kacper Lebiedziński<br>NIP 9121955375</p>
+  <p>Bez ciasteczek i&nbsp;śledzenia.</p>
+  <p><a href="https://github.com/KLTPL/kodlab-web">Kod tej strony</a></p>
+  <p><button type="button" class="unbuild" hidden>Pokaż bez CSS</button></p>
+</footer>
+</div>
+</body>
+</html>

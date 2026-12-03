@@ -1,0 +1,292 @@
+/*
+  Variant B, "Indeks": the site as an index of entries, closest to the 2020.works reference.
+  Monospace text on the right; condensed Archivo statements pinned in the left column while
+  their section scrolls past. Catalogue numbers and a table of contents carry the order.
+*/
+
+[data-variant="b"] {
+  --pad: clamp(1rem, 0.4rem + 2.6vw, 3rem);
+  --ink: #000;
+  --paper: #fff;
+  --link: #0000ee;
+  --visited: #551a8b;
+  --active: #ee0000;
+  --sans: Archivo, "Arial Narrow", Arial, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+  --cols: minmax(0, 5fr) minmax(0, 7fr);
+
+  /* Hero, build step 1 (typography): typefaces, sizes and measure, still in the raw document flow. */
+  &.is-typeset {
+    & .wordmark {
+      --fit: line;
+      margin: 0;
+      font: 900 4rem/0.8 var(--sans);
+      font-stretch: 62%;
+      white-space: nowrap;
+      text-fit: grow per-line-all 2000%;
+      text-box: trim-both cap alphabetic;
+    }
+
+    & .lede {
+      max-inline-size: 26ch;
+      font: 400 clamp(1.25rem, 1rem + 1vw, 2rem)/1.35 var(--mono);
+    }
+
+    & .status { font: 400 0.875rem/1.5 var(--mono); }
+  }
+
+  /* Hero, build step 2 (layout): two columns, and the navigation appears. */
+  &.is-laid-out {
+    & .intro {
+      display: grid;
+      grid-template-columns: var(--cols);
+      grid-template-rows: auto 1fr auto;
+      column-gap: var(--pad);
+      min-block-size: 100svh;
+      padding: var(--pad);
+    }
+
+    /* The navigation reads as a table of contents: name, dot leader, section number. */
+    & .nav {
+      grid-column: 2;
+      grid-row: 1;
+      display: grid;
+      counter-reset: toc;
+      font: 400 1rem/2 var(--mono);
+
+      & a {
+        display: flex;
+        gap: 1ch;
+        color: var(--link);
+        text-decoration: none;
+        counter-increment: toc;
+      }
+
+      & a::before {
+        content: "";
+        flex: 1;
+        order: 1;
+        margin-block-end: 0.55em;
+        border-block-end: 1px dotted currentColor;
+      }
+
+      & a::after {
+        content: counter(toc);
+        order: 2;
+      }
+
+      & a:hover { text-decoration: underline; }
+    }
+
+    & .wordmark { grid-column: 1; grid-row: 1 / -1; align-self: end; }
+    & .lede { grid-column: 2; grid-row: 2; align-self: end; margin: 0; }
+    & .status { grid-column: 2; grid-row: 3; margin: 1.5rem 0 0; }
+
+    @media (width < 48rem) {
+      & .intro {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto auto 1fr auto;
+      }
+
+      & :is(.nav, .wordmark, .lede, .status) { grid-column: 1; }
+      & .nav { grid-row: 1; }
+      & .wordmark { grid-row: 2; align-self: start; margin-block: 2.5rem; }
+      & .lede { grid-row: 3; }
+      & .status { grid-row: 4; }
+    }
+  }
+
+  &.is-built {
+    background: var(--paper);
+    color: var(--ink);
+
+    & body { font: 400 1rem/1.6 var(--mono); }
+
+    & a {
+      color: var(--link);
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.2em;
+    }
+
+    & a:visited { color: var(--visited); }
+    & a:active { color: var(--active); }
+
+    & :focus-visible {
+      outline: 2px solid var(--link);
+      outline-offset: 3px;
+    }
+
+    /* Each section: statement pinned on the left, entries on the right. The h2 spans three
+       rows so it stays in view for the whole section, however many entries follow it. */
+    & main > section {
+      display: grid;
+      grid-template-columns: var(--cols);
+      column-gap: var(--pad);
+      padding: clamp(3rem, 6vw, 6rem) var(--pad);
+      border-block-start: 1px solid var(--ink);
+    }
+
+    & main > section > h2 {
+      position: sticky;
+      inset-block-start: var(--pad);
+      grid-column: 1;
+      grid-row: 1 / span 3;
+      align-self: start;
+      max-inline-size: 15ch;
+      margin: 0;
+      font: 900 clamp(2rem, 1rem + 2.8vw, 4.5rem)/0.92 var(--sans);
+      font-stretch: 62%;
+      text-wrap: balance;
+    }
+
+    & main > section > :not(h2) { grid-column: 2; }
+
+    & .services { margin: 0; }
+
+    & .services > div {
+      padding-block-end: 1.5rem;
+      margin-block-end: 1.5rem;
+      border-block-end: 1px solid var(--ink);
+    }
+
+    & .services dt { font-weight: 500; }
+
+    & .services dd {
+      max-inline-size: 56ch;
+      margin: 0.25rem 0 0;
+    }
+
+    & .work {
+      inline-size: 100%;
+      border-collapse: collapse;
+      counter-reset: kl 7;
+    }
+
+    & .work caption {
+      padding-block-end: 0.75rem;
+      font-size: 0.875rem;
+      text-align: start;
+    }
+
+    & .work :is(th, td) {
+      padding: 0.6rem 1.5ch 0.6rem 0;
+      border-block-end: 1px solid var(--ink);
+      font-weight: 400;
+      text-align: start;
+      vertical-align: baseline;
+    }
+
+    & .work thead th { font-size: 0.8125rem; }
+    & .work tbody tr { counter-increment: kl -1; }
+
+    & .work tbody td:first-child::before {
+      content: "KL-" counter(kl, decimal-leading-zero);
+      display: inline-block;
+      min-inline-size: 7ch;
+    }
+
+    & .work tbody th { font-weight: 500; }
+
+    & .note {
+      margin: 1rem 0 0;
+      font-size: 0.875rem;
+    }
+
+    & .lab {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    & .lab li {
+      display: grid;
+      grid-template-columns: minmax(0, 16ch) minmax(0, 1fr);
+      gap: 0.25rem 2ch;
+      padding-block: 1rem;
+      border-block-end: 1px solid var(--ink);
+    }
+
+    & .lab li:first-child { padding-block-start: 0; }
+
+    & .lab h3 {
+      grid-row: 1 / span 2;
+      margin: 0;
+      font: inherit;
+      font-weight: 500;
+    }
+
+    & .lab p { margin: 0; }
+    & .lab .meta { font-size: 0.875rem; }
+
+    & .about p {
+      max-inline-size: 60ch;
+      margin: 0 0 1em;
+    }
+
+    & #kontakt p { margin: 0 0 1rem; }
+
+    & #kontakt .email {
+      margin-block: 1rem 2rem;
+      font-size: clamp(1.5rem, 1rem + 2vw, 3rem);
+      font-weight: 500;
+      line-height: 1.2;
+      overflow-wrap: anywhere;
+    }
+
+    & .elsewhere {
+      display: flex;
+      gap: 2ch;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    & .footer {
+      display: grid;
+      grid-template-columns: var(--cols);
+      gap: 0.25rem var(--pad);
+      padding: 2rem var(--pad) 6rem;
+      border-block-start: 1px solid var(--ink);
+      font-size: 0.875rem;
+
+      & p { margin: 0; }
+    }
+
+    @media (width < 48rem) {
+      & main > section,
+      & .footer { grid-template-columns: minmax(0, 1fr); }
+
+      & main > section > h2 {
+        position: static;
+        grid-row: auto;
+        margin-block-end: 2rem;
+      }
+
+      & main > section > :not(h2) { grid-column: 1; }
+      & .lab li { grid-template-columns: minmax(0, 1fr); }
+      & .lab h3 { grid-row: auto; }
+
+      /* Catalogue number and year on the left; name, scope and status stacked on the right. */
+      & .work thead {
+        position: absolute;
+        clip-path: inset(50%);
+      }
+
+      & .work tbody tr {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: 0 2ch;
+        padding-block: 0.6rem;
+        border-block-end: 1px solid var(--ink);
+      }
+
+      & .work :is(th, td) {
+        padding: 0;
+        border: 0;
+      }
+
+      & .work tbody td:first-child { grid-row: 1 / span 3; }
+      & .work tbody :is(th, td:not(:first-child)) { grid-column: 2; }
+    }
+  }
+}
