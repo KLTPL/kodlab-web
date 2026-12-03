@@ -2,7 +2,7 @@
 // pointer. It follows on a critically damped spring (damping 1, response 0.3 s: it trails a little
 // and never overshoots) and leans into horizontal motion around the pointer. Keyboard focus on a
 // row's link opens it over that row. Decorative: the row already says everything the card shows,
-// so the card is aria-hidden. Styles: css/variant-d-work.css.
+// so the card is aria-hidden. Styles: css/site-work.css.
 
 const RESPONSE = 0.3;
 const OMEGA = (2 * Math.PI) / RESPONSE;
@@ -100,7 +100,7 @@ export function mountPeek(table) {
   let frame = 0;
   let last = 0;
 
-  const usable = () => root.dataset.variant === 'd' && root.classList.contains('is-built');
+  const usable = () => root.classList.contains('is-built');
 
   function render() {
     const lean = calm.matches ? 0 : clamp(-x.v * LEAN_PER_SPEED, -MAX_LEAN, MAX_LEAN);

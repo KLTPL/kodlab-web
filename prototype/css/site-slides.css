@@ -1,10 +1,10 @@
 /*
-  Variant D, part 2: one composition per poster slide.
+  The built design, part 2: one composition per poster slide.
   Oferta puts its statement at the foot, Kontakt hangs its heading top right and gives the foot to
   the address. Lab tilts. O mnie answers the hero in its condensed type.
 */
 
-[data-variant="d"].is-built {
+:root.is-built {
   /* Oferta: the three services stand in columns along the top; the statement anchors the foot of
      the poster, three lines as wide as the slide. */
   & #oferta {

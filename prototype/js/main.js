@@ -5,14 +5,10 @@ import { build, isBuilding, skip, unbuild } from './build.js';
 import { refit } from './fit.js';
 import { mountPeek } from './peek.js';
 import { mountReveal } from './reveal.js';
-import { mountPrototypeBar } from './prototype-bar.js';
-import { variantFromUrl } from './variants.js';
 
 // Prototype only: production self-hosts these files (no requests to Google, GDPR).
 const FONTS_URL = 'https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900'
-  + '&family=IBM+Plex+Mono:wght@400;500&display=swap';
-
-document.documentElement.dataset.variant = variantFromUrl();
+  + '&display=swap';
 
 /**
  * Fonts download while the visitor reads the raw page, so the build never waits on the network.
@@ -34,7 +30,6 @@ function loadFonts() {
     .then(() => Promise.all([
       document.fonts.load('900 1em Archivo', 'KodLab'),
       document.fonts.load('400 1em Archivo', 'Cześć ąęłńóśźż'),
-      document.fonts.load('400 1em "IBM Plex Mono"', 'Cześć ąęłńóśźż'),
     ]))
     .then(() => undefined, (error) => {
       console.warn('KodLab: font load failed, building with system fonts.', error);
@@ -58,6 +53,5 @@ document.addEventListener('keydown', (event) => {
 
 addEventListener('resize', refit);
 fontsReady.then(refit);
-mountPrototypeBar({ onChange: refit });
 mountPeek(document.querySelector('.work'));
 mountReveal('.work tbody tr, .lab li');

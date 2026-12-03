@@ -8,7 +8,6 @@
   /* Critically damped spring (damping ratio 1, response 0.4 s): settles in 0.6 s, never overshoots. */
   --spring: linear(0, 0.06, 0.186, 0.329, 0.466, 0.584, 0.682, 0.76, 0.821, 0.868, 0.903, 0.929,
     0.949, 0.963, 0.973, 0.981, 0.986, 0.99, 0.993, 0.995, 0.997, 0.998, 0.998, 0.999, 1);
-  --machine: ui-monospace, "SF Mono", "DejaVu Sans Mono", Menlo, Consolas, monospace;
 }
 
 .sr-only {
@@ -204,8 +203,7 @@
     outline-offset: 3px;
   }
 
-  /* Once the layout lands, a corner may hold content (variant C's lede) and the end is a second
-     away: the control steps aside. Esc still skips. */
+  /* Once the layout lands, the end is a second away: the control steps aside. Esc still skips. */
   .is-laid-out & {
     visibility: hidden;
     opacity: 0;
@@ -214,35 +212,3 @@
 }
 
 @keyframes appear { from { opacity: 0; } }
-
-/* PROTOTYPE ONLY: variant switcher. */
-.proto-bar:not([hidden]) {
-  position: fixed;
-  inset-block-end: 1rem;
-  inset-inline-start: 50%;
-  translate: -50% 0;
-  z-index: 50;
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-  padding: 0.25rem;
-  border-radius: 999px;
-  background: #1d1d1f;
-  color: #fff;
-  font: 500 0.8125rem/1 var(--machine);
-  box-shadow: 0 0.5rem 2rem rgb(0 0 0 / 0.35);
-
-  & button {
-    padding: 0.6rem 0.9rem;
-    border: 0;
-    border-radius: 999px;
-    background: none;
-    color: inherit;
-    font: inherit;
-    cursor: pointer;
-  }
-
-  & button:hover { background: rgb(255 255 255 / 0.14); }
-  & button:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
-  & output { min-inline-size: 13ch; padding-inline: 0.5rem; text-align: center; }
-}

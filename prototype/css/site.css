@@ -1,13 +1,13 @@
 /*
-  Variant D, "A+C": the chosen direction. Variant A's document hero, then variant C's posters, each
+  The built design ("D" in git history: variant A's document hero, then variant C's posters), each
   slide composed on its own. The fields are the browser's own link states: link blue, black, visited
   purple, white, active red. Archivo's width axis carries the voice: condensed on the white
   "document" slides, expanded on the coloured posters.
-  This file: tokens, the hero, what every slide shares, the footer. Slides: variant-d-slides.css.
-  The client list and its preview: variant-d-work.css.
+  This file: tokens, the hero, what every slide shares, the footer. Slides: site-slides.css.
+  The client list and its preview: site-work.css.
 */
 
-[data-variant="d"] {
+:root {
   --pad: clamp(1rem, 0.4rem + 2.6vw, 3rem);
   --white: #fff;
   --black: #000;
@@ -90,7 +90,7 @@
 
     & :is(.intro, main > section, .footer) { scroll-snap-align: start; }
 
-    /* Every slide is at least one screen tall; each one lays itself out in variant-d-slides.css. */
+    /* Every slide is at least one screen tall; each one lays itself out in site-slides.css. */
     & main > section {
       min-block-size: 100svh;
       padding: var(--pad);

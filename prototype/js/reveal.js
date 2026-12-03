@@ -3,7 +3,7 @@
 // Timed, not tied to the scroll position, so a fast scroll or a snap still shows the whole move.
 // Entries that arrive together follow each other by a beat. Leaving through the bottom edge
 // (scrolling back up) resets an entry, so it plays again on the way down.
-// Without JavaScript, or with reduced motion, entries are simply shown. Styles: variant-d-work.css.
+// Without JavaScript, or with reduced motion, entries are simply shown. Styles: site-work.css.
 
 const STAGGER_MS = 120;
 // An entry starts once this share of it is on screen. A share of the entry, not a band of the

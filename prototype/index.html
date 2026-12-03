@@ -1,8 +1,7 @@
 <!doctype html>
 <!--
-  PROTOTYPE (throwaway). Question: what should the KodLab site look like once it has "built itself"?
-  One HTML document, four built-state variants: ?variant=a (Dokument), b (Indeks), c (Plakat), and
-  d (A+C, the chosen direction and the default).
+  PROTOTYPE. The KodLab site: plain HTML that builds itself into the designed page on one click.
+  The other explored designs (A Dokument, B Indeks, C Plakat) live in git history.
   ?speed=0.25 slows the build down for inspection. Run: python3 -m http.server 4173 -d prototype
 -->
 <html lang="pl">
@@ -15,12 +14,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="css/build.css">
 <link rel="stylesheet" href="css/built-base.css">
-<link rel="stylesheet" href="css/variant-a.css">
-<link rel="stylesheet" href="css/variant-b.css">
-<link rel="stylesheet" href="css/variant-c.css">
-<link rel="stylesheet" href="css/variant-d.css">
-<link rel="stylesheet" href="css/variant-d-slides.css">
-<link rel="stylesheet" href="css/variant-d-work.css">
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/site-slides.css">
+<link rel="stylesheet" href="css/site-work.css">
 <script type="module" src="js/main.js"></script>
 </head>
 <body>

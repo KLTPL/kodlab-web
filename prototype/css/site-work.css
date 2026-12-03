@@ -1,13 +1,13 @@
 /*
-  Variant D, part 3: Realizacje. Client sites as a giant index. Rows come into focus as they scroll
+  The built design, part 3: Realizacje. Client sites as a giant index. Rows come into focus as they scroll
   in, after 2020.works' catalogue (js/reveal.js). On hover, a framed screenshot of the site floats
   just above the pointer (js/peek.js).
 */
 
-/* The preview only ever exists in the built variant D; anywhere else it stays out of the way. */
+/* The preview only exists once the page is built; before that it stays out of the way. */
 .peek { display: none; }
 
-[data-variant="d"].is-built {
+:root.is-built {
   /* The heading with the key to the outlines beside it, then the list across the full width. */
   & #realizacje {
     display: grid;
@@ -209,13 +209,13 @@
 
 @media (prefers-reduced-motion: no-preference) {
   /* While the card rests on a site, the site scrolls slowly by, as if someone were reading it. */
-  [data-variant="d"].is-built .peek-layer[data-active] img {
+  :root.is-built .peek-layer[data-active] img {
     animation: browse var(--browse, 8s) 0.9s ease-in-out infinite alternate both;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  [data-variant="d"].is-built .peek-card { transition: opacity 0.2s ease; scale: 1; }
+  :root.is-built .peek-card { transition: opacity 0.2s ease; scale: 1; }
 }
 
 @keyframes browse { to { translate: 0 calc(-100% + var(--screen-h)); } }
@@ -223,7 +223,7 @@
 /* Entries waiting to come into focus (js/reveal.js). 2020.works' catalogue entrance, made stronger
    and slower: these rows are poster-sized type, and a 20 px nudge vanishes at that scale. The row
    lands on the spring while the focus pulls in slowly, so the blur stays visible for a moment. */
-[data-variant="d"].is-built .reveal {
+:root.is-built .reveal {
   transition:
     opacity 0.9s cubic-bezier(0.4, 0, 0.2, 1),
     filter 0.9s cubic-bezier(0.4, 0, 0.2, 1),

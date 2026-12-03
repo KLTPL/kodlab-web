@@ -1,4 +1,4 @@
-/* Built-state basics shared by every variant. Gated on .is-built like the variants themselves. */
+/* Built-state basics. Gated on .is-built like the rest of the design. */
 
 .is-built {
   @media (prefers-reduced-motion: no-preference) {
