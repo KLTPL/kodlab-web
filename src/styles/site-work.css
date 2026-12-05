@@ -8,10 +8,9 @@
 .peek { display: none; }
 
 .is-styled {
-  /* The heading with the key to the outlines beside it, then the list across the full width. */
+  /* The heading, then the list across the full width. */
   &#realizacje {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 17rem);
     align-content: start;
     gap: clamp(2.5rem, 6vw, 5rem) var(--pad);
     background: var(--black);
@@ -87,15 +86,6 @@
     & .work tbody:has(tr:hover) tr:not(:hover) > * { opacity: 0.3; }
   }
 
-  &#realizacje .note {
-    grid-column: 2;
-    grid-row: 1;
-    align-self: end;
-    margin: 0;
-    font-size: 0.9375rem;
-    text-wrap: pretty;
-  }
-
   /* Touch screens have no hover: each name carries a small still of its site instead. */
   @media (hover: none) {
     & .work tbody tr[style*="--shot"] th::before {
@@ -112,8 +102,6 @@
   }
 
   @media (width < 40rem) {
-    &#realizacje { grid-template-columns: minmax(0, 1fr); }
-    &#realizacje .note { grid-column: 1; grid-row: auto; }
     & .work tbody tr { grid-template-columns: minmax(0, 1fr); }
     & .work tbody :is(td, th),
     & .work tbody td:first-child { grid-column: 1; grid-row: auto; text-align: start; }
