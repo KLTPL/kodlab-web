@@ -170,6 +170,20 @@
         scroll-snap-align: start;
       }
     }
+
+    /* Kontakt: the address is the poster, one line per half, each as wide as the slide, condensed like the name it
+       answers at the top of the page. */
+    &#kontakt .email {
+      --fit: spans;
+      font-stretch: 62%;
+
+      & a { text-decoration-thickness: 0.1875rem; text-underline-offset: 0.375rem; }
+
+      & span {
+        display: block;
+        white-space: nowrap;
+      }
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {

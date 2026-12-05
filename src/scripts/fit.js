@@ -18,7 +18,7 @@ export function refit() {
   // Unscale first, so every measurement below starts from the CSS base size.
   for (const node of candidates) {
     node.style.removeProperty('font-size');
-    for (const child of node.children) child.style.removeProperty('font-size');
+    for (const child of node.querySelectorAll('span')) child.style.removeProperty('font-size');
   }
   // Text is measured on screen, so a line turned on its side (the phone hero) is stood back up while it is.
   const turned = candidates.filter((node) => getComputedStyle(node).rotate !== 'none');
@@ -26,7 +26,8 @@ export function refit() {
   // All reads, then all writes.
   const plan = candidates.flatMap((node) => {
     const mode = getComputedStyle(node).getPropertyValue('--fit').trim();
-    const lines = mode === 'spans' ? [...node.children] : mode === 'line' ? [node] : [];
+    // A line per span, also inside a link (the phone address).
+    const lines = mode === 'spans' ? [...node.querySelectorAll('span')] : mode === 'line' ? [node] : [];
     const style = getComputedStyle(node);
     const room = node.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
     return lines.map((line) => {
