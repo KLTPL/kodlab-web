@@ -1,0 +1,64 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+KodLab's one-page portfolio (kodlab.pl, Polish copy). Visitors land on unstyled HTML with one link; clicking it
+"builds" the designed site in front of them. Astro static site, pnpm, Node ≥ 22.23.4. Cloudflare Pages deploys
+every push to `main` (`pnpm build` → `dist/`), so pushing `main` publishes.
+
+## Commands
+
+```sh
+pnpm dev      # dev server, http://localhost:4321
+pnpm build    # static build to dist/
+pnpm preview  # serve dist/
+pnpm check    # astro check: types and diagnostics; the only automated check (no test suite, no linter)
+```
+
+URL switches for inspecting the page: `?speed=0.2` slows every build animation (CSS ones too, via `--ts`);
+`?fit=js` forces the JS fallback for CSS `text-fit`.
+
+## Architecture
+
+**The raw page is content.** `src/pages/index.astro` renders the intro plus `#strona` (`hidden="until-found"`),
+which holds the slides (`main > section`) and the footer. Before the build the browser's default styles are the
+design, so:
+- every rule in `src/styles/` is gated on a class that only JavaScript adds (`.is-styled` on a part, or the
+  root classes below). An ungated rule changes the landing page.
+- `compressHTML` is off in `astro.config.mjs` because whitespace between inline elements is visible.
+
+**Build state machine** (`src/scripts/build.js`, entry `src/scripts/main.js`):
+- Root classes in order: `is-building` → `is-winding` → `is-typeset` → `has-base` → `is-laid-out` → `is-built`.
+- Sequence: the link turns into a button and winds up (`effects.js`), the page prints as plain HTML top to bottom
+  (`print.js`), then each part gets `.is-styled` from the footer upward while a scroll spring
+  (`scroll-spring.js`) carries the view back up; the hero morphs last through a view transition.
+- Esc or the skip button aborts the shared `AbortController`; every wait goes through `until`/`wait` so it can
+  be cut short. Reduced motion skips straight to the built state.
+- Ends by dispatching `kodlab:built`; the footer's "Pokaż bez CSS" (`unbuild`) reverts to raw and dispatches
+  `kodlab:raw`.
+- Durations are written at nominal speed and pass through `ms()`; `PACE` in `effects.js` sets the whole
+  build's speed. Change the pace there, not per animation.
+
+**After the build** (independent modules mounted in `main.js`, idle until the page is built):
+- `slides.js`: on desktop (fine pointer, ≥ 64rem × 36rem, no reduced motion) one wheel/key gesture moves one
+  slide on a spring and sets `has-slides`; elsewhere CSS scroll snap from `site.css` applies.
+- `offer-art.js` + `offer-art-layout.js`: the Oferta slide's SVG line art, laid out in JS from measured column
+  and heading boxes, drawn stroke by stroke by a pencil when the slide is mostly in view; resets when it leaves
+  through the bottom edge.
+- `peek.js`: hover/focus preview card of client screenshots on the Realizacje list. `reveal.js`: list rows
+  come into focus on scroll. `fit.js`: fallback for `text-fit`.
+
+**Styles**: `build.css` (build-time UI), `built-base.css`, `site.css` (tokens, hero, shared slide rules, footer),
+`site-slides.css` (one composition per poster slide), `site-work.css` (Realizacje), `site-offer-art.css`.
+
+**Content**: client sites in `src/data/clients.ts`, personal projects in `src/data/lab.ts`; the rest of the copy
+lives in `src/components/`. Fonts are self-hosted Archivo (`src/fonts/`, no Google requests).
+
+## Project rules
+
+- Client screenshots (`public/img/work/*.webp`, used by `peek.js`): rewrite and blur phone numbers, e-mail
+  addresses and other people's names before capture. Sites that are offline are captured from their repos' dev
+  servers.
+- Motion on the built page is timed (about a second), triggered by scrolling into view, never scroll-linked.
+  Keep reduced-motion paths working: each module has one.
+- Copy is Polish; code, comments and docs are English.
