@@ -15,18 +15,25 @@ const root = document.documentElement;
 const DURATION = 2700;
 /** The swipe's travel over time: it picks up speed over its first half, then tapers off. */
 const EASE = cubicBezier(0.6, 0, 0.4, 1);
-/** Blur (px of standard deviation) per px/ms of speed, and its ceiling. */
-const BLUR_PER_SPEED = 6;
-const BLUR_MAX = 32;
+/**
+ * Blur (px of standard deviation) per px/ms of speed: about the smear of a camera shutter open for
+ * 10 ms, a little over half a 60 Hz frame, so the motion reads as speed and not as a smudge.
+ */
+const BLUR_PER_SPEED = 3;
+/** The ceiling the blur eases into at top speed, so it never sits flat on it. */
+const BLUR_MAX = 24;
+/** The most the swipe's clock moves in one frame, in ms: after a stall it resumes, not jumps. */
+const MAX_STEP = 50;
 
 /**
- * Styles `parts` (the slides and the footer, in page order), then swipes: the view climbs from the
- * bottom of the page to the top while the raw `hero` above them opens to the full height of the
- * screen. Leaves the hero's height set inline, for the built state to take over (build.js clears it).
+ * Styles `parts` (the slides and the footer, in page order, all inside `site`), then swipes: the
+ * view climbs from the bottom of the page to the top while the raw `hero` above them opens to the
+ * full height of the screen. Leaves the hero's height set inline, for the built state to take over
+ * (build.js clears it).
  */
-export async function stroke(hero, parts, signal) {
-  const slidesBlur = createBlur('stroke-blur', parts);
-  const heroBlur = createBlur('stroke-blur-hero', [hero]);
+export async function stroke(hero, site, parts, signal) {
+  const siteBlur = createBlur('stroke-blur', site);
+  const heroBlur = createBlur('stroke-blur-hero', hero);
   let transition = null;
   try {
     transition = touchDown(() => {
@@ -35,11 +42,11 @@ export async function stroke(hero, parts, signal) {
       scrollTo({ top: maxScroll(), behavior: 'instant' });
     });
     await until(touchedDown(transition), signal);
-    await until(swipe(hero, slidesBlur, heroBlur, signal), signal);
+    await until(swipe(hero, siteBlur, heroBlur, signal), signal);
   } finally {
     transition?.skipTransition();
     root.classList.remove('is-touching-down');
-    slidesBlur.remove();
+    siteBlur.remove();
     heroBlur.remove();
   }
 }
@@ -77,7 +84,7 @@ function touchedDown(transition) {
  * keeps pace with them until it is near the top, then eases to rest there as the hero takes over
  * the travel by growing: the two hand over gradually, so nothing jolts.
  */
-function swipe(hero, slidesBlur, heroBlur, signal) {
+function swipe(hero, siteBlur, heroBlur, signal) {
   const climb = scrollY;
   const closed = hero.offsetHeight;
   hero.style.minBlockSize = '100svh';
@@ -96,12 +103,16 @@ function swipe(hero, slidesBlur, heroBlur, signal) {
   };
   const duration = ms(DURATION);
   const at = (t) => travel * EASE(Math.min(1, Math.max(0, t / duration)));
-  const start = performance.now();
+  let t = 0;
+  let last = null;
 
   return new Promise((resolve) => {
     const frame = (now) => {
       if (signal.aborted) return;
-      const t = Math.min(duration, now - start);
+      // The clock keeps the swipe's own time: a stalled frame (a busy main thread) pauses the swipe
+      // instead of skipping part of it.
+      t = Math.min(duration, t + Math.min(MAX_STEP, now - (last ?? now)));
+      last = now;
       const done = at(t);
       hero.style.minBlockSize = `${closed + done - climbed(done)}px`;
       scrollTo({ top: climb - climbed(done), behavior: 'instant' });
@@ -109,13 +120,13 @@ function swipe(hero, slidesBlur, heroBlur, signal) {
       // Speeds in px per ms: the slides move with the whole travel, the hero only with the view.
       const step = 8;
       const [before, after] = [at(t - step), at(t + step)];
-      slidesBlur.update((after - before) / (2 * step));
+      siteBlur.update((after - before) / (2 * step));
       heroBlur.update((climbed(after) - climbed(before)) / (2 * step));
 
       if (t < duration) requestAnimationFrame(frame);
       else {
         hero.style.minBlockSize = '100svh';
-        slidesBlur.update(0);
+        siteBlur.update(0);
         heroBlur.update(0);
         resolve();
       }
@@ -124,16 +135,20 @@ function swipe(hero, slidesBlur, heroBlur, signal) {
   });
 }
 
+/** Blur for a speed in px/ms: in proportion at first, easing into BLUR_MAX instead of hitting it. */
+const blurFor = (speed) => BLUR_MAX * Math.tanh((Math.abs(speed) * BLUR_PER_SPEED) / BLUR_MAX);
+
 const onScreen = (node) => {
   const { top, bottom } = node.getBoundingClientRect();
   return bottom > 0 && top < innerHeight;
 };
 
 /**
- * A vertical-only Gaussian blur over `nodes`, which move together: the motion is vertical, so only
- * it smears. `update` sets it from their speed and puts it on the ones on screen.
+ * A vertical-only Gaussian blur over `node`: the motion is vertical, so only it smears. `update`
+ * sets it from the node's speed and puts it on while the node is on screen. One blur over all the
+ * slides, not one per slide, so neighbouring slides smear into each other with no seam between.
  */
-function createBlur(id, nodes) {
+function createBlur(id, node) {
   const ns = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(ns, 'svg');
   svg.classList.add('motion-blur');
@@ -142,27 +157,36 @@ function createBlur(id, nodes) {
   filter.id = id;
   filter.setAttribute('x', '0');
   filter.setAttribute('width', '1');
-  filter.setAttribute('y', '-0.25');
-  filter.setAttribute('height', '1.5');
   filter.setAttribute('color-interpolation-filters', 'sRGB');
   const gauss = document.createElementNS(ns, 'feGaussianBlur');
   filter.append(gauss);
   svg.append(filter);
   document.body.append(svg);
   let last = -1;
-  let covered = [];
+  let height = 0;
+  let on = false;
   return {
     update(speed) {
-      const deviation = Math.round(Math.min(BLUR_MAX, Math.abs(speed) * BLUR_PER_SPEED) * 2) / 2;
+      const deviation = Math.round(blurFor(speed) * 2) / 2;
       if (deviation !== last) gauss.setAttribute('stdDeviation', `0 ${deviation}`);
       last = deviation;
-      const next = deviation >= 0.5 ? nodes.filter(onScreen) : [];
-      for (const node of covered) if (!next.includes(node)) node.style.removeProperty('filter');
-      for (const node of next) node.style.filter = `url(#${id})`;
-      covered = next;
+      const next = deviation >= 0.5 && onScreen(node);
+      if (next && node.offsetHeight !== height) {
+        // The region reaches three deviations of the strongest blur past the node's top and bottom,
+        // so the smear is never cut off. The hero grows, so this follows its height.
+        height = node.offsetHeight;
+        const margin = (3 * BLUR_MAX) / height;
+        filter.setAttribute('y', String(-margin));
+        filter.setAttribute('height', String(1 + 2 * margin));
+      }
+      if (next !== on) {
+        if (next) node.style.filter = `url(#${id})`;
+        else node.style.removeProperty('filter');
+        on = next;
+      }
     },
     remove() {
-      for (const node of nodes) node.style.removeProperty('filter');
+      node.style.removeProperty('filter');
       svg.remove();
     },
   };

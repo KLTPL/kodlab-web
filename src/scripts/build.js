@@ -92,7 +92,7 @@ async function sequence(signal, fontsReady, ui) {
   ui.say('Teraz wygląd, od dołu.');
   root.classList.add('has-base');
   camera.stop();
-  await stroke(el.intro, [...sections, el.footer], signal);
+  await stroke(el.intro, el.site, [...sections, el.footer], signal);
 
   // 5. The hero, open to the full screen, clicks into place: the name grows to its size and
   // settles, the type and grid with it, and the navigation drops in (build.css).
