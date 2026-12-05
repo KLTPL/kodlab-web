@@ -54,4 +54,16 @@
       text-wrap: balance;
     }
   }
+
+  .is-styled {
+    /* Oferta: the statement at the foot, each line grown to the slide's width. */
+    &#oferta h2 {
+      --fit: spans;
+      font-size: 1.5rem; /* text-fit only grows: start below the narrowest line */
+      font-stretch: 125%;
+      text-fit: grow per-line-all 1200%;
+
+      & span { white-space: nowrap; }
+    }
+  }
 }
