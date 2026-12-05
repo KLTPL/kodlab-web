@@ -5,6 +5,7 @@ import { build, isBuilding, skip, unbuild } from './build.js';
 import { refit } from './fit.js';
 import { mountPeek } from './peek.js';
 import { mountReveal } from './reveal.js';
+import { mountSlides } from './slides.js';
 
 /**
  * Fonts download while the visitor reads the raw page, so the build never waits on the network.
@@ -39,3 +40,4 @@ addEventListener('resize', refit);
 fontsReady.then(refit);
 mountPeek(document.querySelector('.work'));
 mountReveal('.work tbody tr, .lab li');
+mountSlides();

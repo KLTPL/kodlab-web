@@ -1,0 +1,138 @@
+// Desktop slides: on the built page, a wheel gesture, an arrow key or a page key moves exactly one
+// slide, and the page glides there on a spring. The input is only the trigger; the motion is always
+// the same, so the view never rests between two slides. The footer is the exception: it is shorter
+// than the screen, so its stop is the end of the page. A slide taller than the screen gets a stop
+// for its foot as well.
+// Touch screens, small windows and reduced motion keep the browser's own scrolling (with the CSS
+// snap points in site.css).
+
+import { createScrollSpring, maxScroll, pageTop } from './scroll-spring.js';
+
+const DESKTOP = '(hover: hover) and (pointer: fine) and (width >= 64rem) and (height >= 36rem)';
+/** A wheel stream with no event for this long has ended; the next event starts a new gesture. */
+const GESTURE_GAP = 200;
+/** Trackpads send small deltas: wait for this much travel before a gesture counts. */
+const THRESHOLD = 24;
+/** A tall slide's extra stops overlap by the rest of the screen, so no line is skipped. */
+const TALL_STEP = 0.85;
+
+export function mountSlides() {
+  const root = document.documentElement;
+  const parts = [...document.querySelectorAll('.intro, main > section, .footer')];
+  const desktop = matchMedia(DESKTOP);
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const spring = createScrollSpring(0.65);
+  let built = false;
+  let on = false;
+  const gesture = { last: 0, travel: 0, used: false };
+
+  /** Every place the view can rest, top to bottom, in page coordinates. */
+  function stops() {
+    const end = maxScroll();
+    const list = [];
+    for (const part of parts) {
+      if (part.classList.contains('footer')) {
+        list.push(end);
+        continue;
+      }
+      const top = pageTop(part);
+      const foot = top + part.offsetHeight - innerHeight;
+      list.push(top);
+      for (let y = top + innerHeight * TALL_STEP; y < foot; y += innerHeight * TALL_STEP) list.push(y);
+      if (foot > top + 1) list.push(foot);
+    }
+    return [...new Set(list.map((y) => Math.round(Math.min(Math.max(0, y), end))))].sort((a, b) => a - b);
+  }
+
+  function nearest(list, y) {
+    return list.reduce((best, stop, index) => (Math.abs(stop - y) < Math.abs(list[best] - y) ? index : best), 0);
+  }
+
+  function go(direction) {
+    const list = stops();
+    // From where the page is heading, so a second press mid-glide moves on to the next slide.
+    const from = nearest(list, spring.target);
+    const index = direction === 'first' ? 0
+      : direction === 'last' ? list.length - 1
+        : Math.min(list.length - 1, Math.max(0, from + direction));
+    if (reduced.matches) scrollTo({ top: list[index], behavior: 'instant' });
+    else spring.to(list[index]);
+  }
+
+  function onWheel(event) {
+    if (!on || event.ctrlKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+    event.preventDefault();
+    const delta = event.deltaY * (event.deltaMode === WheelEvent.DOM_DELTA_LINE ? 40 : 1);
+    if (event.timeStamp - gesture.last > GESTURE_GAP) {
+      gesture.travel = 0;
+      gesture.used = false;
+    }
+    gesture.last = event.timeStamp;
+    // One move per gesture: a trackpad's momentum keeps sending events long after the swipe.
+    if (gesture.used) return;
+    gesture.travel += delta;
+    if (Math.abs(gesture.travel) < THRESHOLD) return;
+    gesture.used = true;
+    go(Math.sign(gesture.travel));
+  }
+
+  const KEYS = {
+    ArrowDown: 1, PageDown: 1, ' ': 1,
+    ArrowUp: -1, PageUp: -1,
+    Home: 'first', End: 'last',
+  };
+
+  function onKey(event) {
+    if (!on || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+    let direction = KEYS[event.key];
+    if (direction === undefined) return;
+    if (event.target.closest?.('input, textarea, select, [contenteditable]')) return;
+    // Space presses a focused button; Shift+Space goes back, as in the browser.
+    if (event.key === ' ') {
+      if (event.target.closest?.('button, summary')) return;
+      if (event.shiftKey) direction = -1;
+    }
+    event.preventDefault();
+    if (event.repeat && spring.moving) return;
+    go(direction);
+  }
+
+  // A scroll the controller did not make (the scrollbar, find in page, a link to a section) settles
+  // on the nearest stop, unless that would hide what has keyboard focus.
+  function onScrollEnd() {
+    if (!on || spring.moving) return;
+    const list = stops();
+    const stop = list[nearest(list, scrollY)];
+    if (Math.abs(stop - scrollY) < 2) return;
+    const focus = document.activeElement;
+    if (focus && focus !== document.body && focus !== document.documentElement) {
+      const { top, bottom } = focus.getBoundingClientRect();
+      const shift = stop - scrollY;
+      if (top - shift < 0 || bottom - shift > innerHeight) return;
+    }
+    go(0);
+  }
+
+  function onResize() {
+    if (!on) return;
+    spring.stop();
+    const list = stops();
+    scrollTo({ top: list[nearest(list, scrollY)], behavior: 'instant' });
+  }
+
+  function update() {
+    const next = built && desktop.matches;
+    if (next === on) return;
+    on = next;
+    root.classList.toggle('has-slides', on);
+    if (!on) spring.stop();
+  }
+
+  addEventListener('wheel', onWheel, { passive: false });
+  addEventListener('keydown', onKey);
+  addEventListener('scrollend', onScrollEnd);
+  addEventListener('resize', onResize);
+  desktop.addEventListener('change', update);
+  document.addEventListener('kodlab:built', () => { built = true; update(); });
+  document.addEventListener('kodlab:raw', () => { built = false; update(); });
+}

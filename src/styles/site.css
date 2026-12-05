@@ -75,6 +75,8 @@
     & :is(.intro, main > section, .footer) { scroll-snap-align: start; }
   }
 
+  /* Desktop slides move the page themselves (src/scripts/slides.js); snapping would fight them. */
+  &.has-slides { scroll-snap-type: none; }
 }
 
 /* Each part of the page switches its design on by itself: the build styles them one at a time,
