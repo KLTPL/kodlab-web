@@ -8,6 +8,11 @@
   /* Critically damped spring (damping ratio 1, response 0.4 s): settles in 0.6 s, never overshoots. */
   --spring: linear(0, 0.06, 0.186, 0.329, 0.466, 0.584, 0.682, 0.76, 0.821, 0.868, 0.903, 0.929,
     0.949, 0.963, 0.973, 0.981, 0.986, 0.99, 0.993, 0.995, 0.997, 0.998, 0.998, 0.999, 1);
+  /* Spring with a little give (damping ratio 0.82): arrives at 59 % of the duration, overshoots by
+     1 % and settles. For the hero's click, the one moment that lands. */
+  --spring-click: linear(0, 0.025, 0.086, 0.171, 0.266, 0.365, 0.461, 0.551, 0.633, 0.706, 0.769,
+    0.822, 0.866, 0.903, 0.932, 0.955, 0.972, 0.985, 0.995, 1.002, 1.006, 1.009, 1.011, 1.011,
+    1.011, 1.01, 1.009, 1.008, 1.007, 1.006, 1.005, 1.004, 1);
 }
 
 .sr-only {
@@ -22,11 +27,25 @@
   white-space: nowrap;
 }
 
-/* While building: no scrolling; sizes may animate to and from `auto`. */
+/* The vertical motion blur of the brushstroke (src/scripts/stroke.js): defined, never drawn. */
+.motion-blur {
+  position: absolute;
+  inline-size: 0;
+  block-size: 0;
+}
+
+/* While building: no scrolling; sizes may animate to and from `auto`. The build sets the scroll
+   position itself, so the browser must not shift it when a part above the view changes height. */
 .is-building {
   overflow: hidden;
+  overflow-anchor: none;
   cursor: progress;
   interpolate-size: allow-keywords;
+
+  /* The built page scrolls, and a classic scrollbar takes room. Hold that room from the moment the
+     design goes on (behind the touchdown's wipe): otherwise the page narrows when the build ends and
+     the hero's fitted text jumps. */
+  &:has(.is-styled) { scrollbar-gutter: stable; }
 }
 
 /* Layout basics, switched on when the first slide goes on, so slides reach the window edges. The
@@ -104,9 +123,33 @@
 }
 
 /*
-  4. The hero's morph. src/scripts/build.js names its elements, and Oferta below it as `below`. A named element glides from its old box to
-  its new one on the spring while the old rendering blurs out and the new one comes into focus.
-  Under reduced motion nothing is named, so the build is one plain cross-fade of the whole page.
+  4. The design lands (src/scripts/stroke.js): the raw page, the transition's old image, is wiped
+  away from the bottom of the screen up, behind a soft edge like the end of a brushstroke, while
+  the view sets off for the top.
+*/
+:root.is-touching-down {
+  &::view-transition-group(*) { animation-duration: calc(0.45s * var(--ts, 1)); }
+
+  &::view-transition-old(root) {
+    display: block;
+    mix-blend-mode: normal;
+    mask-image: linear-gradient(to top, transparent 40%, #000 60%);
+    mask-size: 100% 250%;
+    mask-repeat: no-repeat;
+    animation: brush-wipe calc(0.45s * var(--ts, 1)) cubic-bezier(0.4, 0, 0.2, 1) both;
+  }
+}
+
+@keyframes brush-wipe {
+  from { mask-position: 0 0; }
+  to { mask-position: 0 100%; }
+}
+
+/*
+  5. The hero clicks into place, once the stroke has opened it to the full screen. src/scripts/build.js
+  names its elements. A named element grows from its old box to its new one on the clicking spring
+  while the old rendering blurs out and the new one comes into focus. Under reduced motion nothing
+  is named, so the build is one plain cross-fade of the whole page.
 */
 @media (prefers-reduced-motion: no-preference) {
   /* Text boxes hug their text, so a growing word scales instead of stretching. */
@@ -120,16 +163,12 @@
   ::view-transition-new(root) { animation: none; }
 }
 
-/* Oferta, built a beat earlier, is pushed down out of view by the hero as it is: no cross-fade. */
-::view-transition-new(below) { display: none; }
-::view-transition-old(below) { animation: none; mix-blend-mode: normal; }
-
 /* The skip button stays clickable through the transition overlay. */
 ::view-transition { pointer-events: none; }
 
 ::view-transition-group(*) {
-  animation-duration: calc(0.6s * var(--ts, 1));
-  animation-timing-function: var(--spring);
+  animation-duration: calc(1.1s * var(--ts, 1));
+  animation-timing-function: var(--spring-click);
 }
 
 /* plus-lighter: the UA sets it through `animation-name`, which the rules below replace. Without it,
@@ -137,7 +176,7 @@
 ::view-transition-old(*),
 ::view-transition-new(*) {
   mix-blend-mode: plus-lighter;
-  animation-duration: calc(0.45s * var(--ts, 1));
+  animation-duration: calc(0.4s * var(--ts, 1));
   animation-timing-function: ease;
 }
 
@@ -169,9 +208,11 @@
 ::view-transition-old(status) { animation-name: roll-out; }
 ::view-transition-new(status) { animation-name: roll-in; }
 
-/* Reading order: each element follows the one before it by a beat. */
-::view-transition-group(lede) { animation-delay: calc(60ms * var(--ts, 1)); }
-::view-transition-group(status) { animation-delay: calc(120ms * var(--ts, 1)); }
+/* Reading order: each element follows the one before it by a beat. The navigation comes in last,
+   as the name lands. */
+::view-transition-group(lede) { animation-delay: calc(40ms * var(--ts, 1)); }
+::view-transition-group(status) { animation-delay: calc(80ms * var(--ts, 1)); }
+::view-transition-group(nav) { animation-delay: calc(400ms * var(--ts, 1)); }
 
 @keyframes blur-out { to { opacity: 0; filter: blur(6px); } }
 @keyframes blur-in { from { opacity: 0; filter: blur(6px); } }

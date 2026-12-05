@@ -1,14 +1,16 @@
 // The build: turns the raw HTML page into the designed site, live.
 // Sequence: link → button → wind-up → release → the page prints as plain HTML, top to bottom →
-// the design goes on from the footer up, a slide per beat, seen only at the edge as the view
-// drifts back up → the hero last, the one part shown whole. A caption says what is happening in
-// plain words; the motion runs on springs, the hero's morph is a view transition.
+// the design goes on in one brushstroke from the footer up, the view sweeping back to the top, the
+// slides only a blur on the way → the hero last: it clicks into place, the one part shown whole. A
+// caption says what is happening in plain words; the motion runs on springs and eased curves, the
+// design's arrival and the hero's click are view transitions.
 
 import { createBuildUi } from './build-ui.js';
 import { morph, ms, release, skipMorph, until, wait, windUp } from './effects.js';
 import { refit } from './fit.js';
 import { print } from './print.js';
-import { createScrollSpring, maxScroll, pageTop } from './scroll-spring.js';
+import { createScrollSpring } from './scroll-spring.js';
+import { stroke } from './stroke.js';
 
 const root = document.documentElement;
 const $ = (selector) => document.querySelector(selector);
@@ -28,13 +30,6 @@ const sections = [...document.querySelectorAll('main > section')];
 const parts = [el.intro, ...sections, el.footer];
 const RAW = { status: el.status.textContent, trigger: el.trigger.textContent };
 const STEPS = ['is-winding', 'is-typeset', 'has-base', 'is-laid-out', 'is-built'];
-/** While the slides go on, the edge between raw and built stays this far down the screen. */
-const EDGE_AT = 0.5;
-/** A slide turns once the view is nearly at it (about LEAD ms), and the next one starts moving
-    BEAT ms later; each grows into place over GROW ms. */
-const BEAT = 480;
-const LEAD = 220;
-const GROW = 600;
 
 let controller = null;
 let camera = null;
@@ -91,20 +86,16 @@ async function sequence(signal, fontsReady, ui) {
   await until(Promise.race([fontsReady, wait(1500)]), signal);
   await wait(100, signal);
 
-  // 4. The design goes on from the footer up, one slide per beat. Kontakt takes the footer with it.
+  // 4. The design goes on in one brushstroke, from the footer up to the hero.
   ui.say('Teraz wygląd, od dołu.');
   root.classList.add('has-base');
-  for (const [index, slide] of [...sections].reverse().entries()) {
-    // The view leads: the slide's raw text is in place above the edge before it turns.
-    await approach(pageTop(slide) - innerHeight * EDGE_AT, signal);
-    stack(slide, index === 0 ? el.footer : null);
-    await wait(BEAT - LEAD, signal);
-  }
+  camera.stop();
+  await stroke(el.intro, [...sections, el.footer], signal);
 
-  // 5. Last, the hero: the same morph as the old build's layout step, the type and grid at once.
+  // 5. The hero, open to the full screen, clicks into place: the name grows to its size and
+  // settles, the type and grid with it, and the navigation drops in (build.css).
   // It is the one part shown whole: the slides are left for the visitor to scroll to.
-  await glide(0, signal);
-  name({ wordmark: el.wordmark, nav: el.nav, lede: el.lede, status: el.status, below: sections[0] });
+  name({ wordmark: el.wordmark, nav: el.nav, lede: el.lede, status: el.status });
   await morphStep(signal, () => {
     el.nav.hidden = false;
     el.status.hidden = true;
@@ -112,68 +103,6 @@ async function sequence(signal, fontsReady, ui) {
     root.classList.add('is-typeset', 'is-laid-out');
     refit();
   });
-}
-
-/**
- * One slide goes on, at the edge between the raw page above and the built slides below. Its raw
- * text turns into the slide's colour in place, and the slide grows down from there, pushing the
- * slides built before it down and out of view, while its content rises in. The view keeps the
- * edge at EDGE_AT: only the top of each slide is ever on screen during the build.
- * Nothing waits for the motion to end, so the next slide can start while this one settles.
- */
-function stack(slide, alsoStyle) {
-  const followers = parts.slice(parts.indexOf(slide) + 1);
-  const before = slide.offsetHeight;
-  slide.classList.add('is-styled');
-  alsoStyle?.classList.add('is-styled');
-  refit();
-  const grow = slide.offsetHeight - before;
-  const easing = getComputedStyle(root).getPropertyValue('--spring').trim();
-  const timing = { duration: ms(GROW), easing, fill: 'backwards' };
-
-  animations.push(slide.animate(
-    [{ clipPath: `inset(0 0 ${Math.max(0, grow)}px 0)` }, { clipPath: 'inset(0 0 0 0)' }], timing,
-  ));
-  // Added on top of any push still running from the beat before, so nothing jumps.
-  for (const node of followers) {
-    animations.push(node.animate(
-      [{ translate: `0 ${-grow}px` }, { translate: '0 0' }], { ...timing, composite: 'add' },
-    ));
-  }
-  [...slide.children].forEach((child, index) => {
-    animations.push(child.animate(
-      [{ opacity: 0, translate: '0 2rem' }, { opacity: 1, translate: '0 0' }],
-      { duration: ms(500), delay: ms(140 + index * 70), easing, fill: 'backwards', composite: 'add' },
-    ));
-  });
-  // The slide's top stays put, but the page below it grew: re-aim within the new scroll range.
-  camera.to(Math.max(0, Math.min(maxScroll(), pageTop(slide) - innerHeight * EDGE_AT)));
-}
-
-/**
- * Sends the view towards `y` and resolves once it is nearly there (within a tenth of the screen),
- * or after twice LEAD on a machine too slow to keep up.
- */
-function approach(y, signal) {
-  const target = Math.max(0, Math.min(maxScroll(), y));
-  camera.to(target);
-  const deadline = performance.now() + ms(LEAD * 2);
-  return until(new Promise((resolve) => {
-    const check = (now) => {
-      if (Math.abs(scrollY - target) < innerHeight * 0.1 || now > deadline) resolve();
-      else requestAnimationFrame(check);
-    };
-    requestAnimationFrame(check);
-  }), signal);
-}
-
-/**
- * Rides the view to `y`. Stops once the spring is all but there: a view transition freezes the
- * screen next, so the last few pixels of the glide would never be seen.
- */
-async function glide(y, signal) {
-  await until(Promise.race([camera.to(Math.max(0, Math.min(maxScroll(), y))), wait(420)]), signal);
-  camera.stop();
 }
 
 /** Gives elements their view-transition names for one step; morphStep clears them after. */
@@ -204,6 +133,8 @@ function applyBuilt() {
   el.nav.hidden = false;
   el.status.hidden = true;
   el.site.removeAttribute('hidden');
+  // The height the brushstroke opened the hero to; the built design gives it the same.
+  el.intro.style.removeProperty('min-block-size');
   for (const part of parts) part.classList.add('is-styled');
   root.classList.remove('is-winding');
   root.classList.add('is-typeset', 'has-base', 'is-laid-out', 'is-built');

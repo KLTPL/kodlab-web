@@ -30,8 +30,11 @@ design, so:
 **Build state machine** (`src/scripts/build.js`, entry `src/scripts/main.js`):
 - Root classes in order: `is-building` → `is-winding` → `is-typeset` → `has-base` → `is-laid-out` → `is-built`.
 - Sequence: the link turns into a button and winds up (`effects.js`), the page prints as plain HTML top to bottom
-  (`print.js`), then each part gets `.is-styled` from the footer upward while a scroll spring
-  (`scroll-spring.js`) carries the view back up; the hero morphs last through a view transition.
+  (`print.js`), then the design goes on in one brushstroke (`stroke.js`): every slide styled at once
+  behind a bottom-up wipe (a view transition), and the view sweeps to the top on one accelerating,
+  tapering curve, motion-blurred by speed; as the view eases into the top, the hero opens to full
+  screen height in the same swipe. Last, its text clicks into place, a view transition on a soft
+  spring (`build.css`).
 - Esc or the skip button aborts the shared `AbortController`; every wait goes through `until`/`wait` so it can
   be cut short. Reduced motion skips straight to the built state.
 - Ends by dispatching `kodlab:built`; the footer's "Pokaż bez CSS" (`unbuild`) reverts to raw and dispatches
