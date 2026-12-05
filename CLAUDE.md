@@ -56,12 +56,19 @@ design, so:
   crosses it out and the line moves up to "lat.", crossed out in turn, then lands on "podstawówki.", which the pen
   underlines (the underline stays). The reel is an aria-hidden copy laid over the line, sized from widths and
   placed by baselines, because `text-fit` grows the type without changing its computed font size or letter spacing.
-- `peek.js`: hover/focus preview card of client screenshots on the Realizacje list. `reveal.js`: list rows
-  come into focus on scroll. `fit.js`: fallback for `text-fit`.
+- `peek.js`: hover/focus preview card of client screenshots on the Realizacje list. `work-tap.js`: on phones, a
+  tap on a row opens its screenshot under it instead. `reveal.js`: list rows come into focus on scroll. `fit.js`:
+  fallback for `text-fit`.
 
 **Styles**: `build.css` (build-time UI), `built-base.css`, `site.css` (tokens, hero, shared slide rules, footer),
 `site-slides.css` (one composition per poster slide), `site-work.css` (Realizacje), `site-offer-art.css`,
-`site-lab.css` + `site-lab-models.css` (Lab plates and their drawings), `site-about-reel.css`.
+`site-lab.css` + `site-lab-models.css` (Lab plates and their drawings), `site-about-reel.css`, `site-phone.css`.
+
+**Phones** (`width < 36rem`, all in `site-phone.css`): after 2020.works on a small screen, each slide makes one
+gesture at full size and sets the rest small. The hero stands "KodLab" on its side, full screen height (rotated,
+so `text-fit` still works along its length and the build's last view transition swings it round); the client
+list is a catalogue with tap previews; Lab plates are a sideways swipe; the address fills Kontakt. Each slide is
+about one screen. Desktop and tablet layouts are untouched by it.
 
 **Content**: client sites in `src/data/clients.ts`, personal projects in `src/data/lab.ts`; the rest of the copy
 lives in `src/components/`. Fonts are self-hosted Archivo (`src/fonts/`, no Google requests).
