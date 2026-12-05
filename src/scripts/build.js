@@ -55,8 +55,10 @@ export async function build(fontsReady) {
     }
     finish(ui);
   } catch (error) {
-    if (!signal.aborted) throw error;
+    // A failed step must not leave the page half-built and unscrollable: the visitor gets the
+    // finished page either way, and an error other than the skip still surfaces.
     finish(ui);
+    if (!signal.aborted) throw error;
   } finally {
     controller = null;
   }

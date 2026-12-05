@@ -34,7 +34,7 @@ export async function stroke(hero, parts, signal) {
       refit();
       scrollTo({ top: maxScroll(), behavior: 'instant' });
     });
-    await until(transition?.ready ?? Promise.resolve(), signal);
+    await until(touchedDown(transition), signal);
     await until(swipe(hero, slidesBlur, heroBlur, signal), signal);
   } finally {
     transition?.skipTransition();
@@ -55,12 +55,21 @@ function touchDown(update) {
   }
   root.classList.add('is-touching-down');
   const transition = document.startViewTransition(update);
-  // `ready` rejects when the transition is skipped (Esc, a hidden tab); the update still runs.
-  transition.ready.catch((error) => {
-    if (!['AbortError', 'InvalidStateError'].includes(error.name)) throw error;
-  });
   transition.finished.finally(() => root.classList.remove('is-touching-down'));
   return transition;
+}
+
+/**
+ * Resolves once the design is on and its wipe has started. A skipped wipe is no error: the browser
+ * skips it in a hidden tab, or when the viewport resizes (mobile Chrome's toolbar), and the update
+ * still applies, so the swipe goes on without the wipe.
+ */
+function touchedDown(transition) {
+  if (!transition) return Promise.resolve();
+  const wiping = transition.ready.catch((error) => {
+    if (!['AbortError', 'InvalidStateError'].includes(error.name)) throw error;
+  });
+  return Promise.all([transition.updateCallbackDone, wiping]);
 }
 
 /**
