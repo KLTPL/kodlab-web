@@ -126,17 +126,19 @@ export function mountSlides() {
   }
 
   // A scroll the controller did not make (the scrollbar, find in page, a link to a section) settles
-  // on the nearest stop, unless that would hide what has keyboard focus.
+  // on the nearest stop, unless that would hide what has keyboard focus. Focus the visitor cannot
+  // see (the hero's wordmark, focused when the build ends, once scrolled past) does not count.
   function onScrollEnd() {
     if (!on || spring.moving) return;
     const list = stops();
     const stop = list[nearest(list, scrollY)];
     if (Math.abs(stop - scrollY) < 2) return;
     const focus = document.activeElement;
-    if (focus && focus !== document.body && focus !== document.documentElement) {
+    if (focus?.matches(':focus-visible')) {
       const { top, bottom } = focus.getBoundingClientRect();
       const shift = stop - scrollY;
-      if (top - shift < 0 || bottom - shift > innerHeight) return;
+      const seen = top >= 0 && bottom <= innerHeight;
+      if (seen && (top - shift < 0 || bottom - shift > innerHeight)) return;
     }
     go(0);
   }
