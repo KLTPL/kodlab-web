@@ -1,0 +1,20 @@
+---
+// The Oferta drawing: one line, drawn by a pencil. It comes in at the slide's left edge and passes through a drawing
+// under each service: a site and its phone version, a booking calendar over its database, a heart that beats. Then
+// it turns down past the heading, and the pencil stays at its end: one person, from the first line to the last.
+// The strokes depend on the slide's size, so src/scripts/offer-art.js lays them out and draws them. The pencil is
+// drawn here, its tip at 0 0, pointing down and held at a slant.
+---
+
+<div class="offer-art" hidden aria-hidden="true">
+  <svg>
+    <g class="lines"></g>
+    <g class="pencil">
+      <g transform="rotate(35)">
+        <path class="solid" d="M0 0 L-14 -34 V-128 Q-14 -134 -8 -134 H8 Q14 -134 14 -128 V-34 Z" />
+        <path class="lead" d="M0 0 L-4.5 -11 H4.5 Z" />
+        <path d="M-14 -34 Q-9.3 -39 -4.7 -34 Q0 -39 4.7 -34 Q9.3 -39 14 -34 M-4.7 -35 V-104 M4.7 -35 V-104 M-14 -106 H14 M-14 -113 H14 M-14 -120 H14" />
+      </g>
+    </g>
+  </svg>
+</div>

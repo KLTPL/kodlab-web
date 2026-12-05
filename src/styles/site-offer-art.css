@@ -1,0 +1,41 @@
+/*
+  The Oferta drawing (src/components/OfferArt.astro): white lines on the blue field, as thin as the rules over the
+  services. .offer-art keeps the band between the services and the heading; its SVG covers the whole slide, so the
+  line can come in at the slide's edge and turn down past the heading. src/scripts/offer-art.js draws it.
+*/
+
+#oferta.is-styled { position: relative; }
+
+.is-styled .offer-art {
+  grid-row: 2;
+  display: block;
+  min-block-size: 9rem;
+
+  & svg {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+    pointer-events: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2px;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  & .thick { stroke-width: 6px; }
+
+  & .pencil {
+    visibility: hidden;
+
+    & path { vector-effect: non-scaling-stroke; }
+    & .solid { fill: var(--blue); }
+    & .lead { fill: currentColor; }
+  }
+}
+
+@media (width < 48rem) {
+  .is-styled .offer-art { min-block-size: 6rem; }
+}
