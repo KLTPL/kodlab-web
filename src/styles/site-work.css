@@ -7,9 +7,9 @@
 /* The preview only exists once the page is built; before that it stays out of the way. */
 .peek { display: none; }
 
-:root.is-built {
+.is-styled {
   /* The heading with the key to the outlines beside it, then the list across the full width. */
-  & #realizacje {
+  &#realizacje {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 17rem);
     align-content: start;
@@ -87,7 +87,7 @@
     & .work tbody:has(tr:hover) tr:not(:hover) > * { opacity: 0.3; }
   }
 
-  & #realizacje .note {
+  &#realizacje .note {
     grid-column: 2;
     grid-row: 1;
     align-self: end;
@@ -112,14 +112,17 @@
   }
 
   @media (width < 40rem) {
-    & #realizacje { grid-template-columns: minmax(0, 1fr); }
-    & #realizacje .note { grid-column: 1; grid-row: auto; }
+    &#realizacje { grid-template-columns: minmax(0, 1fr); }
+    &#realizacje .note { grid-column: 1; grid-row: auto; }
     & .work tbody tr { grid-template-columns: minmax(0, 1fr); }
     & .work tbody :is(td, th),
     & .work tbody td:first-child { grid-column: 1; grid-row: auto; text-align: start; }
     & .work tbody th { order: -1; margin-block-end: 0.5rem; }
   }
+}
 
+/* The preview lives outside the section, on <body>, and opens only on the finished page. */
+:root.is-built {
   /* The preview card. Its position and lean come from src/scripts/peek.js; its arrival from here. */
   & .peek {
     --peek-w: clamp(16rem, 27vw, 28rem);
@@ -223,7 +226,7 @@
 /* Entries waiting to come into focus (src/scripts/reveal.js). 2020.works' catalogue entrance, made stronger
    and slower: these rows are poster-sized type, and a 20 px nudge vanishes at that scale. The row
    lands on the spring while the focus pulls in slowly, so the blur stays visible for a moment. */
-:root.is-built .reveal {
+.is-styled .reveal {
   transition:
     opacity 0.9s cubic-bezier(0.4, 0, 0.2, 1),
     filter 0.9s cubic-bezier(0.4, 0, 0.2, 1),

@@ -1,7 +1,10 @@
-// Animation helpers for the build. Durations go through ms() so ?speed= can slow everything down,
-// and every wait can be cut short by the skip signal.
+// Animation helpers for the build. Durations go through ms(), and the CSS ones through --ts, so
+// PACE sets the whole build's speed and ?speed= can slow it down to look at a step. Every wait can
+// be cut short by the skip signal.
 
-const speed = Number(new URLSearchParams(location.search).get('speed')) || 1;
+/** The build plays this many times faster than the durations written in the code. */
+const PACE = 1.4;
+const speed = PACE * (Number(new URLSearchParams(location.search).get('speed')) || 1);
 document.documentElement.style.setProperty('--ts', String(1 / speed));
 
 export const ms = (duration) => duration / speed;

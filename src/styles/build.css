@@ -29,10 +29,12 @@
   interpolate-size: allow-keywords;
 }
 
-/* Layout basics, switched on with the layout step. */
+/* Layout basics, switched on when the first slide goes on, so slides reach the window edges. The
+   parts still raw keep the browser's 8 px body margin as padding, and do not shift. */
 .has-base {
   & body { margin: 0; }
   & *, & *::before, & *::after { box-sizing: border-box; }
+  & :is(.intro, main > section, .footer):not(.is-styled) { padding-inline: 8px; }
 }
 
 /* 1. The link turns out to be a button: a pill grows out from behind its text. */
@@ -102,29 +104,25 @@
 }
 
 /*
-  4. The morphs. Each hero element is a shared element: it glides from its old box to its new one
-  on the spring while the old rendering blurs out and the new one comes into focus. Under reduced
-  motion nothing is named, so each step is a plain cross-fade of the whole page.
+  4. The hero's morph. src/scripts/build.js names its elements, and Oferta below it as `below`. A named element glides from its old box to
+  its new one on the spring while the old rendering blurs out and the new one comes into focus.
+  Under reduced motion nothing is named, so the build is one plain cross-fade of the whole page.
 */
 @media (prefers-reduced-motion: no-preference) {
+  /* Text boxes hug their text, so a growing word scales instead of stretching. */
   .is-building {
-    & .wordmark { view-transition-name: wordmark; }
-    & .nav { view-transition-name: nav; }
-    & .lede { view-transition-name: lede; }
-    & .status { view-transition-name: status; }
-
-    /* Text boxes hug their text, so a growing word scales instead of stretching. */
     &:not(.is-typeset) .wordmark,
     & .status { inline-size: fit-content; }
-
-    /* Last step: only the status line changes; everything else stays still instead of cross-fading. */
-    &.is-finishing :is(.wordmark, .nav, .lede) { view-transition-name: none; }
   }
 
   /* Everything unnamed (the empty button row, the ripple) swaps without a cross-fade. */
   ::view-transition-old(root) { display: none; }
   ::view-transition-new(root) { animation: none; }
 }
+
+/* Oferta, built a beat earlier, is pushed down out of view by the hero as it is: no cross-fade. */
+::view-transition-new(below) { display: none; }
+::view-transition-old(below) { animation: none; mix-blend-mode: normal; }
 
 /* The skip button stays clickable through the transition overlay. */
 ::view-transition { pointer-events: none; }
@@ -181,22 +179,50 @@
 @keyframes roll-out { to { opacity: 0; translate: 0 -100%; } }
 @keyframes roll-in { from { opacity: 0; translate: 0 100%; } }
 
-/* Skip control: quiet, out of the way, and keyboard reachable. */
-.build-skip {
+/* The caption and the skip control share the bottom edge. White pills with a hairline, so they
+   read on the raw page and on every coloured slide alike. */
+:is(.build-caption, .build-skip) {
   position: fixed;
-  inset-inline-end: 1rem;
   inset-block-end: 1rem;
   z-index: 40;
+  margin: 0;
   padding: 0.75rem 1.1rem;
   border: 0;
   border-radius: 999px;
-  background: rgb(0 0 0 / 0.06);
+  background: #fff;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.12), 0 0.5rem 1.5rem -0.5rem rgb(0 0 0 / 0.3);
   color: #000;
   font: 500 0.8125rem/1 Archivo, system-ui, sans-serif;
-  cursor: pointer;
   animation: appear calc(0.3s * var(--ts, 1)) calc(0.4s * var(--ts, 1)) both;
+}
 
-  &:hover { background: rgb(0 0 0 / 0.1); }
+/* Named, so a view transition captures them apart from the page: they stay put while the page
+   under them is lifted, and do not blink. */
+.build-caption { view-transition-name: build-caption; }
+.build-skip { view-transition-name: build-skip; }
+
+::view-transition-old(build-caption),
+::view-transition-old(build-skip) { display: none; }
+
+::view-transition-new(build-caption),
+::view-transition-new(build-skip) { animation: none; }
+
+/* The caption narrates the build in plain words; each new line rolls up into place. */
+.build-caption {
+  inset-inline-start: 1rem;
+  overflow: clip;
+
+  &:empty { visibility: hidden; }
+  & span { display: block; animation: roll-in calc(0.35s * var(--ts, 1)) var(--spring) both; }
+  .is-laid-out & { visibility: hidden; opacity: 0; transition: opacity calc(0.2s * var(--ts, 1)), visibility 0s calc(0.2s * var(--ts, 1)); }
+}
+
+/* Skip control: out of the way and keyboard reachable. */
+.build-skip {
+  inset-inline-end: 1rem;
+  cursor: pointer;
+
+  &:hover { background: #f0f0f0; }
 
   &:focus-visible {
     outline: 2px solid #0000ee;

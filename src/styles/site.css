@@ -72,58 +72,62 @@
     color: var(--black);
     scroll-snap-type: y proximity;
 
-    & body { font: 400 1.125rem/1.45 var(--sans); }
-
-    & a {
-      color: inherit;
-      text-decoration-thickness: 0.08em;
-      text-underline-offset: 0.15em;
-    }
-
-    & a:hover { text-decoration-thickness: 0.16em; }
-    & .nav a { color: var(--blue); }
-
-    & :focus-visible {
-      outline: 3px solid currentColor;
-      outline-offset: 4px;
-    }
-
     & :is(.intro, main > section, .footer) { scroll-snap-align: start; }
-
-    /* Every slide is at least one screen tall; each one lays itself out in site-slides.css. */
-    & main > section {
-      min-block-size: 100svh;
-      padding: var(--pad);
-      overflow: clip;
-    }
-
-    & h2 {
-      margin: 0;
-      font-weight: 900;
-      line-height: 0.88;
-      letter-spacing: -0.02em;
-      text-wrap: balance;
-    }
-
-    /* Headings broken by hand: one span per line. */
-    & h2 > span { display: block; }
-
-    & .footer {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
-      gap: 1rem var(--pad);
-      padding: var(--pad) var(--pad) 6rem;
-      background: var(--black);
-      color: var(--white);
-      font-size: 0.9375rem;
-
-      & p { margin: 0; }
-      & .unbuild { color: inherit; }
-    }
-
-    /* Long Polish words do not fit a phone at the widest setting: narrow the type instead. */
-    @media (width < 30rem) {
-      & :is(h2, h3, dt, .work th) { font-stretch: 100%; }
-    }
   }
+
+}
+
+/* Each part of the page switches its design on by itself: the build styles them one at a time,
+   from the footer up (src/scripts/build.js). */
+.is-styled {
+  font: 400 1.125rem/1.45 var(--sans);
+
+  & a {
+    color: inherit;
+    text-decoration-thickness: 0.08em;
+    text-underline-offset: 0.15em;
+  }
+
+  & a:hover { text-decoration-thickness: 0.16em; }
+
+  & :focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  & h2 {
+    margin: 0;
+    font-weight: 900;
+    line-height: 0.88;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  /* Headings broken by hand: one span per line. */
+  & h2 > span { display: block; }
+
+  /* Long Polish words do not fit a phone at the widest setting: narrow the type instead. */
+  @media (width < 30rem) {
+    & :is(h2, h3, dt, .work th) { font-stretch: 100%; }
+  }
+}
+
+/* Every slide is at least one screen tall; each one lays itself out in site-slides.css. */
+main > .is-styled {
+  min-block-size: 100svh;
+  padding: var(--pad);
+  overflow: clip;
+}
+
+.footer.is-styled {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 1rem var(--pad);
+  padding: var(--pad) var(--pad) 6rem;
+  background: var(--black);
+  color: var(--white);
+  font-size: 0.9375rem;
+
+  & p { margin: 0; }
+  & .unbuild { color: inherit; }
 }
