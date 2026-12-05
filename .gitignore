@@ -15,3 +15,6 @@ pnpm-debug.log*
 
 # editors
 .DS_Store
+
+# Claude Code local state (worktrees, local settings)
+.claude/
