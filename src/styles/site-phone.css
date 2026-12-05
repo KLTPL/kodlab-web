@@ -65,5 +65,87 @@
 
       & span { white-space: nowrap; }
     }
+
+    /* Realizacje: a catalogue. Each client is one line, its name, with a mark that opens its screenshot; under it,
+       small, the year, the kind of site and where it stands. The address is in the screenshot's caption. */
+    & .work tbody tr {
+      grid-template-columns: auto auto minmax(0, 1fr) auto;
+      grid-template-rows: auto auto auto;
+      gap: 0.3rem 0;
+      padding-block: 0.875rem;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    & .work tbody th {
+      grid-column: 1 / 4;
+      grid-row: 1;
+      order: 0;
+      margin: 0;
+      font-size: 1.5rem;
+    }
+
+    & .work tbody td {
+      grid-row: 2;
+      color: rgb(255 255 255 / 0.72);
+      font-size: 0.8125rem;
+      line-height: 1.3;
+      text-align: start;
+    }
+
+    & .work tbody td:first-child { grid-column: 1; grid-row: 2; }
+    & .work tbody td:nth-child(3) { grid-column: 2; }
+    & .work tbody td:nth-child(4) { display: none; }
+    & .work tbody td:nth-child(5) { grid-column: 3; }
+    & .work tbody td:is(:nth-child(3), :nth-child(5))::before { content: "·"; margin-inline: 0.45em; }
+
+    /* No thumbnails: the tap opens the screenshot itself. */
+    & .work tbody tr[style] th::before { content: none; }
+
+    /* The mark: a plus that turns into a cross while the row is open. */
+    & .work tbody tr::after {
+      content: "+";
+      grid-column: 4;
+      grid-row: 1 / 3;
+      align-self: center;
+      margin-inline-start: 1rem;
+      font-size: 1.75rem;
+      font-weight: 300;
+      line-height: 1;
+      transition: rotate 0.6s var(--spring);
+    }
+
+    & .work tbody tr.is-open::after { rotate: 45deg; }
+
+    /* The screenshot under the row, in the desktop preview's frame (src/scripts/work-tap.js). It opens to its
+       height on the spring, and the site comes into focus as it does. */
+    & .work .row-shot {
+      grid-column: 1 / -1;
+      grid-row: 3;
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.6s var(--spring);
+    }
+
+    & .work .is-open .row-shot { grid-template-rows: 1fr; }
+
+    & .row-shot-inner {
+      min-block-size: 0;
+      overflow: hidden;
+    }
+
+    & .row-shot-frame {
+      --screen-h: calc((100vw - 2 * var(--pad) - 0.75rem) * 0.625);
+      margin-block-start: 0.75rem;
+      padding: 0.375rem;
+      border-radius: 0.875rem;
+      background: var(--white);
+      color: var(--black);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .is-styled .work tbody tr::after,
+    .is-styled .work .row-shot { transition: none; }
   }
 }

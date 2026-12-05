@@ -31,32 +31,31 @@ function element(tag, className, text) {
   return node;
 }
 
-function layerFor(row) {
+/** A row's site: its screen, still empty, over the site's address and status. The phone list uses it too. */
+export function layerFor(row) {
   const layer = element('div', 'peek-layer');
   const screen = element('div', 'peek-screen');
   if (!row.dataset.shot) screen.append(element('p', 'peek-missing', 'Podgląd w przygotowaniu'));
-  // The row's last two cells are the site's address and its status.
-  const [site, status] = [...row.cells].slice(-2).map((cell) => cell.textContent);
+  // A row's cells: year, name, scope, the site's address and its status.
+  const [site, status] = [row.cells[3], row.cells[4]].map((cell) => cell.textContent);
   const caption = element('p', 'peek-caption');
   caption.append(element('span', '', site), element('span', '', status));
   layer.append(screen, caption);
   return layer;
 }
 
-/** Loads the screenshots into their layers. */
-function loadShots(rows, layers) {
-  rows.forEach((row, index) => {
-    if (!row.dataset.shot) return;
-    const image = new Image();
-    image.alt = '';
-    image.decoding = 'async';
-    image.src = row.dataset.shot;
-    layers[index].querySelector('.peek-screen').append(image);
-  });
+/** Loads a row's screenshot into its layer. */
+export function loadShot(row, layer) {
+  if (!row.dataset.shot) return;
+  const image = new Image();
+  image.alt = '';
+  image.decoding = 'async';
+  image.src = row.dataset.shot;
+  layer.querySelector('.peek-screen').append(image);
 }
 
 /** How long a layer's screenshot takes to scroll by at a steady reading speed. */
-function setBrowseTime(layer) {
+export function setBrowseTime(layer) {
   const image = layer.querySelector('img');
   if (!image?.naturalWidth) return;
   const screen = image.parentElement;
@@ -89,7 +88,7 @@ export function mountPeek(table) {
   const near = new IntersectionObserver(([entry]) => {
     if (!entry.isIntersecting) return;
     near.disconnect();
-    loadShots(rows, layers);
+    rows.forEach((row, index) => loadShot(row, layers[index]));
   }, { rootMargin: '100% 0px' });
   near.observe(table);
 

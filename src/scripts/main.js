@@ -4,6 +4,7 @@
 import { build, isBuilding, skip, unbuild } from './build.js';
 import { refit } from './fit.js';
 import { mountPeek } from './peek.js';
+import { mountWorkTap } from './work-tap.js';
 import { mountReveal } from './reveal.js';
 import { mountSlides } from './slides.js';
 import { mountOfferArt } from './offer-art.js';
@@ -42,6 +43,7 @@ document.addEventListener('keydown', (event) => {
 addEventListener('resize', refit);
 fontsReady.then(refit);
 mountPeek(document.querySelector('.work'));
+mountWorkTap(document.querySelector('.work'));
 mountReveal('.work tbody tr, .lab li');
 mountSlides();
 mountOfferArt(document.querySelector('.offer-art'));
