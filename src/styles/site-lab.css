@@ -150,10 +150,5 @@
     & .lab { grid-row: 1 / span 4; }
   }
 
-  /* Phones: one column, the heading on top. */
-  @media (width < 36rem) {
-    &#lab { grid-template-columns: minmax(0, 1fr); }
-    & .lab { grid-row: 2; grid-template-rows: none; row-gap: 2.5rem; }
-    & .lab li:first-child { grid-column-start: auto; }
-  }
+  /* Phones: site-phone.css. */
 }
