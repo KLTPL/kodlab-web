@@ -1,0 +1,70 @@
+/*
+  The O mnie heading's reel (src/scripts/about-reel.js): a copy of the last line's word, laid over it, that goes from
+  "wczoraj." to "podstawówki.". The type matches the heading's (site-slides.css); the script sets its size, letter
+  spacing, place and pitch from the line it covers, and where the pen crosses a word out. While it is out the line
+  itself stays in place, transparent.
+*/
+
+#o-mnie.is-styled { position: relative; }
+
+.is-styled .reel {
+  position: absolute;
+  display: block;
+  overflow: clip;
+  visibility: hidden;
+  pointer-events: none;
+  font-family: var(--sans);
+  font-weight: 900;
+  font-stretch: 62%;
+
+  & > div > span {
+    display: block;
+    block-size: var(--pitch);
+    line-height: var(--pitch);
+    white-space: nowrap;
+  }
+
+  /* The wrong words stand in the middle of the line; the right one fills it. */
+  & > div > span:not(:last-child) { text-align: center; }
+
+  & .reel-word {
+    position: relative;
+    display: inline-block;
+  }
+
+  /* The teacher's red marker, slashed from the left across the middle of the lowercase letters and past both ends,
+     uphill. Its ends are ragged, as a marker's are. */
+  & .reel-strike {
+    position: absolute;
+    inset-inline: -0.14em;
+    inset-block-start: calc(var(--strike-y) - 0.07em);
+    block-size: 0.14em;
+    background: var(--red);
+    clip-path: polygon(0 58%, 2% 22%, 9% 10%, 70% 2%, 98% 0, 100% 38%, 97% 86%, 60% 96%, 6% 100%, 1% 86%);
+    transform-origin: left;
+    rotate: -4deg;
+    scale: 0 1;
+  }
+}
+
+/* The pen's last stroke under the right answer, just below the baseline, across the whole line, slightly uphill.
+   The script sets its size and place from the line; it stays once drawn. */
+.is-styled .reel-mark {
+  position: absolute;
+  display: block;
+  visibility: hidden;
+  pointer-events: none;
+  margin-block-start: 0.05em;
+  block-size: 0.09em;
+  background: var(--red);
+  clip-path: polygon(0 52%, 2% 18%, 40% 6%, 99% 0, 100% 44%, 98% 92%, 55% 100%, 3% 96%);
+  transform-origin: left;
+  rotate: -1deg;
+}
+
+.is-styled.has-mark .reel-mark { visibility: visible; }
+
+.is-styled.has-reel {
+  & .reel { visibility: visible; }
+  & h2 > span:last-child { color: transparent; }
+}
