@@ -20,6 +20,9 @@ export function refit() {
     node.style.removeProperty('font-size');
     for (const child of node.children) child.style.removeProperty('font-size');
   }
+  // Text is measured on screen, so a line turned on its side (the phone hero) is stood back up while it is.
+  const turned = candidates.filter((node) => getComputedStyle(node).rotate !== 'none');
+  for (const node of turned) node.style.rotate = 'none';
   // All reads, then all writes.
   const plan = candidates.flatMap((node) => {
     const mode = getComputedStyle(node).getPropertyValue('--fit').trim();
@@ -31,5 +34,6 @@ export function refit() {
       return { line, size: base * Math.min(MAX_SCALE, room / textWidth(line)) };
     });
   });
+  for (const node of turned) node.style.removeProperty('rotate');
   for (const { line, size } of plan) line.style.fontSize = `${size}px`;
 }

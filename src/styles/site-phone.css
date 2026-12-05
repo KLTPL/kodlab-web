@@ -1,0 +1,57 @@
+/*
+  The built design on phones, after 2020.works on a small screen: each slide makes one gesture at full size and
+  sets everything else small and close. The hero turns the name on its side to fill the screen's height, the
+  client list becomes a catalogue whose rows open a screenshot when tapped (src/scripts/work-tap.js), the Lab
+  plates pass by sideways, one screen tall, and the address fills the Kontakt poster.
+  Wider screens keep the slides as their own files compose them.
+*/
+
+@media (width < 36rem) {
+  /* Hero: "KodLab" on its side, reading upwards, from the top of the screen to the bottom. Its box is laid out
+     lying down, as long as the screen is tall, then stood up about its top left corner, so text-fit grows it
+     along its length. The build's last step swings it round as it grows (build.css). The navigation and the
+     greeting share the column beside it. */
+  :root.is-laid-out {
+    & .intro {
+      /* Archivo's "KodLab" at this width and weight: its cap height per unit of length. */
+      --stand: 0.257;
+      --gap: 1rem;
+      /* As long as the screen is tall, unless that leaves the column beside it too narrow to read. */
+      --len: min(100svh - 2 * var(--pad), (100vw - 2 * var(--pad) - var(--gap) - 7rem) / var(--stand));
+      position: relative;
+      grid-template-columns: calc(var(--len) * var(--stand)) minmax(0, 1fr);
+      grid-template-rows: auto 1fr;
+      column-gap: var(--gap);
+    }
+
+    & .wordmark {
+      position: absolute;
+      inset-block-start: var(--pad);
+      inset-inline-start: var(--pad);
+      inline-size: var(--len);
+      transform-origin: 0 0;
+      rotate: -90deg;
+      translate: 0 var(--len);
+    }
+
+    & .nav {
+      grid-column: 2;
+      grid-row: 1;
+      flex-direction: column;
+      align-items: start;
+      gap: 0.125rem;
+      margin: 0;
+    }
+
+    & .lede {
+      grid-column: 2;
+      grid-row: 2;
+      align-self: end;
+      margin: 0;
+      font-size: 1.125rem;
+      line-height: 1.15;
+      letter-spacing: -0.01em;
+      text-wrap: balance;
+    }
+  }
+}
