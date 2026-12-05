@@ -1,0 +1,159 @@
+/*
+  The built design, part 4: Lab. Eight cells, four by two: the heading takes the first, the seven projects
+  the rest, as plates. Each plate opens with a window in which its project acts out what it does, in white
+  line drawings like the Oferta's (src/scripts/lab.js). The list shares the slide's grid through subgrid, so
+  its first plate starts beside the heading. The drawings' own styles: site-lab-models.css.
+*/
+
+.is-styled {
+  &#lab {
+    --panel: color-mix(in srgb, var(--purple), var(--black) 28%);
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    /* Spare height goes between the rows: the first stays at the top, the last ends at the slide's foot. */
+    align-content: space-between;
+    --rows-gap: 2rem;
+    gap: var(--rows-gap) var(--pad);
+    background: var(--purple);
+    color: var(--white);
+  }
+
+  & .lab-head {
+    grid-column: 1;
+    grid-row: 1;
+
+    /* Five lines in its cell: on a short screen it would outgrow the plates beside it and push the row down,
+       so it also scales with the screen's height. */
+    & h2 {
+      font-size: clamp(2.5rem, min(0.5rem + 3.4vw, 7svh), 5.5rem);
+      font-stretch: 125%;
+    }
+  }
+
+  & .lab-lede {
+    max-inline-size: 16ch;
+    margin: 1.25rem 0 0;
+    font-size: clamp(1.125rem, 0.8rem + 0.6vw, 1.5rem);
+    font-weight: 500;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+
+  & .lab {
+    grid-column: 1 / -1;
+    grid-row: 1 / span 2;
+    display: grid;
+    grid-template-columns: subgrid;
+    grid-template-rows: subgrid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    /* The heading's cell stays free; the rest of the plates follow in order. */
+    & li:first-child { grid-column-start: 2; }
+
+    /* A plate: the window, then the event over the title, the description, and the footer at the plate's
+       foot, level with its neighbours'. */
+    & li {
+      display: flex;
+      flex-direction: column;
+      container-type: inline-size;
+    }
+
+    & .when {
+      order: -1;
+      margin: 0.9rem 0 0.4rem;
+      color: rgb(255 255 255 / 0.78);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    /* Work just begun: a dot before its line, as on a live recording. */
+    & .is-now .when::before {
+      content: "";
+      display: inline-block;
+      inline-size: 0.55em;
+      block-size: 0.55em;
+      margin-inline-end: 0.45em;
+      border-radius: 50%;
+      background: var(--white);
+    }
+
+    & h3 {
+      margin: 0 0 0.55rem;
+      font-size: clamp(1.25rem, 9.5cqi, 2.125rem);
+      font-weight: 900;
+      font-stretch: 125%;
+      line-height: 1;
+      letter-spacing: -0.01em;
+    }
+
+    & .desc {
+      margin: 0 0 0.9rem;
+      font-size: 0.9375rem;
+      line-height: 1.4;
+      text-wrap: pretty;
+    }
+
+    & .meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      margin: auto 0 0;
+      padding-block-start: 0.6rem;
+      border-block-start: 1px solid rgb(255 255 255 / 0.35);
+      font-size: 0.8125rem;
+      line-height: 1.3;
+    }
+
+    & .code { text-align: end; }
+    & .code a { font-weight: 600; }
+  }
+
+  & .lab-model {
+    order: -2;
+    position: relative;
+    display: block;
+    aspect-ratio: 16 / 10;
+    background: var(--panel);
+    cursor: default;
+  }
+
+  /* Two rows of plates on one screen: each window takes the height its row leaves over once the text below it is
+     in, up to 16:10 and down to a strip at most 3.3 times as wide as it is tall. --text is the tallest plate's
+     text with room to spare: event, title, description and footer. The drawings fit any of these windows
+     (src/scripts/lab-models/index.js). */
+  @media (width >= 75rem) {
+    &#lab { --text: 13rem; }
+
+    & .lab-model {
+      aspect-ratio: auto;
+      block-size: clamp(30cqi, (100svh - 2 * var(--pad) - var(--rows-gap)) / 2 - var(--text), 62.5cqi);
+    }
+  }
+
+  /* Wide screens set the text in fewer, longer lines. */
+  @media (width >= 110rem) {
+    &#lab { --text: 11rem; }
+  }
+
+  @media (width >= 75rem) and (height < 56rem) {
+    &#lab { --rows-gap: 1.25rem; }
+    & .lab .when { margin-block-start: 0.7rem; }
+    & .lab .desc { margin-block-end: 0.7rem; }
+  }
+
+  /* Narrower screens: two by four, the heading still in the first cell. */
+  @media (width < 75rem) {
+    &#lab { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    & .lab { grid-row: 1 / span 4; }
+  }
+
+  /* Phones: one column, the heading on top. */
+  @media (width < 36rem) {
+    &#lab { grid-template-columns: minmax(0, 1fr); }
+    & .lab { grid-row: 2; grid-template-rows: none; row-gap: 2.5rem; }
+    & .lab li:first-child { grid-column-start: auto; }
+  }
+}

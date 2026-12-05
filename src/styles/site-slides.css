@@ -1,7 +1,7 @@
 /*
   The built design, part 2: one composition per poster slide.
   Oferta puts its statement at the foot, Kontakt hangs its heading top right and gives the foot to
-  the address. Lab tilts. O mnie answers the hero in its condensed type.
+  the address. O mnie answers the hero in its condensed type. Lab has its own file: site-lab.css.
 */
 
 .is-styled {
@@ -48,59 +48,6 @@
       margin: 0;
       text-wrap: pretty;
     }
-  }
-
-  /* Lab: the heading is set at a slant, and the projects climb with it, column by column. */
-  &#lab {
-    display: grid;
-    align-content: space-between;
-    gap: clamp(4rem, 10vw, 8rem);
-    background: var(--purple);
-    color: var(--white);
-
-    & h2 {
-      justify-self: center;
-      max-inline-size: 12ch;
-      margin-block: clamp(1rem, 4vw, 3rem);
-      font-size: clamp(3rem, 1rem + 6.5vw, 8.5rem);
-      font-stretch: 125%;
-      text-align: center;
-      rotate: -6deg;
-    }
-  }
-
-  & .lab {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 3.5rem var(--pad);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-
-    & li {
-      padding-block-start: 1rem;
-      border-block-start: 2px solid;
-    }
-
-    /* The same rise as the heading: about 6 degrees across the width. */
-    & li:nth-child(3n + 1) { margin-block-start: 8rem; }
-    & li:nth-child(3n + 2) { margin-block-start: 4rem; }
-
-    & h3 {
-      margin: 0 0 0.5rem;
-      font-size: clamp(1.5rem, 1rem + 1vw, 2.25rem);
-      font-weight: 900;
-      font-stretch: 125%;
-      line-height: 1;
-    }
-
-    & p {
-      max-inline-size: 36ch;
-      margin: 0 0 0.5rem;
-      text-wrap: pretty;
-    }
-
-    & .meta { font-size: 0.9375rem; }
   }
 
   /* O mnie: the statement as a lockup, each line grown to the column, condensed like the hero. */
@@ -196,9 +143,6 @@
 
   @media (width < 48rem) {
     & .services { grid-template-columns: minmax(0, 1fr); }
-
-    & .lab { grid-template-columns: minmax(0, 1fr); }
-    & .lab li:nth-child(n) { margin-block-start: 0; }
 
     &#o-mnie { grid-template-columns: minmax(0, 1fr); align-content: space-between; }
 

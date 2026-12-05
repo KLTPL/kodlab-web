@@ -1,0 +1,100 @@
+/*
+  The Lab drawings (src/scripts/lab-models/): white lines on the plate's darker window, 2 units wide like the
+  Oferta's. Each drawing's markup is its last frame; src/scripts/lab-timeline.js plays the story that leads to it.
+  Elements that only appear on the way there (rain, rings, the route a piece plans) rest hidden.
+*/
+
+.is-styled .lab-model {
+  /* Out of flow, so the window's own ratio sets its height, not the drawing's. The drawing fits its band to the
+     window and spills past it as far as the window reaches (src/scripts/lab-models/index.js). */
+  overflow: hidden;
+
+  & svg {
+    position: absolute;
+    inset: 0;
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* Scales around its own centre. */
+  & .pop { transform-box: fill-box; transform-origin: center; }
+  /* Drawn in from its start: needs pathLength="1". */
+  & .ink { stroke-dasharray: 1 2; stroke-dashoffset: 0; }
+  & .ghost { opacity: 0; }
+  & .thin { stroke-width: 1.5; }
+  & .thick { stroke-width: 4; }
+  & .faint { opacity: 0.55; }
+  & .solid { fill: currentColor; stroke: none; }
+  & .occlude { fill: var(--panel); }
+  & .cut { stroke: var(--panel); stroke-width: 1.5; }
+  & .dark { fill: rgb(255 255 255 / 0.1); stroke: none; }
+}
+
+/* Eventownik: the seats faint and dashed until someone takes them. */
+.is-styled [data-model="eventownik"] .lab-model {
+  & .seat { stroke-width: 1.5; stroke-dasharray: 2 4; opacity: 0.45; }
+  & .typed { stroke-width: 1.5; }
+}
+
+/* HydroSoil: hatched soil, water as a pale fill under a white surface. */
+.is-styled [data-model="hydrosoil"] .lab-model {
+  & .soil { stroke: none; }
+  & .hatch { stroke-width: 1; opacity: 0.3; }
+  & .water { fill: rgb(255 255 255 / 0.22); }
+  & .crops { stroke-width: 1.5; }
+  & .drop { stroke-width: 1.5; opacity: 0; }
+  & .cloud { fill: var(--panel); }
+}
+
+/* Warcabownik: the player's pieces solid, the bot's in outline. */
+.is-styled [data-model="warcabownik"] .lab-model {
+  & .player > circle:first-child { fill: currentColor; stroke: none; }
+  & .bot > circle:first-child { fill: var(--panel); }
+  & .bot .thin { stroke-width: 1.5; }
+  & :is(.think, .route, .crown) { stroke-width: 1.5; }
+}
+
+/* OpenMerge: hollow commits, a dashed lock around the reward. */
+.is-styled [data-model="openmerge"] .lab-model {
+  & :is(.commit, .check circle) { fill: var(--panel); }
+  & .lock { stroke-width: 1.5; stroke-dasharray: 3 4; }
+}
+
+.is-styled [data-model="dotknij-obrazu"] .lab-model {
+  & .ring { stroke-width: 1.5; }
+}
+
+/* Szachy: white pieces solid, black ones in outline. */
+.is-styled [data-model="szachy"] .lab-model {
+  & .rule { stroke-width: 1.25; }
+  & .piece { stroke-width: 1.5; }
+  & .piece.white { fill: currentColor; }
+  & .piece.white .solid { fill: var(--panel); }
+  & .piece.black { fill: var(--panel); }
+  & .selected { fill: rgb(255 255 255 / 0.22); stroke: none; }
+  & .move { fill: rgb(255 255 255 / 0.8); stroke: none; }
+}
+
+/* Algorytmy grafowe: the graph faint, what the search reached half lit, the way to the target solid. */
+.is-styled [data-model="grafy"] .lab-model {
+  & .edge { stroke-width: 1.5; opacity: 0.35; }
+  & .wave { stroke-width: 1.5; opacity: 0; }
+  & .wave.is-seen { opacity: 0.9; }
+  & .route { stroke-width: 4.5; }
+  & .dot { fill: var(--panel); }
+  & .fill { fill: currentColor; stroke: none; opacity: 0; }
+  & .is-seen .fill { opacity: 0.4; }
+  & .is-path .fill { opacity: 1; }
+  & .halo { stroke-width: 1.5; stroke-dasharray: 3.5 3; opacity: 0; }
+  & .is-target .halo { opacity: 1; }
+  & .hit { fill: transparent; stroke: none; pointer-events: all; }
+
+  & .node:not([data-node="A"]) { cursor: pointer; }
+}

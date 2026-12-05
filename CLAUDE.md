@@ -45,11 +45,16 @@ design, so:
 - `offer-art.js` + `offer-art-layout.js`: the Oferta slide's SVG line art, laid out in JS from measured column
   and heading boxes, drawn stroke by stroke by a pencil when the slide is mostly in view; resets when it leaves
   through the bottom edge.
+- `lab.js` + `lab-timeline.js` + `lab-models/`: each Lab plate's line drawing acts its project out (a few
+  seconds, once) when it is mostly in view; mouse move, focus or tap replays it. A drawing's markup is its last
+  frame, so reduced motion just shows it. Windows take the height the screen leaves (up to 16:10) so both rows
+  fit; drawings are 320 × 200 but only the band y 20–180 is sure to show, so keep what matters inside it.
 - `peek.js`: hover/focus preview card of client screenshots on the Realizacje list. `reveal.js`: list rows
   come into focus on scroll. `fit.js`: fallback for `text-fit`.
 
 **Styles**: `build.css` (build-time UI), `built-base.css`, `site.css` (tokens, hero, shared slide rules, footer),
-`site-slides.css` (one composition per poster slide), `site-work.css` (Realizacje), `site-offer-art.css`.
+`site-slides.css` (one composition per poster slide), `site-work.css` (Realizacje), `site-offer-art.css`,
+`site-lab.css` + `site-lab-models.css` (Lab plates and their drawings).
 
 **Content**: client sites in `src/data/clients.ts`, personal projects in `src/data/lab.ts`; the rest of the copy
 lives in `src/components/`. Fonts are self-hosted Archivo (`src/fonts/`, no Google requests).

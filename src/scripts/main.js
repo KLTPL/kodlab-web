@@ -7,6 +7,7 @@ import { mountPeek } from './peek.js';
 import { mountReveal } from './reveal.js';
 import { mountSlides } from './slides.js';
 import { mountOfferArt } from './offer-art.js';
+import { mountLab } from './lab.js';
 
 /**
  * Fonts download while the visitor reads the raw page, so the build never waits on the network.
@@ -43,3 +44,4 @@ mountPeek(document.querySelector('.work'));
 mountReveal('.work tbody tr, .lab li');
 mountSlides();
 mountOfferArt(document.querySelector('.offer-art'));
+mountLab(document.querySelector('.lab'));
