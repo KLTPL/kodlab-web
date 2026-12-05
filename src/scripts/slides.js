@@ -5,6 +5,7 @@
 // for its foot as well.
 // Touch screens, small windows and reduced motion keep the browser's own scrolling (with the CSS
 // snap points in site.css).
+// While the slides are on, a hint at the hero's foot says so, until the visitor first moves a slide.
 
 import { createScrollSpring, maxScroll, pageTop } from './scroll-spring.js';
 
@@ -25,6 +26,29 @@ export function mountSlides() {
   let built = false;
   let on = false;
   const gesture = { last: 0, travel: 0, used: false };
+  let hint = null;
+  let hinted = false;
+
+  function showHint() {
+    if (hinted || hint) return;
+    hint = document.createElement('p');
+    hint.className = 'slide-hint';
+    // The arrows already do what they always do; the hint only tells sighted visitors how far they go.
+    hint.setAttribute('aria-hidden', 'true');
+    // An arrow up and an arrow down, drawn in a 24 unit box.
+    hint.innerHTML = ['M12 20V4M5 11l7-7 7 7', 'M12 4v16M5 13l7 7 7-7']
+      .map((d) => `<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`).join('');
+    document.querySelector('.intro').append(hint);
+  }
+
+  function hideHint() {
+    if (!hint) return;
+    const leaving = hint;
+    hint = null;
+    leaving.classList.add('is-leaving');
+    // Once it has faded (0.6 s in site.css).
+    setTimeout(() => leaving.remove(), 700);
+  }
 
   /** Every place the view can rest, top to bottom, in page coordinates. */
   function stops() {
@@ -55,6 +79,10 @@ export function mountSlides() {
     const index = direction === 'first' ? 0
       : direction === 'last' ? list.length - 1
         : Math.min(list.length - 1, Math.max(0, from + direction));
+    if (index !== from) {
+      hinted = true;
+      hideHint();
+    }
     if (reduced.matches) scrollTo({ top: list[index], behavior: 'instant' });
     else spring.to(list[index]);
   }
@@ -125,7 +153,11 @@ export function mountSlides() {
     if (next === on) return;
     on = next;
     root.classList.toggle('has-slides', on);
-    if (!on) spring.stop();
+    if (on) showHint();
+    else {
+      spring.stop();
+      hideHint();
+    }
   }
 
   addEventListener('wheel', onWheel, { passive: false });
