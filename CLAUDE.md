@@ -43,6 +43,9 @@ design, so:
   build's speed. Change the pace there, not per animation.
 
 **After the build** (independent modules mounted in `main.js`, idle until the page is built):
+- `lede-type.js`: the hero's lede is blank while the hero clicks in, then a caret types it out, stops a second
+  on "internetowe.", adds two dots and types "i nie tylko." below. The text is never changed: the untyped rest is
+  a transparent CSS highlight, so lines never reflow and screen readers get the whole paragraph.
 - `slides.js`: on desktop (fine pointer, ≥ 64rem × 36rem, no reduced motion) one wheel/key gesture moves one
   slide on a spring and sets `has-slides`; elsewhere CSS scroll snap applies (`site.css`; on phones mandatory,
   one slide per swipe, from `site-phone.css`).
@@ -63,7 +66,8 @@ design, so:
 
 **Styles**: `build.css` (build-time UI), `built-base.css`, `site.css` (tokens, hero, shared slide rules, footer),
 `site-slides.css` (one composition per poster slide), `site-work.css` (Realizacje), `site-offer-art.css`,
-`site-lab.css` + `site-lab-models.css` (Lab plates and their drawings), `site-about-reel.css`, `site-phone.css`.
+`site-lab.css` + `site-lab-models.css` (Lab plates and their drawings), `site-about-reel.css`, `site-lede-type.css`,
+`site-phone.css`.
 
 **Phones** (`width < 36rem`, all in `site-phone.css`): after 2020.works on a small screen, each slide makes one
 gesture at full size and sets the rest small. The hero stands "KodLab" on its side, full screen height (rotated,

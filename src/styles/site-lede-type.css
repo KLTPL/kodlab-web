@@ -1,0 +1,32 @@
+/*
+  The hero's greeting types itself out once the page is built (src/scripts/lede-type.js). What is still to be typed
+  keeps its place, painted transparent, so the lines never reflow.
+*/
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Blank while the hero clicks into place; the script takes over in the same frame the page is built. */
+  :root:not(.is-built) .intro.is-styled .lede { color: transparent; }
+}
+
+::highlight(lede-untyped) { color: transparent; }
+
+.intro.is-styled .lede { position: relative; }
+
+.lede-caret {
+  position: absolute;
+  inline-size: max(2px, 0.06em);
+  margin-inline-start: calc(max(2px, 0.06em) / -2);
+  background: currentColor;
+  pointer-events: none;
+  animation: caret-blink 1s steps(1) infinite;
+
+  &.is-typing { animation: none; }
+
+  &.is-leaving {
+    opacity: 0;
+    animation: none;
+    transition: opacity 0.4s ease;
+  }
+}
+
+@keyframes caret-blink { 50% { opacity: 0; } }

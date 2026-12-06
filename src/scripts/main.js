@@ -10,6 +10,7 @@ import { mountSlides } from './slides.js';
 import { mountOfferArt } from './offer-art.js';
 import { mountLab } from './lab.js';
 import { mountAboutReel } from './about-reel.js';
+import { mountLedeType } from './lede-type.js';
 
 /**
  * Fonts download while the visitor reads the raw page, so the build never waits on the network.
@@ -49,3 +50,4 @@ mountSlides();
 mountOfferArt(document.querySelector('.offer-art'));
 mountLab(document.querySelector('.lab'));
 mountAboutReel(document.querySelector('#o-mnie'));
+mountLedeType(document.querySelector('.lede'));
