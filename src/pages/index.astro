@@ -7,12 +7,14 @@ import Lab from "../components/Lab.astro";
 import About from "../components/About.astro";
 import Contact from "../components/Contact.astro";
 import Footer from "../components/Footer.astro";
+import StructuredData from "../components/StructuredData.astro";
 ---
 
 <Base
   title="KodLab – strony internetowe, Kacper Lebiedziński"
   description="KodLab Kacper Lebiedziński. Projektuję, koduję i utrzymuję strony oraz aplikacje internetowe."
 >
+  <StructuredData slot="head" />
   <Intro />
   <!-- Revealed by the build; "until-found" keeps it reachable by find-in-page before that. -->
   <div id="strona" hidden="until-found">

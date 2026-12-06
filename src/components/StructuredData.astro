@@ -1,0 +1,42 @@
+---
+// What search engines read about the site, the business and its owner (schema.org JSON-LD). Everything here is
+// also on the page: keep it in step with Contact.astro, Footer.astro and About.astro.
+const site = "https://kodlab.pl/";
+const sameAs = ["https://www.linkedin.com/in/kacper-lebiedzinski-kodlab/", "https://github.com/KLTPL"];
+
+const data = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": `${site}#website`,
+      url: site,
+      name: "KodLab",
+      inLanguage: "pl",
+      publisher: { "@id": `${site}#kodlab` },
+    },
+    {
+      "@type": "Organization",
+      "@id": `${site}#kodlab`,
+      name: "KodLab",
+      legalName: "KodLab Kacper Lebiedziński",
+      taxID: "9121955375",
+      url: site,
+      description: "Projektuję, koduję i utrzymuję strony oraz aplikacje internetowe.",
+      email: "kontakt@kodlab.pl",
+      telephone: "+48510026152",
+      founder: { "@id": `${site}#kacper` },
+    },
+    {
+      "@type": "Person",
+      "@id": `${site}#kacper`,
+      name: "Kacper Lebiedziński",
+      url: site,
+      worksFor: { "@id": `${site}#kodlab` },
+      sameAs,
+    },
+  ],
+};
+---
+
+<script type="application/ld+json" set:html={JSON.stringify(data)} />
