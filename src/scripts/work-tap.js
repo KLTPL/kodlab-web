@@ -1,12 +1,13 @@
-// The client list on phones, where nothing hovers: tapping a row opens the site's screenshot under it, in the frame
-// of the desktop preview (peek.js), and the site scrolls slowly by inside it. Tapping it again, or another row, closes
-// it; a link in a row still goes where it points. Decorative like the desktop preview: the row already says what the
-// frame shows, so the frame is hidden from screen readers. With reduced motion it opens at once and stays still.
-// Each row gets its frame in a cell of its own, hidden until the phone list shows it. Styles: site-phone.css.
+// The client list where nothing hovers (touch screens) and on phones: tapping a row opens the site's screenshot under
+// it, in the frame of the desktop preview (peek.js), and the site scrolls slowly by inside it. Tapping it again, or
+// another row, closes it; a link in a row still goes where it points. Decorative like the desktop preview: the row
+// already says what the frame shows, so the frame is hidden from screen readers. With reduced motion it opens at once
+// and stays still. Each row gets its frame in a cell of its own, hidden until the tap list shows it.
+// Styles: site-work.css, placed on phones by site-phone.css.
 
 import { layerFor, loadShot, setBrowseTime } from './peek.js';
 
-const PHONE = '(width < 36rem)';
+const TAP = '(hover: none), (width < 36rem)';
 
 function element(tag, className) {
   const node = document.createElement(tag);
@@ -16,7 +17,7 @@ function element(tag, className) {
 
 export function mountWorkTap(table) {
   const root = document.documentElement;
-  const phone = matchMedia(PHONE);
+  const tap = matchMedia(TAP);
   const shots = new Map(); // row -> its layer, and whether its screenshot is loading
   let open = null;
 
@@ -55,7 +56,7 @@ export function mountWorkTap(table) {
   }
 
   table.tBodies[0].addEventListener('click', (event) => {
-    if (!phone.matches || !root.classList.contains('is-built') || event.target.closest('a')) return;
+    if (!tap.matches || !root.classList.contains('is-built') || event.target.closest('a')) return;
     const row = event.target.closest('tr');
     if (!row) return;
     const again = row === open;
@@ -63,6 +64,6 @@ export function mountWorkTap(table) {
     if (!again) show(row);
   });
 
-  phone.addEventListener('change', close);
+  tap.addEventListener('change', close);
   document.addEventListener('kodlab:raw', close);
 }

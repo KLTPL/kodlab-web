@@ -61,8 +61,8 @@ design, so:
   crosses it out and the line moves up to "lat.", crossed out in turn, then lands on "podstawówki.", which the pen
   underlines (the underline stays). The reel is an aria-hidden copy laid over the line, sized from widths and
   placed by baselines, because `text-fit` grows the type without changing its computed font size or letter spacing.
-- `peek.js`: hover/focus preview card of client screenshots on the Realizacje list. `work-tap.js`: on phones, a
-  tap on a row opens its screenshot under it instead. `reveal.js`: list rows come into focus on scroll. `fit.js`:
+- `peek.js`: hover/focus preview card of client screenshots on the Realizacje list. `work-tap.js`: on phones and
+  every touch screen (`hover: none`), a tap on a row opens its screenshot under it instead. `reveal.js`: list rows come into focus on scroll. `fit.js`:
   fallback for `text-fit`.
 
 **Styles**: `build.css` (build-time UI), `built-base.css`, `site.css` (tokens, hero, shared slide rules, footer),

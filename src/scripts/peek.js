@@ -79,11 +79,6 @@ export function mountPeek(table) {
   peek.append(card);
   document.body.append(peek);
 
-  // The touch layout shows the same screenshots as thumbnails (see the CSS).
-  for (const row of rows) {
-    if (row.dataset.shot) row.style.setProperty('--shot', `url("${new URL(row.dataset.shot, document.baseURI)}")`);
-  }
-
   // Screenshots load once the list is near the screen, not with the page.
   const near = new IntersectionObserver(([entry]) => {
     if (!entry.isIntersecting) return;
