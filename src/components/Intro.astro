@@ -14,6 +14,7 @@
   <h1 class="wordmark"><span>Kod</span><span>Lab</span></h1>
   <p class="lede">Cześć, jestem Kacper. To jest moja strona internetowa.</p>
   <form class="trigger-row" action="#strona"><span>Musisz mi pomóc ją zbudować&nbsp;-&gt;</span>&nbsp;<button class="trigger">Zbuduj ją</button>&nbsp;<span>&lt;-</span></form>
-  <!-- The hero's own greeting, swapped in as it clicks into place (src/scripts/build.js). -->
-  <template class="lede-built">Cześć, jestem Kacper. <span>Robię strony internetowe...</span> <span>i nie tylko.</span></template>
+  <!-- The hero's own greeting, swapped in as it clicks into place (src/scripts/build.js). Every line is a span: Safari
+       paints no highlight on bare text beside blocks, so src/scripts/lede-type.js could not hide it. -->
+  <template class="lede-built"><span>Cześć, jestem Kacper.</span> <span>Robię strony internetowe...</span> <span>i nie tylko.</span></template>
 </header>
