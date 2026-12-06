@@ -82,13 +82,18 @@ export function mountLedeType(lede) {
     return range.getBoundingClientRect();
   }
 
-  /** Hides everything from character `index` on. */
+  /** Hides everything from character `index` on. One range per text node: Safari does not paint a highlight on a
+      text node that is a direct child of the paragraph when the range ends on the paragraph itself. */
   function hideFrom(index) {
-    const range = document.createRange();
-    range.selectNodeContents(lede);
-    if (index < chars.length) range.setStart(chars[index].node, chars[index].offset);
-    else range.collapse(false);
-    CSS.highlights.set(HIGHLIGHT, new Highlight(range));
+    const ranges = [];
+    for (const { node } of chars.slice(index)) {
+      if (ranges.at(-1)?.startContainer === node) continue;
+      const range = document.createRange();
+      range.setStart(node, node === chars[index].node ? chars[index].offset : 0);
+      range.setEnd(node, node.length);
+      ranges.push(range);
+    }
+    CSS.highlights.set(HIGHLIGHT, new Highlight(...ranges));
   }
 
   /** Puts the caret at the left edge of character `index`, or at the right edge of it when `after`. */
