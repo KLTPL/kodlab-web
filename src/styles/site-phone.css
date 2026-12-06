@@ -241,6 +241,13 @@
       & li {
         flex: 0 0 86%;
         scroll-snap-align: start;
+
+        /* The next plate's edge waits only softly out of focus, so it still reads as one more to swipe to. */
+        &.reveal:not(.is-seen) {
+          opacity: 0.6;
+          filter: blur(1.5px);
+          translate: 0 0.75rem;
+        }
       }
     }
 

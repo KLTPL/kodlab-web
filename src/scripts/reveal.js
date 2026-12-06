@@ -29,8 +29,21 @@ export function mountReveal(selector) {
     }
   }, { threshold: [0, SHOWN] });
 
-  for (const node of document.querySelectorAll(selector)) {
+  const nodes = [...document.querySelectorAll(selector)];
+  for (const node of nodes) {
     node.classList.add('reveal');
     observer.observe(node);
   }
+
+  // The build prints the page as a plain list, so every entry is seen on the way. Once the design is on,
+  // entries that left sideways (the Lab plates on a phone, src/styles/site-phone.css) never cross the
+  // bottom edge to reset: start them all over, and let the observer show the ones on screen again.
+  document.addEventListener('kodlab:built', () => {
+    for (const node of nodes) {
+      observer.unobserve(node);
+      node.style.transitionDelay = '0ms';
+      node.classList.remove('is-seen');
+      observer.observe(node);
+    }
+  });
 }
