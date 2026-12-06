@@ -11,6 +11,7 @@ import { mountOfferArt } from './offer-art.js';
 import { mountLab } from './lab.js';
 import { mountAboutReel } from './about-reel.js';
 import { mountLedeType } from './lede-type.js';
+import { mountScreenHeight } from './screen-height.js';
 
 /**
  * Fonts download while the visitor reads the raw page, so the build never waits on the network.
@@ -41,6 +42,7 @@ document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape' && isBuilding()) skip();
 });
 
+mountScreenHeight();
 addEventListener('resize', refit);
 fontsReady.then(refit);
 mountPeek(document.querySelector('.work'));

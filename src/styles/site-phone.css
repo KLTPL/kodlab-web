@@ -7,6 +7,10 @@
 */
 
 @media (width < 36rem) {
+  /* A hundredth of the screen's height: Firefox on Android gets `dvh` wrong here, so src/scripts/screen-height.js
+     measures it; this is the fallback until it has. */
+  :root { --vh: 1dvh; }
+
   /* One swipe moves one slide, as a wheel gesture does on the desktop (src/scripts/slides.js), and every slide is
      exactly one screen. Phone browsers slide their address bar away when the page scrolls down and bring it back on
      the way up, which changes the screen's height mid-swipe and leaves slides half under the bar. They do that only
@@ -19,7 +23,8 @@
 
     & body {
       position: fixed;
-      inset: -1px 0 0;
+      inset: -1px 0 auto;
+      block-size: calc(100 * var(--vh) + 1px);
       overflow-y: auto;
       scroll-snap-type: y mandatory;
       scroll-padding-block-start: 1px;
@@ -31,7 +36,7 @@
        few hundred pixels under Kontakt, and a swipe up from there would carry the finger past Kontakt's stop
        before the snap begins, landing on O mnie. */
     & .footer.is-styled {
-      min-block-size: 100dvh;
+      min-block-size: calc(100 * var(--vh));
       align-content: end;
       padding-block-end: var(--pad);
     }
@@ -45,7 +50,7 @@
      its spacing and small type give way with the screen's height, so the whole slide fits on the shortest. */
   :root.is-laid-out .intro,
   main > .is-styled {
-    min-block-size: 100dvh;
+    min-block-size: calc(100 * var(--vh));
   }
 
   /* Hero: "KodLab" on its side, reading upwards, from the top of the screen to the bottom. Its box is laid out
@@ -58,7 +63,7 @@
       --stand: 0.257;
       --gap: 1rem;
       /* As long as the screen is tall, unless that leaves the column beside it too narrow to read. */
-      --len: min(100dvh - 2 * var(--pad), (100vw - 2 * var(--pad) - var(--gap) - 7rem) / var(--stand));
+      --len: min(100 * var(--vh) - 2 * var(--pad), (100vw - 2 * var(--pad) - var(--gap) - 7rem) / var(--stand));
       position: relative;
       grid-template-columns: calc(var(--len) * var(--stand)) minmax(0, 1fr);
       grid-template-rows: auto 1fr;
@@ -99,17 +104,17 @@
   .is-styled {
     /* Oferta: the statement at the foot, each line grown to the slide's width; the services and the drawing above
        it close up on a short screen. */
-    &#oferta { row-gap: clamp(1rem, 3.5dvh, 2rem); }
+    &#oferta { row-gap: clamp(1rem, 3.5 * var(--vh), 2rem); }
 
     & .services {
-      row-gap: clamp(0.75rem, 3dvh, 2rem);
+      row-gap: clamp(0.75rem, 3 * var(--vh), 2rem);
 
-      & > div { padding-block-start: clamp(0.5rem, 1.5dvh, 1rem); }
-      & dt { margin-block-end: clamp(0.25rem, 1dvh, 0.75rem); font-size: clamp(1.25rem, 3.6dvh, 1.5rem); }
-      & dd { font-size: clamp(0.9375rem, 2.6dvh, 1.125rem); }
+      & > div { padding-block-start: clamp(0.5rem, 1.5 * var(--vh), 1rem); }
+      & dt { margin-block-end: clamp(0.25rem, 1 * var(--vh), 0.75rem); font-size: clamp(1.25rem, 3.6 * var(--vh), 1.5rem); }
+      & dd { font-size: clamp(0.9375rem, 2.6 * var(--vh), 1.125rem); }
     }
 
-    & .offer-art { min-block-size: clamp(4rem, 12dvh, 6rem); }
+    & .offer-art { min-block-size: clamp(4rem, 12 * var(--vh), 6rem); }
 
     &#oferta h2 {
       --fit: spans;
@@ -123,18 +128,18 @@
     /* Realizacje: a catalogue. Each client is one line, its name, with a mark that opens its screenshot; under it,
        small, the year, the kind of site and where it stands. The address is in the screenshot's caption. The
        heading and the rows close up on a short screen. */
-    &#realizacje { row-gap: clamp(1.25rem, 5dvh, 2.5rem); }
+    &#realizacje { row-gap: clamp(1.25rem, 5 * var(--vh), 2.5rem); }
 
     &#realizacje h2 {
       max-inline-size: none;
-      font-size: clamp(1.75rem, 5dvh, 2.75rem);
+      font-size: clamp(1.75rem, 5 * var(--vh), 2.75rem);
     }
 
     & .work tbody tr {
       grid-template-columns: auto auto minmax(0, 1fr) auto;
       grid-template-rows: auto auto auto;
       gap: 0;
-      padding-block: clamp(0.5rem, 1.6dvh, 0.875rem);
+      padding-block: clamp(0.5rem, 1.6 * var(--vh), 0.875rem);
       cursor: pointer;
       -webkit-tap-highlight-color: transparent;
     }
@@ -144,7 +149,7 @@
       grid-row: 1;
       order: 0;
       margin: 0 0 0.3rem;
-      font-size: clamp(1.25rem, 3.6dvh, 1.5rem);
+      font-size: clamp(1.25rem, 3.6 * var(--vh), 1.5rem);
     }
 
     & .work tbody td {
@@ -212,14 +217,14 @@
     &#lab {
       grid-template-columns: minmax(0, 1fr);
       align-content: start;
-      --rows-gap: clamp(1rem, 4dvh, 1.75rem);
+      --rows-gap: clamp(1rem, 4 * var(--vh), 1.75rem);
     }
 
-    & .lab-head h2 { font-size: clamp(2rem, 6.5dvh, 2.5rem); }
+    & .lab-head h2 { font-size: clamp(2rem, 6.5 * var(--vh), 2.5rem); }
 
     & .lab .lab-model {
       aspect-ratio: auto;
-      block-size: clamp(30cqi, 100dvh - 28rem, 62.5cqi);
+      block-size: clamp(30cqi, 100 * var(--vh) - 28rem, 62.5cqi);
     }
 
     & .lab {
@@ -252,7 +257,7 @@
     }
 
     /* O mnie keeps its lockup; the text under it gets smaller on a short screen. */
-    & .about { font-size: clamp(0.875rem, 2.6dvh, 1.125rem); }
+    & .about { font-size: clamp(0.875rem, 2.6 * var(--vh), 1.125rem); }
 
     /* Kontakt: the address is the poster, one line per half, each as wide as the slide, condensed like the name it
        answers at the top of the page. */

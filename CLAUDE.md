@@ -73,8 +73,8 @@ design, so:
 gesture at full size and sets the rest small. The hero stands "KodLab" on its side, full screen height (rotated,
 so `text-fit` still works along its length and the build's last view transition swings it round); the client
 list is a catalogue with tap previews; Lab plates are a sideways swipe; the address fills Kontakt. Each slide is
-exactly one screen (`100dvh`), the footer included, and snaps one per swipe: a slide taller than the screen breaks the snapping, so
-spacing and small type shrink with the screen's height (`dvh` clamps) and every slide must fit down to 375 × 553
+exactly one screen (`100 * var(--vh)`, measured by `screen-height.js`: Firefox on Android gets `dvh` wrong here), the footer included, and snaps one per swipe: a slide taller than the screen breaks the snapping, so
+spacing and small type shrink with the screen's height (`--vh` clamps) and every slide must fit down to 375 × 553
 (320 × 568 too). Once built, phones scroll `<body>`, not the page, so the
 browser's address bar stays put instead of moving mid-swipe; `<body>` starts 1px above the screen, or Chrome would
 treat it as the page again (its implicit root scroller). Desktop and tablet layouts are untouched by it.
