@@ -219,7 +219,9 @@
       gap: 0.75rem;
       margin-inline: calc(-1 * var(--pad));
       padding-inline: var(--pad);
-      overflow-x: auto;
+      /* Sideways only: plates waiting off screen sit a little low (src/scripts/reveal.js), and a track that could
+         scroll down to them would take the next upward swipe instead of the page. */
+      overflow: auto hidden;
       overscroll-behavior-x: contain;
       scroll-snap-type: x mandatory;
       scroll-padding-inline: var(--pad);
