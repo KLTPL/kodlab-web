@@ -1,0 +1,19 @@
+---
+// Any address that is not the page. Cloudflare Pages serves this with a 404 status; without it, every unknown
+// address got the page itself with a 200, which search engines count as duplicates. Plain HTML, like the raw page:
+// no styles, no scripts.
+---
+
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Nie ma takiej strony – KodLab</title>
+  </head>
+  <body>
+    <h1>404</h1>
+    <p>Tej strony jeszcze nie zbudowaliśmy.</p>
+    <p><a href="/">Wróć na kodlab.pl</a></p>
+  </body>
+</html>
