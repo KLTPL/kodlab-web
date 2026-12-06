@@ -140,8 +140,9 @@ export function mountOfferArt(art) {
   // Oferta does at the hero's stop, would still count as on screen and never be wiped.
   const edge = { threshold: [0, 0.6], rootMargin: '0px 0px -1px 0px' };
   const observer = new IntersectionObserver(([entry]) => {
-    // The build shows only the top of the slide: the drawing waits for the visitor to come to it.
-    if (root.classList.contains('is-building')) return;
+    // Only the built page has the band to draw in; and the build shows only the top of the slide, so the drawing
+    // waits for the visitor to come to it.
+    if (!root.classList.contains('is-built') || root.classList.contains('is-building')) return;
     if (entry.intersectionRatio >= 0.6) {
       if (state === 'idle') draw();
     } else if (!entry.isIntersecting && entry.boundingClientRect.top >= entry.rootBounds.bottom) {
@@ -151,6 +152,8 @@ export function mountOfferArt(art) {
   }, edge);
   observer.observe(section);
   document.addEventListener('kodlab:built', reset);
+  // Without the CSS the band is hidden and has no size to lay the line out in: stop and wipe the drawing.
+  document.addEventListener('kodlab:raw', reset);
 
   // A new size moves the columns and the heading: lay the line out again, finished.
   new ResizeObserver(() => {
