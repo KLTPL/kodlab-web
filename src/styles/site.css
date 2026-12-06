@@ -36,8 +36,6 @@
       letter-spacing: -0.02em;
       text-wrap: balance;
     }
-
-    & .status { font: 400 1rem/1.5 var(--sans); }
   }
 
   /* Hero, build step 2 (layout): variant A, unchanged. */
@@ -66,7 +64,6 @@
     & .lede { margin: clamp(1.5rem, 3vw, 3rem) 0 0; }
     /* Broken by hand: the greeting, what I do, and "i nie tylko." on a line of its own. */
     & .lede > span { display: block; }
-    & .status { margin: 2rem 0 0; }
   }
 
   &.is-built {

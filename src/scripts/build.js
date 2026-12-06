@@ -1,5 +1,5 @@
 // The build: turns the raw HTML page into the designed site, live.
-// Sequence: link → button → wind-up → release → the page prints as plain HTML, top to bottom →
+// Sequence: grey button → pill → wind-up → release → the page prints as plain HTML, top to bottom →
 // the design goes on in one brushstroke from the footer up, the view sweeping back to the top, the
 // slides only a blur on the way → the hero last: it clicks into place, the one part shown whole. The
 // motion runs on springs and eased curves, the design's arrival and the hero's click are view
@@ -19,7 +19,7 @@ const el = {
   nav: $('.nav'),
   wordmark: $('.wordmark'),
   lede: $('.lede'),
-  status: $('.status'),
+  ledeBuilt: $('.lede-built'),
   triggerRow: $('.trigger-row'),
   trigger: $('.trigger'),
   site: $('#strona'),
@@ -28,7 +28,7 @@ const el = {
 };
 const sections = [...document.querySelectorAll('main > section')];
 const parts = [el.intro, ...sections, el.footer];
-const RAW = { status: el.status.textContent, trigger: el.trigger.textContent };
+const RAW = { lede: [...el.lede.childNodes], trigger: el.trigger.textContent };
 const STEPS = ['is-winding', 'is-typeset', 'has-base', 'is-laid-out', 'is-built'];
 
 let controller = null;
@@ -67,7 +67,7 @@ export async function build(fontsReady) {
 async function sequence(signal, fontsReady) {
   const { trigger, triggerRow } = el;
 
-  // 1. The link turns out to be a button.
+  // 1. The plain grey button turns into the design's pill.
   trigger.classList.add('is-button');
   await wait(300, signal);
 
@@ -95,14 +95,20 @@ async function sequence(signal, fontsReady) {
   // 5. The hero, open to the full screen, clicks into place: the name grows to its size and
   // settles, the type and grid with it, and the navigation drops in (build.css).
   // It is the one part shown whole: the slides are left for the visitor to scroll to.
-  name({ wordmark: el.wordmark, nav: el.nav, lede: el.lede, status: el.status });
+  name({ wordmark: el.wordmark, nav: el.nav, lede: el.lede });
   await morphStep(signal, () => {
     el.nav.hidden = false;
-    el.status.hidden = true;
+    greet(true);
     el.intro.classList.add('is-styled');
     root.classList.add('is-typeset', 'is-laid-out');
     refit();
   });
+}
+
+/** The raw page greets the visitor with its own line; the hero has another, typed out once it is built. */
+function greet(built) {
+  if (built) el.lede.replaceChildren(el.ledeBuilt.content.cloneNode(true));
+  else el.lede.replaceChildren(...RAW.lede);
 }
 
 /** Gives elements their view-transition names for one step; morphStep clears them after. */
@@ -131,7 +137,7 @@ async function morphStep(signal, update) {
 function applyBuilt() {
   el.triggerRow.hidden = true;
   el.nav.hidden = false;
-  el.status.hidden = true;
+  greet(true);
   el.site.removeAttribute('hidden');
   // The height the brushstroke opened the hero to; the built design gives it the same.
   el.intro.style.removeProperty('min-block-size');
@@ -166,8 +172,7 @@ export function unbuild() {
   root.classList.remove(...STEPS);
   for (const part of parts) part.classList.remove('is-styled');
   el.nav.hidden = true;
-  el.status.textContent = RAW.status;
-  el.status.hidden = false;
+  greet(false);
   el.trigger.replaceChildren(RAW.trigger);
   el.trigger.classList.remove('is-button', 'is-spinning');
   el.triggerRow.hidden = false;

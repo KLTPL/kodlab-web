@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-KodLab's one-page portfolio (kodlab.pl, Polish copy). Visitors land on unstyled HTML with one link; clicking it
+KodLab's one-page portfolio (kodlab.pl, Polish copy). Visitors land on unstyled HTML with one button; clicking it
 "builds" the designed site in front of them. Astro static site, pnpm, Node ≥ 22.23.4. Cloudflare Pages deploys
 every push to `main` (`pnpm build` → `dist/`), so pushing `main` publishes.
 
@@ -29,7 +29,7 @@ design, so:
 
 **Build state machine** (`src/scripts/build.js`, entry `src/scripts/main.js`):
 - Root classes in order: `is-building` → `is-winding` → `is-typeset` → `has-base` → `is-laid-out` → `is-built`.
-- Sequence: the link turns into a button and winds up (`effects.js`), the page prints as plain HTML top to bottom
+- Sequence: the browser's grey button turns into a pill and winds up (`effects.js`), the page prints as plain HTML top to bottom
   (`print.js`), then the design goes on in one brushstroke (`stroke.js`): every slide styled at once
   behind a bottom-up wipe (a view transition), and the view sweeps to the top on one accelerating,
   tapering curve, motion-blurred by speed; as the view eases into the top, the hero opens to full
@@ -43,7 +43,8 @@ design, so:
   build's speed. Change the pace there, not per animation.
 
 **After the build** (independent modules mounted in `main.js`, idle until the page is built):
-- `lede-type.js`: the hero's lede is blank while the hero clicks in, then a caret types it out, stops a second
+- `lede-type.js`: the raw page has its own greeting; the hero's (a `<template>` in `Intro.astro`) swaps in as the
+  hero clicks in (`build.js`). It is blank while the hero clicks in, then a caret types it out, stops a second
   on "internetowe.", adds two dots and types "i nie tylko." below. The text is never changed: the untyped rest is
   a transparent CSS highlight, so lines never reflow and screen readers get the whole paragraph.
 - `slides.js`: on desktop (fine pointer, ≥ 64rem × 36rem, no reduced motion) one wheel/key gesture moves one

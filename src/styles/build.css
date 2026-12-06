@@ -56,7 +56,7 @@
   & :is(.intro, main > section, .footer):not(.is-styled) { padding-inline: 8px; }
 }
 
-/* 1. The link turns out to be a button: a pill grows out from behind its text. */
+/* 1. The browser's own grey button turns into the design's pill, growing out from behind its label. */
 .trigger.is-button {
   position: relative;
   display: inline-grid;
@@ -66,6 +66,7 @@
   margin-block: -0.875em;
   padding: 0.875em 1.4em;
   overflow: clip;
+  border: 0;
   border-radius: 999px;
   background-color: #0000ee;
   color: #fff;
@@ -100,8 +101,8 @@
   stroke-dasharray: 0 100;
 }
 
-/* While the button winds up, the rest of the page steps back. */
-.is-winding .intro > :not(.trigger-row) {
+/* While the button winds up, the rest of the page steps back, the words around it too. */
+.is-winding :is(.intro > :not(.trigger-row), .trigger-row > span) {
   opacity: 0.2;
   transition: opacity calc(0.5s * var(--ts, 1)) ease;
 }
@@ -153,10 +154,7 @@
 */
 @media (prefers-reduced-motion: no-preference) {
   /* Text boxes hug their text, so a growing word scales instead of stretching. */
-  .is-building {
-    &:not(.is-typeset) .wordmark,
-    & .status { inline-size: fit-content; }
-  }
+  .is-building:not(.is-typeset) .wordmark { inline-size: fit-content; }
 
   /* Everything unnamed (the empty button row, the ripple) swaps without a cross-fade. */
   ::view-transition-old(root) { display: none; }
@@ -193,8 +191,6 @@
 /* Paragraphs reflow between steps: keep each rendering at its own size instead of scaling it. */
 ::view-transition-old(lede),
 ::view-transition-new(lede),
-::view-transition-old(status),
-::view-transition-new(status),
 ::view-transition-new(nav) {
   inline-size: auto;
   block-size: auto;
@@ -203,19 +199,11 @@
 /* The navigation drops in from the top edge it ends up on. */
 ::view-transition-new(nav) { animation-name: drop-in; }
 
-/* The status line narrates the build: each new line rolls up into place. */
-::view-transition-image-pair(status) { overflow: clip; }
-::view-transition-old(status) { animation-name: roll-out; }
-::view-transition-new(status) { animation-name: roll-in; }
-
 /* Reading order: each element follows the one before it by a beat. The navigation comes in last,
    as the name lands. */
 ::view-transition-group(lede) { animation-delay: calc(40ms * var(--ts, 1)); }
-::view-transition-group(status) { animation-delay: calc(80ms * var(--ts, 1)); }
 ::view-transition-group(nav) { animation-delay: calc(400ms * var(--ts, 1)); }
 
 @keyframes blur-out { to { opacity: 0; filter: blur(6px); } }
 @keyframes blur-in { from { opacity: 0; filter: blur(6px); } }
 @keyframes drop-in { from { opacity: 0; translate: 0 -0.75rem; filter: blur(6px); } }
-@keyframes roll-out { to { opacity: 0; translate: 0 -100%; } }
-@keyframes roll-in { from { opacity: 0; translate: 0 100%; } }

@@ -38,20 +38,25 @@ export function mountLedeType(lede) {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   if (!('highlights' in CSS)) return;
 
-  // Every character in reading order, with where it lives; a run of spaces collapses to its first.
-  const chars = [];
-  const walker = document.createTreeWalker(lede, NodeFilter.SHOW_TEXT);
-  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-    for (let offset = 0; offset < node.data.length; offset += 1) {
-      const char = node.data[offset];
-      const space = /\s/.test(char);
-      if (space && chars.at(-1)?.space) continue;
-      chars.push({ node, offset, char: space ? ' ' : char, space });
-    }
-  }
-  const text = chars.map(({ char }) => char).join('');
+  // Every character in reading order, with where it lives; a run of spaces collapses to its first. Read once the
+  // page is built: the raw page has a greeting of its own (src/scripts/build.js swaps them).
+  let chars = [];
   // The second of the three dots: the caret thinks before it.
-  const think = text.indexOf('...') + 1;
+  let think = 0;
+
+  function read() {
+    chars = [];
+    const walker = document.createTreeWalker(lede, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      for (let offset = 0; offset < node.data.length; offset += 1) {
+        const char = node.data[offset];
+        const space = /\s/.test(char);
+        if (space && chars.at(-1)?.space) continue;
+        chars.push({ node, offset, char: space ? ' ' : char, space });
+      }
+    }
+    think = chars.map(({ char }) => char).join('').indexOf('...') + 1;
+  }
 
   const caret = document.createElement('i');
   caret.className = 'lede-caret';
@@ -103,6 +108,7 @@ export function mountLedeType(lede) {
   }
 
   async function type(signal) {
+    read();
     hideFrom(0);
     place(0, false);
     lede.append(caret);

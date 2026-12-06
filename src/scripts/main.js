@@ -30,8 +30,7 @@ function loadFonts() {
 const fontsReady = loadFonts();
 
 document.querySelector('.trigger').addEventListener('click', (event) => {
-  // Let modified clicks (new tab, new window) behave like the plain link they are.
-  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  // The form only takes over without JavaScript.
   event.preventDefault();
   build(fontsReady);
 });

@@ -1,5 +1,6 @@
 ---
-// The raw page: what every visitor sees first. One link builds the rest (src/scripts/build.js).
+// The raw page: what every visitor sees first. One button builds the rest (src/scripts/build.js). Without
+// JavaScript the button's form goes to #strona, which shows the rest as plain HTML.
 ---
 
 <header class="intro">
@@ -11,7 +12,8 @@
     <a href="#kontakt">Kontakt</a>
   </nav>
   <h1 class="wordmark"><span>Kod</span><span>Lab</span></h1>
-  <p class="lede">Cześć, jestem Kacper. <span>Robię strony internetowe...</span> <span>i nie tylko.</span></p>
-  <p class="status">Ta jeszcze nie jest gotowa.</p>
-  <p class="trigger-row"><a class="trigger" href="#strona">Zbuduj ją</a></p>
+  <p class="lede">Cześć, jestem Kacper. To jest moja strona internetowa.</p>
+  <form class="trigger-row" action="#strona"><span>Musisz mi pomóc ją zbudować&nbsp;-&gt;</span>&nbsp;<button class="trigger">Zbuduj ją</button>&nbsp;<span>&lt;-</span></form>
+  <!-- The hero's own greeting, swapped in as it clicks into place (src/scripts/build.js). -->
+  <template class="lede-built">Cześć, jestem Kacper. <span>Robię strony internetowe...</span> <span>i nie tylko.</span></template>
 </header>
