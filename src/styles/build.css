@@ -163,7 +163,7 @@
   ::view-transition-new(root) { animation: none; }
 }
 
-/* The skip button stays clickable through the transition overlay. */
+/* Clicks and scrolls pass through the transition overlay to the page under it. */
 ::view-transition { pointer-events: none; }
 
 ::view-transition-group(*) {
@@ -219,63 +219,3 @@
 @keyframes drop-in { from { opacity: 0; translate: 0 -0.75rem; filter: blur(6px); } }
 @keyframes roll-out { to { opacity: 0; translate: 0 -100%; } }
 @keyframes roll-in { from { opacity: 0; translate: 0 100%; } }
-
-/* The caption and the skip control share the bottom edge. White pills with a hairline, so they
-   read on the raw page and on every coloured slide alike. */
-:is(.build-caption, .build-skip) {
-  position: fixed;
-  inset-block-end: 1rem;
-  z-index: 40;
-  margin: 0;
-  padding: 0.75rem 1.1rem;
-  border: 0;
-  border-radius: 999px;
-  background: #fff;
-  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.12), 0 0.5rem 1.5rem -0.5rem rgb(0 0 0 / 0.3);
-  color: #000;
-  font: 500 0.8125rem/1 Archivo, system-ui, sans-serif;
-  animation: appear calc(0.3s * var(--ts, 1)) calc(0.4s * var(--ts, 1)) both;
-}
-
-/* Named, so a view transition captures them apart from the page: they stay put while the page
-   under them is lifted, and do not blink. */
-.build-caption { view-transition-name: build-caption; }
-.build-skip { view-transition-name: build-skip; }
-
-::view-transition-old(build-caption),
-::view-transition-old(build-skip) { display: none; }
-
-::view-transition-new(build-caption),
-::view-transition-new(build-skip) { animation: none; }
-
-/* The caption narrates the build in plain words; each new line rolls up into place. */
-.build-caption {
-  inset-inline-start: 1rem;
-  overflow: clip;
-
-  &:empty { visibility: hidden; }
-  & span { display: block; animation: roll-in calc(0.35s * var(--ts, 1)) var(--spring) both; }
-  .is-laid-out & { visibility: hidden; opacity: 0; transition: opacity calc(0.2s * var(--ts, 1)), visibility 0s calc(0.2s * var(--ts, 1)); }
-}
-
-/* Skip control: out of the way and keyboard reachable. */
-.build-skip {
-  inset-inline-end: 1rem;
-  cursor: pointer;
-
-  &:hover { background: #f0f0f0; }
-
-  &:focus-visible {
-    outline: 2px solid #0000ee;
-    outline-offset: 3px;
-  }
-
-  /* Once the layout lands, the end is a second away: the control steps aside. Esc still skips. */
-  .is-laid-out & {
-    visibility: hidden;
-    opacity: 0;
-    transition: opacity calc(0.2s * var(--ts, 1)), visibility 0s calc(0.2s * var(--ts, 1));
-  }
-}
-
-@keyframes appear { from { opacity: 0; } }

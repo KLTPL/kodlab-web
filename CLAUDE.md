@@ -35,7 +35,7 @@ design, so:
   tapering curve, motion-blurred by speed; as the view eases into the top, the hero opens to full
   screen height in the same swipe. Last, its text clicks into place, a view transition on a soft
   spring (`build.css`).
-- Esc or the skip button aborts the shared `AbortController`; every wait goes through `until`/`wait` so it can
+- Esc aborts the shared `AbortController` (no on-screen controls or captions during the build); every wait goes through `until`/`wait` so it can
   be cut short. Reduced motion skips straight to the built state.
 - Ends by dispatching `kodlab:built`; the footer's "Pokaż bez CSS" (`unbuild`) reverts to raw and dispatches
   `kodlab:raw`.

@@ -1,9 +1,9 @@
 // The build: turns the raw HTML page into the designed site, live.
 // Sequence: link → button → wind-up → release → the page prints as plain HTML, top to bottom →
 // the design goes on in one brushstroke from the footer up, the view sweeping back to the top, the
-// slides only a blur on the way → the hero last: it clicks into place, the one part shown whole. A
-// caption says what is happening in plain words; the motion runs on springs and eased curves, the
-// design's arrival and the hero's click are view transitions.
+// slides only a blur on the way → the hero last: it clicks into place, the one part shown whole. The
+// motion runs on springs and eased curves, the design's arrival and the hero's click are view
+// transitions.
 
 import { createBuildUi } from './build-ui.js';
 import { morph, ms, release, skipMorph, until, wait, windUp } from './effects.js';
@@ -42,7 +42,7 @@ export async function build(fontsReady) {
   if (controller) return;
   controller = new AbortController();
   const { signal } = controller;
-  const ui = createBuildUi(skip);
+  const ui = createBuildUi();
   camera = createScrollSpring(ms(350) / 1000);
   scrollTo(0, 0);
   root.classList.add('is-building');
@@ -51,7 +51,7 @@ export async function build(fontsReady) {
       await until(fontsReady, signal);
       await morph(applyBuilt, signal);
     } else {
-      await sequence(signal, fontsReady, ui);
+      await sequence(signal, fontsReady);
     }
     finish(ui);
   } catch (error) {
@@ -64,7 +64,7 @@ export async function build(fontsReady) {
   }
 }
 
-async function sequence(signal, fontsReady, ui) {
+async function sequence(signal, fontsReady) {
   const { trigger, triggerRow } = el;
 
   // 1. The link turns out to be a button.
@@ -83,13 +83,11 @@ async function sequence(signal, fontsReady, ui) {
   await wait(120, signal);
   triggerRow.hidden = true;
   root.classList.remove('is-winding');
-  ui.say('Najpierw treść.');
   await print(el.site, camera, signal, animations);
   await until(Promise.race([fontsReady, wait(1500)]), signal);
   await wait(100, signal);
 
   // 4. The design goes on in one brushstroke, from the footer up to the hero.
-  ui.say('Teraz wygląd, od dołu.');
   root.classList.add('has-base');
   camera.stop();
   await stroke(el.intro, el.site, [...sections, el.footer], signal);
