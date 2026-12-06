@@ -153,6 +153,8 @@ function finish(ui) {
   clearNames();
   applyBuilt();
   scrollTo({ top: 0, behavior: 'instant' });
+  // Built phones scroll <body> instead (site-phone.css), and it comes back where the page was last taken apart.
+  document.body.scrollTo({ top: 0, behavior: 'instant' });
   el.unbuild.hidden = false;
   root.classList.remove('is-building');
   ui.done('Strona zbudowana.');
