@@ -111,10 +111,21 @@ export function mountLab(list) {
     for (const plate of plates.values()) arm(plate);
   }
 
+  // On a phone the plates are a sideways track (site-phone.css). Safari re-snaps it as the design goes on and the
+  // drawings come in, and can settle on a later plate: until the visitor moves the track, it stays on the first.
+  let moved = false;
+  const move = () => { moved = true; };
+  for (const type of ['pointerdown', 'wheel', 'keydown', 'focusin']) list.addEventListener(type, move, { passive: true });
+  list.addEventListener('scroll', () => {
+    if (!moved && list.scrollLeft !== 0) list.scrollTo({ left: 0, behavior: 'instant' });
+  }, { passive: true });
+
   observe();
   reduce.addEventListener('change', armAll);
   // A fresh look at what is on screen once the page is built; a rebuild starts every drawing over.
   document.addEventListener('kodlab:built', () => {
+    moved = false;
+    list.scrollTo({ left: 0, behavior: 'instant' });
     armAll();
     observe();
   });
