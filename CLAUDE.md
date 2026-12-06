@@ -69,9 +69,9 @@ design, so:
 gesture at full size and sets the rest small. The hero stands "KodLab" on its side, full screen height (rotated,
 so `text-fit` still works along its length and the build's last view transition swings it round); the client
 list is a catalogue with tap previews; Lab plates are a sideways swipe; the address fills Kontakt. Each slide is
-about one screen: as tall as the screen without the browser's address bar, its content inside the part that
-shows with the bar (`--bar` = `100lvh - 100svh`), so the bar can come and go without the next slide peeking in or
-anything resizing. Desktop and tablet layouts are untouched by it.
+exactly one screen (`100dvh`) and snaps one per swipe. Once built, phones scroll `<body>`, not the page, so the
+browser's address bar stays put instead of moving mid-swipe; `<body>` starts 1px above the screen, or Chrome would
+treat it as the page again (its implicit root scroller). Desktop and tablet layouts are untouched by it.
 
 **Content**: client sites in `src/data/clients.ts`, personal projects in `src/data/lab.ts`; the rest of the copy
 lives in `src/components/`. Fonts are self-hosted Archivo (`src/fonts/`, no Google requests).

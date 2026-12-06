@@ -7,25 +7,34 @@
 */
 
 @media (width < 36rem) {
-  /* Phone browsers slide their address bar away as the page scrolls down and bring it back on the way up, so the
-     screen is now and then taller by the bar. Every slide is as tall as the taller screen and keeps its content in
-     the shorter one: the strip at its foot that only shows without the bar is in the slide's own colour, so the
-     next slide never peeks in, bar or no bar. Nothing resizes when the bar moves. One swipe moves one slide, as a
-     wheel gesture does on the desktop (src/scripts/slides.js). */
-  :root {
-    --bar: calc(100lvh - 100svh);
-  }
-
+  /* One swipe moves one slide, as a wheel gesture does on the desktop (src/scripts/slides.js), and every slide is
+     exactly one screen. Phone browsers slide their address bar away when the page scrolls down and bring it back on
+     the way up, which changes the screen's height mid-swipe and leaves slides half under the bar. They do that only
+     for the page's own scrolling, so once the page is built it no longer scrolls: <body> does, and the bar stays
+     where it is. Chrome still takes a scroller that exactly fills the screen for the page, so <body> starts 1px
+     above the screen, and its snap area at the screen's edge. With the bar still, the dynamic height is a fixed
+     one: whichever height the bar left the screen at, the slides take it. */
   :root.is-built {
-    scroll-snap-type: y mandatory;
+    overflow: hidden;
+
+    & body {
+      position: fixed;
+      inset: -1px 0 0;
+      overflow-y: auto;
+      scroll-snap-type: y mandatory;
+      scroll-padding-block-start: 1px;
+    }
 
     & :is(.intro, main > section) { scroll-snap-stop: always; }
   }
 
+  @media (prefers-reduced-motion: no-preference) {
+    :root.is-built body { scroll-behavior: smooth; }
+  }
+
   :root.is-laid-out .intro,
   main > .is-styled {
-    min-block-size: calc(100svh + var(--bar));
-    padding-block-end: calc(var(--pad) + var(--bar));
+    min-block-size: 100dvh;
   }
 
   /* Hero: "KodLab" on its side, reading upwards, from the top of the screen to the bottom. Its box is laid out
@@ -38,7 +47,7 @@
       --stand: 0.257;
       --gap: 1rem;
       /* As long as the screen is tall, unless that leaves the column beside it too narrow to read. */
-      --len: min(100svh - 2 * var(--pad), (100vw - 2 * var(--pad) - var(--gap) - 7rem) / var(--stand));
+      --len: min(100dvh - 2 * var(--pad), (100vw - 2 * var(--pad) - var(--gap) - 7rem) / var(--stand));
       position: relative;
       grid-template-columns: calc(var(--len) * var(--stand)) minmax(0, 1fr);
       grid-template-rows: auto 1fr;
