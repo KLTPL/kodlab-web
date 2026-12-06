@@ -25,7 +25,16 @@
       scroll-padding-block-start: 1px;
     }
 
-    & :is(.intro, main > section) { scroll-snap-stop: always; }
+    & :is(.intro, main > section, .footer) { scroll-snap-stop: always; }
+
+    /* The footer is a slide too, a black screen with the colophon at its foot. Shorter, it would stop the page a
+       few hundred pixels under Kontakt, and a swipe up from there would carry the finger past Kontakt's stop
+       before the snap begins, landing on O mnie. */
+    & .footer.is-styled {
+      min-block-size: 100dvh;
+      align-content: end;
+      padding-block-end: var(--pad);
+    }
   }
 
   @media (prefers-reduced-motion: no-preference) {
