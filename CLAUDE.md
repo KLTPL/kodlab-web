@@ -44,7 +44,8 @@ design, so:
 
 **After the build** (independent modules mounted in `main.js`, idle until the page is built):
 - `slides.js`: on desktop (fine pointer, ≥ 64rem × 36rem, no reduced motion) one wheel/key gesture moves one
-  slide on a spring and sets `has-slides`; elsewhere CSS scroll snap from `site.css` applies.
+  slide on a spring and sets `has-slides`; elsewhere CSS scroll snap applies (`site.css`; on phones mandatory,
+  one slide per swipe, from `site-phone.css`).
 - `offer-art.js` + `offer-art-layout.js`: the Oferta slide's SVG line art, laid out in JS from measured column
   and heading boxes, drawn stroke by stroke by a pencil when the slide is mostly in view; resets when it leaves
   through the bottom edge.
@@ -68,7 +69,9 @@ design, so:
 gesture at full size and sets the rest small. The hero stands "KodLab" on its side, full screen height (rotated,
 so `text-fit` still works along its length and the build's last view transition swings it round); the client
 list is a catalogue with tap previews; Lab plates are a sideways swipe; the address fills Kontakt. Each slide is
-about one screen. Desktop and tablet layouts are untouched by it.
+about one screen: as tall as the screen without the browser's address bar, its content inside the part that
+shows with the bar (`--bar` = `100lvh - 100svh`), so the bar can come and go without the next slide peeking in or
+anything resizing. Desktop and tablet layouts are untouched by it.
 
 **Content**: client sites in `src/data/clients.ts`, personal projects in `src/data/lab.ts`; the rest of the copy
 lives in `src/components/`. Fonts are self-hosted Archivo (`src/fonts/`, no Google requests).

@@ -7,6 +7,27 @@
 */
 
 @media (width < 36rem) {
+  /* Phone browsers slide their address bar away as the page scrolls down and bring it back on the way up, so the
+     screen is now and then taller by the bar. Every slide is as tall as the taller screen and keeps its content in
+     the shorter one: the strip at its foot that only shows without the bar is in the slide's own colour, so the
+     next slide never peeks in, bar or no bar. Nothing resizes when the bar moves. One swipe moves one slide, as a
+     wheel gesture does on the desktop (src/scripts/slides.js). */
+  :root {
+    --bar: calc(100lvh - 100svh);
+  }
+
+  :root.is-built {
+    scroll-snap-type: y mandatory;
+
+    & :is(.intro, main > section) { scroll-snap-stop: always; }
+  }
+
+  :root.is-laid-out .intro,
+  main > .is-styled {
+    min-block-size: calc(100svh + var(--bar));
+    padding-block-end: calc(var(--pad) + var(--bar));
+  }
+
   /* Hero: "KodLab" on its side, reading upwards, from the top of the screen to the bottom. Its box is laid out
      lying down, as long as the screen is tall, then stood up about its top left corner, so text-fit grows it
      along its length. The build's last step swings it round as it grows (build.css). The navigation and the
