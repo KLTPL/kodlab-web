@@ -17,8 +17,11 @@
   --link: var(--blue);
   --sans: Archivo, "Arial Narrow", Arial, sans-serif;
 
-  /* Hero, build step 1 (typography): variant A, unchanged. */
+  /* Hero, build step 1 (typography): variant A, unchanged, but for the greeting giving way on a short, wide
+     screen. */
   &.is-typeset {
+    --lede-size: clamp(2rem, min(1rem + 3vw, 7.5svh), 4.5rem);
+
     & .wordmark {
       --fit: line;
       margin: 0;
@@ -32,14 +35,17 @@
 
     & .lede {
       max-inline-size: 13em;
-      font: 500 clamp(2rem, 1rem + 3vw, 4.5rem)/1.02 var(--sans);
+      font: 500 var(--lede-size)/1.02 var(--sans);
       letter-spacing: -0.02em;
       text-wrap: balance;
     }
   }
 
-  /* Hero, build step 2 (layout): variant A, unchanged. */
+  /* Hero, build step 2 (layout): variant A, unchanged, but for the name giving way on a short, wide screen. */
   &.is-laid-out {
+    --nav-gap: clamp(1.5rem, 4vw, 3.5rem);
+    --lede-gap: clamp(1.5rem, 3vw, 3rem);
+
     & .intro {
       display: grid;
       grid-template-rows: auto auto 1fr auto;
@@ -55,13 +61,22 @@
       flex-wrap: wrap;
       justify-content: end;
       gap: 0.25rem 1.5rem;
-      margin-block-end: clamp(1.5rem, 4vw, 3.5rem);
+      margin-block-end: var(--nav-gap);
       font: 400 1rem/1.5 var(--sans);
 
       & a { color: var(--blue); text-underline-offset: 0.2em; }
     }
 
-    & .lede { margin: clamp(1.5rem, 3vw, 3rem) 0 0; }
+    /* On a short, wide screen the name grown to the full width would push the greeting's last line off the first
+       screen. It gets the height the navigation and the greeting's three lines leave, over its cap height per
+       unit of length (0.257, as on phones). */
+    @media (width >= 36rem) {
+      & .wordmark {
+        max-inline-size: calc((100svh - 2 * var(--pad) - 1.5rem - var(--nav-gap) - var(--lede-gap) - 3 * 1.02 * var(--lede-size)) / 0.257);
+      }
+    }
+
+    & .lede { margin: var(--lede-gap) 0 0; }
     /* Broken by hand: the greeting, what I do, and "i nie tylko." on a line of its own. */
     & .lede > span { display: block; }
   }

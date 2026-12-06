@@ -9,7 +9,7 @@
 .is-styled .offer-art {
   grid-row: 2;
   display: block;
-  min-block-size: 9rem;
+  min-block-size: clamp(6rem, 18svh, 9rem);
 
   & svg {
     position: absolute;
