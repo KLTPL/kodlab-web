@@ -16,7 +16,8 @@
      the way up, which changes the screen's height mid-swipe and leaves slides half under the bar. They do that only
      for the page's own scrolling, so once the page is built it no longer scrolls: <body> does, and the bar stays
      where it is. Chrome still takes a scroller that exactly fills the screen for the page, so <body> starts 1px
-     above the screen, and its snap area at the screen's edge. With the bar still, the dynamic height is a fixed
+     above the screen, and its content and snap area at the screen's edge (without the padding, the hero sits 1px
+     high at the top and shows a line of Oferta under it). With the bar still, the dynamic height is a fixed
      one: whichever height the bar left the screen at, the slides take it. */
   :root.is-built {
     overflow: hidden;
@@ -26,6 +27,7 @@
       inset: -1px 0 auto;
       block-size: calc(100 * var(--vh) + 1px);
       overflow-y: auto;
+      padding-block-start: 1px;
       scroll-snap-type: y mandatory;
       scroll-padding-block-start: 1px;
     }
