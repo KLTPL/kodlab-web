@@ -107,5 +107,6 @@ changes). Fonts are self-hosted Archivo (`src/fonts/`, no Google requests).
   is checked in both: the posters fit lines to the width (`text-fit`), so a shorter line is set bigger and taller.
   Keep each fitted line about as long as its Polish one, keep the hero greeting's ASCII `...` (the caret pauses on
   it), keep the reel's wrong endings narrower than the heading's last line, and re-measure the O mnie lockup's
-  `--lockup-ratio` (`site-slides.css`) after changing that heading. Every slide must still fit one screen (Phones,
+  `--lockup-ratio` and `--descender-room` (`site-slides.css`: a first-line descender must clear the letters
+  below) after changing that heading. Every slide must still fit one screen (Phones,
   above; desktop down to 1280 × 600 and 1024 × 576).

@@ -82,10 +82,19 @@
          width the screen's height allows: its three cap heights come to 0.68 of its width (0.69 for a margin).
          The English lines are longer, so smaller: theirs come to 0.54. Re-measure after changing the heading. */
       --lockup-ratio: 0.69;
-      &:lang(en) { --lockup-ratio: 0.55; }
+      /* Room under the first line, as a share of the width, for a descender that would run into the letters of the
+         second: it grows with the type, the gap stops at 3.25rem. The English "g" touches "ce" at 0.0575. */
+      --descender-room: 0;
+      &:lang(en) { --lockup-ratio: 0.55; --descender-room: 0.07; }
+      /* "Coding" is short: held at 1200% it stops short of a wide column (2560 × 1440), and its "g" lands on the
+         dot of the "i" in "since". 2000% is fit.js's limit too. */
+      &:lang(en) { text-fit: grow per-line-all 2000%; }
 
       @media (width >= 48rem) {
-        max-inline-size: calc((100svh - 2 * var(--pad) - 2 * var(--line-gap)) / var(--lockup-ratio));
+        max-inline-size: min(
+          calc((100svh - 2 * var(--pad) - 2 * var(--line-gap)) / var(--lockup-ratio)),
+          calc((100svh - 2 * var(--pad) - var(--line-gap)) / (var(--lockup-ratio) + var(--descender-room)))
+        );
       }
 
       & span {
@@ -93,6 +102,8 @@
         white-space: nowrap;
         text-box: trim-both cap alphabetic;
       }
+
+      & span:first-child { margin-block-end: max(0px, var(--descender-room) * 100% - var(--line-gap)); }
     }
   }
 
