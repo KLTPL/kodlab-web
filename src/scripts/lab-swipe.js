@@ -1,0 +1,105 @@
+// On a phone the Lab plates are a sideways track (site-phone.css). The browser's own fling can carry it past two or
+// three plates, and scroll-snap-stop does not hold it everywhere, so the track moves under the finger here instead:
+// it follows the drag, and on release it glides to the next plate, the previous one, or back. One plate per swipe.
+// The page's own vertical swipes stay the browser's (touch-action: pan-y on the track).
+
+/** A release past this share of a plate, or faster than FLICK, moves to the next one. */
+const PAST = 0.2;
+/** px/ms */
+const FLICK = 0.3;
+/** Movement under this many px is a tap, not a drag. */
+const TAP = 8;
+/** ms without movement before release that cancel a flick. */
+const STILL = 100;
+const GLIDE = 380;
+
+const easeOut = (t) => 1 - (1 - t) ** 3;
+
+export function mountLabSwipe(list) {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  let drag = null;
+  let glide = 0;
+
+  /** Where the track stands when each plate is in place. */
+  function stops() {
+    const first = list.firstElementChild.getBoundingClientRect().left;
+    return [...list.children].map((plate) => plate.getBoundingClientRect().left - first);
+  }
+
+  function nearest(at, left) {
+    return at.reduce((best, stop, index) => (Math.abs(stop - left) < Math.abs(at[best] - left) ? index : best), 0);
+  }
+
+  function settle(left) {
+    cancelAnimationFrame(glide);
+    const from = list.scrollLeft;
+    const done = () => list.classList.remove('is-swiping');
+    if (reduce.matches || from === left) {
+      list.scrollLeft = left;
+      done();
+      return;
+    }
+    const start = performance.now();
+    const step = (now) => {
+      const t = Math.min((now - start) / GLIDE, 1);
+      list.scrollLeft = from + (left - from) * easeOut(t);
+      if (t < 1) glide = requestAnimationFrame(step);
+      else done();
+    };
+    glide = requestAnimationFrame(step);
+  }
+
+  list.addEventListener('pointerdown', (event) => {
+    if (event.pointerType === 'mouse' || getComputedStyle(list).overflowX !== 'auto') return;
+    cancelAnimationFrame(glide);
+    const at = stops();
+    drag = {
+      id: event.pointerId,
+      x: event.clientX,
+      left: list.scrollLeft,
+      stops: at,
+      from: nearest(at, list.scrollLeft),
+      last: { x: event.clientX, t: event.timeStamp },
+      speed: 0,
+      moved: false,
+    };
+  });
+
+  list.addEventListener('pointermove', (event) => {
+    if (drag?.id !== event.pointerId) return;
+    const dx = event.clientX - drag.x;
+    if (!drag.moved) {
+      if (Math.abs(dx) < TAP) return;
+      drag.moved = true;
+      list.setPointerCapture(event.pointerId);
+      // Snapping would pull the track back on every step of the drag.
+      list.classList.add('is-swiping');
+    }
+    list.scrollLeft = drag.left - dx;
+    const dt = event.timeStamp - drag.last.t;
+    if (dt > 0) drag.speed = (event.clientX - drag.last.x) / dt;
+    drag.last = { x: event.clientX, t: event.timeStamp };
+  });
+
+  function release(event) {
+    if (drag?.id !== event.pointerId) return;
+    const { stops: at, from, moved, speed, x, last } = drag;
+    drag = null;
+    if (!moved) return;
+    const dx = event.type === 'pointerup' ? event.clientX - x : 0;
+    const width = at[1] - at[0] || list.clientWidth;
+    // A pause before lifting the finger is not a flick.
+    const flick = event.timeStamp - last.t > STILL ? 0 : speed;
+    let to = from;
+    if (dx < 0 && (-dx > width * PAST || -flick > FLICK)) to = from + 1;
+    if (dx > 0 && (dx > width * PAST || flick > FLICK)) to = from - 1;
+    settle(at[Math.max(0, Math.min(at.length - 1, to))]);
+    // The finger lifting off a link at the end of a drag is not a click on it.
+    const swallow = (click) => click.preventDefault();
+    list.addEventListener('click', swallow, { capture: true, once: true });
+    setTimeout(() => list.removeEventListener('click', swallow, { capture: true }), 300);
+  }
+
+  list.addEventListener('pointerup', release);
+  list.addEventListener('pointercancel', release);
+}

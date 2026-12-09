@@ -56,7 +56,8 @@ design, so:
 - `lab.js` + `lab-timeline.js` + `lab-models/`: each Lab plate's line drawing acts its project out (a few
   seconds, once) when it is mostly in view; mouse move, focus or tap replays it. A drawing's markup is its last
   frame, so reduced motion just shows it. Windows take the height the screen leaves (up to 16:10) so both rows
-  fit; drawings are 320 × 200 but only the band y 20–180 is sure to show, so keep what matters inside it.
+  fit; drawings are 320 × 200 but only the band y 20–180 is sure to show, so keep what matters inside it. On phones
+  the plates are a sideways track that `lab-swipe.js` moves one plate per swipe (the native fling skipped several).
 - `about-reel.js`: the O mnie heading's last word reads "wczoraj."; once the line is fully in view a red pen
   crosses it out and the line moves up to "lat.", crossed out in turn, then lands on "podstawówki.", which the pen
   underlines (the underline stays). The reel is an aria-hidden copy laid over the line, sized from widths and
