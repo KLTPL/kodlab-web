@@ -1,0 +1,90 @@
+// The page's copy in each language. Polish lives at /, English at /en/ (astro.config.mjs). Components take theirs
+// from `copy(Astro.currentLocale)`; data shared by both languages (src/data/) holds `Localized` text and is read
+// through `pick`. Lines the design breaks by hand are arrays, one entry per line: the CSS fits or stacks each one,
+// so a translation keeps the same number of lines, of about the same length (CLAUDE.md).
+
+import { pl } from "./pl";
+
+export const LANGS = ["pl"] as const;
+export type Lang = (typeof LANGS)[number];
+export type Localized = Record<Lang, string>;
+
+/** Three lines, as the posters set them. */
+type Lines = readonly [string, string, string];
+
+export interface Copy {
+  meta: {
+    title: string;
+    description: string;
+    /** og:locale */
+    locale: string;
+    /** The link card's picture: the built hero, in this language. */
+    image: string;
+    imageAlt: string;
+    /** What the business does, for search engines (src/components/StructuredData.astro). */
+    business: string;
+  };
+  intro: {
+    navLabel: string;
+    nav: { oferta: string; realizacje: string; lab: string; oMnie: string; kontakt: string };
+    /** The nav's button back to the raw page, to build it again. */
+    rebuild: string;
+    /** The raw page's greeting. */
+    lede: string;
+    /** "… ->", the button, "<-" */
+    trigger: Lines;
+    /** The hero's greeting, typed out once it is built (src/scripts/lede-type.js pauses at its "..."). */
+    ledeBuilt: Lines;
+    /** What screen readers hear as the build starts and ends. */
+    building: string;
+    built: string;
+  };
+  offer: {
+    heading: Lines;
+    services: readonly [Service, Service, Service];
+  };
+  work: {
+    heading: string;
+    caption: string;
+    /** Year, client, scope, address, status. */
+    columns: readonly [string, string, string, string, string];
+    /** In place of a screenshot not taken yet. */
+    noShot: string;
+  };
+  lab: { heading: string; lede: string; code: string };
+  about: {
+    /** The last line is the one the reel corrects (src/scripts/about-reel.js). */
+    heading: Lines;
+    /** The wrong endings the reel shows first and crosses out, each narrower than the last line. */
+    reel: readonly string[];
+    text: Lines;
+  };
+  contact: { heading: string; text: string };
+  footer: { taxId: string; phone: string; privacy: string; source: string; unbuild: string };
+  notFound: { title: string; text: string; back: string };
+  /** How this language names itself, in the other one's switch. */
+  name: string;
+}
+
+interface Service {
+  title: string;
+  text: string;
+}
+
+const COPY: Record<Lang, Copy> = { pl };
+const HOME: Record<Lang, string> = { pl: "/" };
+
+/** The language of the page being rendered: Astro.currentLocale. */
+export function langOf(locale: string | undefined): Lang {
+  const lang = LANGS.find((candidate) => candidate === locale);
+  if (!lang) throw new Error(`No copy for locale ${locale}.`);
+  return lang;
+}
+
+export const copy = (locale: string | undefined): Copy => COPY[langOf(locale)];
+
+export const home = (lang: Lang): string => HOME[lang];
+
+/** Text shared by both languages, or written in each. */
+export const pick = (value: string | Localized, lang: Lang): string =>
+  typeof value === "string" ? value : value[lang];

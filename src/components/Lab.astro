@@ -1,27 +1,31 @@
 ---
 // Personal projects as plates. src/scripts/lab.js adds each plate's drawing from `data-model`.
 import { lab } from "../data/lab";
+import { copy, langOf, pick } from "../i18n";
+
+const lang = langOf(Astro.currentLocale);
+const t = copy(lang).lab;
 ---
 
 <section id="lab" aria-labelledby="lab-tytul">
   <div class="lab-head">
-    <h2 id="lab-tytul">Rzeczy, które buduję dla siebie.</h2>
-    <p class="lab-lede">Po godzinach i&nbsp;na&nbsp;hackathonach.</p>
+    <h2 id="lab-tytul">{t.heading}</h2>
+    <p class="lab-lede">{t.lede}</p>
   </div>
   <ul class="lab">
     {
       lab.map((project) => (
         <li data-model={project.model} class={project.now ? "is-now" : undefined}>
-          <h3>{project.href ? <a href={project.href}>{project.title}</a> : project.title}</h3>
-          <p class="when">{project.when}</p>
-          <p class="desc">{project.description}</p>
+          <h3>{project.href ? <a href={project.href}>{pick(project.title, lang)}</a> : pick(project.title, lang)}</h3>
+          <p class="when">{pick(project.when, lang)}</p>
+          <p class="desc">{pick(project.description, lang)}</p>
           <p class="meta">
             {project.stack}{" "}
             <span class="code">
               {typeof project.code === "string" ? (
-                <a href={project.code}>Kod</a>
+                <a href={project.code}>{t.code}</a>
               ) : (
-                <>Kod: {Object.entries(project.code).map(([part, href], index) => (
+                <>{t.code}: {Object.entries(project.code).map(([part, href], index) => (
                   <>{index > 0 && ", "}<a href={href}>{part}</a></>
                 ))}</>
               )}

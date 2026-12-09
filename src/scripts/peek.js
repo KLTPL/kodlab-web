@@ -35,7 +35,7 @@ function element(tag, className, text) {
 export function layerFor(row) {
   const layer = element('div', 'peek-layer');
   const screen = element('div', 'peek-screen');
-  if (!row.dataset.shot) screen.append(element('p', 'peek-missing', 'Podgląd w przygotowaniu'));
+  if (!row.dataset.shot) screen.append(element('p', 'peek-missing', row.closest('.work').dataset.noShot));
   // A row's cells: year, name, scope, the site's address and its status.
   const [site, status] = [row.cells[3], row.cells[4]].map((cell) => cell.textContent);
   const caption = element('p', 'peek-caption');

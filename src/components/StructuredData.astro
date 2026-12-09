@@ -1,6 +1,9 @@
 ---
 // What search engines read about the site, the business and its owner (schema.org JSON-LD). Everything here is
 // also on the page: keep it in step with Contact.astro, Footer.astro and About.astro.
+import { copy } from "../i18n";
+
+const { meta } = copy(Astro.currentLocale);
 const site = "https://kodlab.pl/";
 const sameAs = ["https://www.linkedin.com/in/kacper-lebiedzinski-kodlab/", "https://github.com/KLTPL"];
 
@@ -22,7 +25,7 @@ const data = {
       legalName: "KodLab Kacper Lebiedziński",
       taxID: "9121955375",
       url: site,
-      description: "Projektuję, koduję i utrzymuję strony oraz aplikacje internetowe.",
+      description: meta.business,
       email: "kontakt@kodlab.pl",
       telephone: "+48510026152",
       founder: { "@id": `${site}#kacper` },

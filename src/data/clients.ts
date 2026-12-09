@@ -1,14 +1,17 @@
 // Client sites for the "Realizacje" list, newest first.
 // `shot` is a full-page screenshot for the hover preview (src/scripts/peek.js). Phone numbers,
 // e-mail addresses and other people's names are rewritten and blurred before capture; sites that
-// are gone are captured from their repos' dev servers.
+// are gone are captured from their repos' dev servers. Text the same in every language is a plain string.
+// On phones the scope never wraps and the status sits beside it: keep both short in every language.
+
+import type { Localized } from "../i18n";
 
 export interface Client {
   year: number;
   name: string;
-  scope: string;
+  scope: string | Localized;
   address: string;
-  status: string;
+  status: string | Localized;
   /** Only for sites that are live and finished. */
   url?: string;
   /** Replaced or switched off by its owner: the name is drawn in outline. */

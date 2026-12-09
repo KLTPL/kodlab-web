@@ -1,22 +1,27 @@
 ---
 // The raw page: what every visitor sees first. One button builds the rest (src/scripts/build.js). Without
 // JavaScript the button's form goes to #strona, which shows the rest as plain HTML.
+import { copy } from "../i18n";
+
+const { intro } = copy(Astro.currentLocale);
+const [before, button, after] = intro.trigger;
+const [hello, what, more] = intro.ledeBuilt;
 ---
 
 <header class="intro">
-  <nav class="nav" aria-label="Sekcje strony" hidden>
-    <a href="#oferta">Oferta</a>
-    <a href="#realizacje">Realizacje</a>
-    <a href="#lab">Lab</a>
-    <a href="#o-mnie">O mnie</a>
-    <a href="#kontakt">Kontakt</a>
+  <nav class="nav" aria-label={intro.navLabel} hidden>
+    <a href="#oferta">{intro.nav.oferta}</a>
+    <a href="#realizacje">{intro.nav.realizacje}</a>
+    <a href="#lab">{intro.nav.lab}</a>
+    <a href="#o-mnie">{intro.nav.oMnie}</a>
+    <a href="#kontakt">{intro.nav.kontakt}</a>
     <!-- Back to the raw page, to build it again (src/scripts/build.js); the footer's "Pokaż bez CSS" does the same. -->
-    <button type="button" class="unbuild">Zbuduj od zera</button>
+    <button type="button" class="unbuild">{intro.rebuild}</button>
   </nav>
   <h1 class="wordmark"><span>Kod</span><span>Lab</span></h1>
-  <p class="lede">Cześć, jestem Kacper. To jest moja strona internetowa.</p>
-  <form class="trigger-row" action="#strona"><span>Musisz mi pomóc ją zbudować&nbsp;-&gt;</span>&nbsp;<button class="trigger">Zbuduj ją</button>&nbsp;<span>&lt;-</span></form>
+  <p class="lede">{intro.lede}</p>
+  <form class="trigger-row" action="#strona" data-building={intro.building} data-built={intro.built}><span>{before}</span>&nbsp;<button class="trigger">{button}</button>&nbsp;<span>{after}</span></form>
   <!-- The hero's own greeting, swapped in as it clicks into place (src/scripts/build.js). Every line is a span: Safari
        paints no highlight on bare text beside blocks, so src/scripts/lede-type.js could not hide it. -->
-  <template class="lede-built"><span>Cześć, jestem Kacper.</span> <span>Robię strony internetowe...</span> <span>i nie tylko.</span></template>
+  <template class="lede-built"><span>{hello}</span> <span>{what}</span> <span>{more}</span></template>
 </header>

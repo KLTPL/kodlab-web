@@ -1,6 +1,12 @@
+---
+import { copy } from "../i18n";
+
+const { footer } = copy(Astro.currentLocale);
+---
+
 <footer class="footer">
-  <p>KodLab Kacper Lebiedziński<br />NIP 9121955375<br /><a href="mailto:kontakt@kodlab.pl">kontakt@kodlab.pl</a><br /><a href="tel:+48510026152">510&nbsp;026&nbsp;152</a></p>
-  <p>Bez ciasteczek i&nbsp;śledzenia.</p>
-  <p><a href="https://github.com/KLTPL/kodlab-web">Kod tej strony</a></p>
-  <p><button type="button" class="unbuild" hidden>Pokaż bez CSS</button></p>
+  <p>KodLab Kacper Lebiedziński<br />{footer.taxId} 9121955375<br /><a href="mailto:kontakt@kodlab.pl">kontakt@kodlab.pl</a><br /><a href="tel:+48510026152">{footer.phone}</a></p>
+  <p>{footer.privacy}</p>
+  <p><a href="https://github.com/KLTPL/kodlab-web">{footer.source}</a></p>
+  <p><button type="button" class="unbuild" hidden>{footer.unbuild}</button></p>
 </footer>

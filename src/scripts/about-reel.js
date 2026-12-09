@@ -6,9 +6,10 @@
 // the line. The heading itself never changes, so screen readers always get the true sentence: the reel is a copy
 // laid over its last line, which shows through again once the reel lands.
 // Leaving through the bottom edge resets it. With reduced motion the heading simply stays as it is.
+// The wrong endings, in the page's language, are the heading's `data-reel` (src/components/About.astro); each must be
+// narrower than the last line, which the reel is sized to.
 // Styles: src/styles/site-about-reel.css.
 
-const WORDS = ['wczoraj.', 'lat.'];
 /** Time to read "od wczoraj." before the pen comes, and each later wrong word before it is crossed out. */
 const READ = 1100;
 const HOLD = 550;
@@ -60,7 +61,9 @@ function play(el, keyframes, options, signal) {
 
 export function mountAboutReel(section) {
   const root = document.documentElement;
-  const line = section.querySelector('h2').lastElementChild;
+  const heading = section.querySelector('h2');
+  const line = heading.lastElementChild;
+  const words = JSON.parse(heading.dataset.reel);
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const reel = document.createElement('div');
   reel.className = 'reel';
@@ -69,12 +72,12 @@ export function mountAboutReel(section) {
   const track = document.createElement('div');
   track.className = 'reel-track';
   const strikes = [];
-  for (const [index, word] of [...WORDS, line.textContent].entries()) {
+  for (const [index, word] of [...words, line.textContent].entries()) {
     const item = document.createElement('span');
     const text = document.createElement('span');
     text.className = 'reel-word';
     text.textContent = word;
-    if (index < WORDS.length) {
+    if (index < words.length) {
       const strike = document.createElement('i');
       strike.className = 'reel-strike';
       text.append(strike);

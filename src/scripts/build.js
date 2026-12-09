@@ -164,7 +164,7 @@ function finish(ui) {
   // Built phones scroll <body> instead (site-phone.css), and it comes back where the page was last taken apart.
   document.body.scrollTo({ top: 0, behavior: 'instant' });
   root.classList.remove('is-building');
-  ui.done('Strona zbudowana.');
+  ui.done();
   el.wordmark.tabIndex = -1;
   el.wordmark.focus({ preventScroll: true });
   remember();

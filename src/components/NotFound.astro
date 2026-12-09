@@ -1,0 +1,23 @@
+---
+// Any address that is not the page. Cloudflare Pages serves this with a 404 status; without it, every unknown
+// address got the page itself with a 200, which search engines count as duplicates. Plain HTML, like the raw page:
+// no styles, no scripts. Pages serves the nearest 404.html up the path, so /en/… gets the English one.
+import { copy, home, langOf } from "../i18n";
+
+const lang = langOf(Astro.currentLocale);
+const { notFound } = copy(lang);
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{notFound.title}</title>
+  </head>
+  <body>
+    <h1>404</h1>
+    <p>{notFound.text}</p>
+    <p><a href={home(lang)}>{notFound.back}</a></p>
+  </body>
+</html>

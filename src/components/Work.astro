@@ -1,14 +1,19 @@
 ---
 // Client sites as a giant index; src/scripts/peek.js adds the hover preview from `data-shot`.
 import { clients } from "../data/clients";
+import { copy, langOf, pick } from "../i18n";
+
+const lang = langOf(Astro.currentLocale);
+const { work } = copy(lang);
+const [year, client, scope, address, status] = work.columns;
 ---
 
 <section id="realizacje" aria-labelledby="realizacje-tytul">
-  <h2 id="realizacje-tytul">Strony, które zbudowałem dla innych.</h2>
-  <table class="work">
-    <caption>Strony dla klientów, od najnowszej</caption>
+  <h2 id="realizacje-tytul">{work.heading}</h2>
+  <table class="work" data-no-shot={work.noShot}>
+    <caption>{work.caption}</caption>
     <thead>
-      <tr><th scope="col">Rok</th><th scope="col">Klient</th><th scope="col">Zakres</th><th scope="col">Adres</th><th scope="col">Status</th></tr>
+      <tr><th scope="col">{year}</th><th scope="col">{client}</th><th scope="col">{scope}</th><th scope="col">{address}</th><th scope="col">{status}</th></tr>
     </thead>
     <tbody>
       {
@@ -16,9 +21,9 @@ import { clients } from "../data/clients";
           <tr class={client.offline ? "is-offline" : undefined} data-shot={client.shot}>
             <td>{client.year}</td>
             <th scope="row">{client.url ? <a href={client.url}>{client.name}</a> : client.name}</th>
-            <td>{client.scope}</td>
+            <td>{pick(client.scope, lang)}</td>
             <td>{client.address}</td>
-            <td>{client.status}</td>
+            <td>{pick(client.status, lang)}</td>
           </tr>
         ))
       }

@@ -14,6 +14,7 @@ import "../styles/site-about-reel.css";
 import "../styles/site-phone.css";
 import "../styles/site-lede-type.css";
 import "../styles/site-pull-refresh.css";
+import { copy, langOf } from "../i18n";
 
 interface Props {
   title: string;
@@ -21,11 +22,13 @@ interface Props {
 }
 
 const { title, description } = Astro.props;
+const lang = langOf(Astro.currentLocale);
+const { meta } = copy(lang);
 const url = new URL(Astro.url.pathname, Astro.site);
 ---
 
 <!doctype html>
-<html lang="pl">
+<html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -35,14 +38,14 @@ const url = new URL(Astro.url.pathname, Astro.site);
     <!-- The card a link to the page unfolds into on LinkedIn, Messenger and the like. -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="KodLab" />
-    <meta property="og:locale" content="pl_PL" />
+    <meta property="og:locale" content={meta.locale} />
     <meta property="og:url" content={url} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:image" content={new URL("/img/og.png", Astro.site)} />
+    <meta property="og:image" content={new URL(meta.image, Astro.site)} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Napis KodLab i powitanie: Cześć, jestem Kacper. Robię strony internetowe... i nie tylko." />
+    <meta property="og:image:alt" content={meta.imageAlt} />
     <meta name="twitter:card" content="summary_large_image" />
     <slot name="head" />
     <!-- A visitor who built the page in this tab gets it built again (src/scripts/remember.js). The module below runs

@@ -1,0 +1,34 @@
+---
+// The whole page, in the language of its address (src/pages/index.astro, src/pages/en/index.astro).
+import Base from "../layouts/Base.astro";
+import Intro from "./Intro.astro";
+import Offer from "./Offer.astro";
+import Work from "./Work.astro";
+import Lab from "./Lab.astro";
+import About from "./About.astro";
+import Contact from "./Contact.astro";
+import Footer from "./Footer.astro";
+import StructuredData from "./StructuredData.astro";
+import { copy } from "../i18n";
+
+const { meta } = copy(Astro.currentLocale);
+---
+
+<Base
+  title={meta.title}
+  description={meta.description}
+>
+  <StructuredData slot="head" />
+  <Intro />
+  <!-- Revealed by the build; "until-found" keeps it reachable by find-in-page before that. -->
+  <div id="strona" hidden="until-found">
+    <main>
+      <Offer />
+      <Work />
+      <Lab />
+      <About />
+      <Contact />
+    </main>
+    <Footer />
+  </div>
+</Base>
