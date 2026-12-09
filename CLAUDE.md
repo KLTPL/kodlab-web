@@ -37,8 +37,13 @@ design, so:
   spring (`build.css`).
 - Esc aborts the shared `AbortController` (no on-screen controls or captions during the build); every wait goes through `until`/`wait` so it can
   be cut short. Reduced motion skips straight to the built state.
-- Ends by dispatching `kodlab:built`; the footer's "Pokaż bez CSS" (`unbuild`) reverts to raw and dispatches
-  `kodlab:raw`.
+- Ends by dispatching `kodlab:built`; the nav's "Zbuduj od zera" and the footer's "Pokaż bez CSS" (both `.unbuild`,
+  `unbuild()`) revert to raw and dispatch `kodlab:raw`.
+- Built once per tab: a finished (or skipped) build is remembered in `sessionStorage` (`remember.js`), so a reload
+  opens the page built (`restore()`, no build). An inline script in `Base.astro`'s `<head>` sets `is-restoring`,
+  which hides `<body>` until then, so the raw page never flashes. `unbuild()` forgets it. `place.js` saves the slide
+  on `pagehide` and jumps back to it before the page shows; the browser's own scroll restoration is off (Firefox
+  replays it as a smooth scroll after the page shows, which the slides cut short).
 - Durations are written at nominal speed and pass through `ms()`; `PACE` in `effects.js` sets the whole
   build's speed. Change the pace there, not per animation.
 

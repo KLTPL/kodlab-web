@@ -45,6 +45,15 @@ const url = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:image:alt" content="Napis KodLab i powitanie: Cześć, jestem Kacper. Robię strony internetowe... i nie tylko." />
     <meta name="twitter:card" content="summary_large_image" />
     <slot name="head" />
+    <!-- A visitor who built the page in this tab gets it built again (src/scripts/remember.js). The module below runs
+         only after the page has parsed, so hide the raw page until it has put the design back on (build.css). -->
+    <script is:inline>
+      try {
+        if (sessionStorage.getItem("kodlab:built") === "1") document.documentElement.classList.add("is-restoring");
+      } catch (error) {
+        if (error.name !== "SecurityError") throw error;
+      }
+    </script>
     <script>
       import "../scripts/main.js";
     </script>

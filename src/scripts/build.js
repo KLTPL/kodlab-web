@@ -8,7 +8,9 @@
 import { createBuildUi } from './build-ui.js';
 import { morph, ms, release, skipMorph, until, wait, windUp } from './effects.js';
 import { refit } from './fit.js';
+import { returnToPlace } from './place.js';
 import { print } from './print.js';
+import { forget, remember } from './remember.js';
 import { createScrollSpring } from './scroll-spring.js';
 import { stroke } from './stroke.js';
 
@@ -24,7 +26,8 @@ const el = {
   trigger: $('.trigger'),
   site: $('#strona'),
   footer: $('.footer'),
-  unbuild: $('.unbuild'),
+  // The footer's "Pokaż bez CSS"; the navigation's "Zbuduj od zera" shows and hides with the navigation.
+  unbuild: $('.footer .unbuild'),
 };
 const sections = [...document.querySelectorAll('main > section')];
 const parts = [el.intro, ...sections, el.footer];
@@ -142,6 +145,7 @@ function applyBuilt() {
   // The height the brushstroke opened the hero to; the built design gives it the same.
   el.intro.style.removeProperty('min-block-size');
   for (const part of parts) part.classList.add('is-styled');
+  el.unbuild.hidden = false;
   root.classList.remove('is-winding');
   root.classList.add('is-typeset', 'has-base', 'is-laid-out', 'is-built');
   refit();
@@ -159,11 +163,24 @@ function finish(ui) {
   scrollTo({ top: 0, behavior: 'instant' });
   // Built phones scroll <body> instead (site-phone.css), and it comes back where the page was last taken apart.
   document.body.scrollTo({ top: 0, behavior: 'instant' });
-  el.unbuild.hidden = false;
   root.classList.remove('is-building');
   ui.done('Strona zbudowana.');
   el.wordmark.tabIndex = -1;
   el.wordmark.focus({ preventScroll: true });
+  remember();
+  document.dispatchEvent(new CustomEvent('kodlab:built'));
+}
+
+/**
+ * Opens the page built, without the build: the visitor built it earlier in this tab and has reloaded it or come
+ * back to it (remember.js). The page stays hidden (build.css) until the fonts are in, so the text does not swap,
+ * and shows on the slide the visitor left (place.js). Focus stays where the browser puts it; nothing is announced.
+ */
+export async function restore(fontsReady) {
+  applyBuilt();
+  await Promise.race([fontsReady, wait(1500)]);
+  returnToPlace();
+  root.classList.remove('is-restoring');
   document.dispatchEvent(new CustomEvent('kodlab:built'));
 }
 
@@ -178,6 +195,7 @@ export function unbuild() {
   el.triggerRow.hidden = false;
   el.unbuild.hidden = true;
   el.wordmark.removeAttribute('tabindex');
+  forget();
   refit();
   scrollTo({ top: 0, behavior: 'instant' });
   el.trigger.focus();

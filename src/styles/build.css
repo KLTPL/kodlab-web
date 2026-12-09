@@ -48,6 +48,12 @@
   &:has(.is-styled) { scrollbar-gutter: stable; }
 }
 
+/* A page built earlier in this tab, reloaded (src/scripts/remember.js): hidden until src/scripts/build.js has put
+   the design back on, so the raw page never flashes. Should the script never run, it shows after 3 s anyway. */
+.is-restoring body { animation: restoring 0s 3s backwards; }
+
+@keyframes restoring { from { visibility: hidden; } }
+
 /* Layout basics, switched on when the first slide goes on, so slides reach the window edges. The
    parts still raw keep the browser's 8 px body margin as padding, and do not shift. */
 .has-base {

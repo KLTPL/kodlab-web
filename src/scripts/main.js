@@ -1,7 +1,7 @@
 // Entry point. The page arrives as plain HTML; nothing here changes how it looks until the
-// visitor clicks the one link on it.
+// visitor clicks the one link on it, or comes back to a page they built earlier in this tab.
 
-import { build, isBuilding, skip, unbuild } from './build.js';
+import { build, isBuilding, restore, skip, unbuild } from './build.js';
 import { refit } from './fit.js';
 import { mountPeek } from './peek.js';
 import { mountWorkTap } from './work-tap.js';
@@ -14,6 +14,8 @@ import { mountAboutReel } from './about-reel.js';
 import { mountLedeType } from './lede-type.js';
 import { mountScreenHeight } from './screen-height.js';
 import { mountPullRefresh } from './pull-refresh.js';
+import { remembered } from './remember.js';
+import { mountPlace } from './place.js';
 
 /**
  * Fonts download while the visitor reads the raw page, so the build never waits on the network.
@@ -37,13 +39,15 @@ document.querySelector('.trigger').addEventListener('click', (event) => {
   build(fontsReady);
 });
 
-document.querySelector('.unbuild').addEventListener('click', unbuild);
+// "Zbuduj od zera" in the navigation, "Pokaż bez CSS" in the footer.
+for (const button of document.querySelectorAll('.unbuild')) button.addEventListener('click', unbuild);
 
 document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape' && isBuilding()) skip();
 });
 
 mountScreenHeight();
+mountPlace();
 mountPullRefresh();
 addEventListener('resize', refit);
 fontsReady.then(refit);
@@ -56,3 +60,6 @@ mountLab(document.querySelector('.lab'));
 mountLabSwipe(document.querySelector('.lab'));
 mountAboutReel(document.querySelector('#o-mnie'));
 mountLedeType(document.querySelector('.lede'));
+
+// Last, so every module above hears the page come back built.
+if (remembered()) restore(fontsReady);
