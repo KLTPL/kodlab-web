@@ -1,0 +1,52 @@
+/*
+  Pull to refresh on built phones (src/scripts/pull-refresh.js): a white badge with a black arrow that comes down
+  from above the screen with the finger. Its arc draws round as it comes and turns active-link red once letting go
+  will reload. Pulling, it follows the finger; let go, it slides back, or holds and spins while the page reloads.
+*/
+
+@media (width < 36rem) {
+  :root.is-built .pull-refresh {
+    --size: 2.5rem;
+    position: fixed;
+    inset-block-start: calc(-1 * var(--size));
+    inset-inline-start: calc(50% - var(--size) / 2);
+    z-index: 10;
+    display: grid;
+    place-items: center;
+    inline-size: var(--size);
+    block-size: var(--size);
+    border-radius: 50%;
+    background: var(--white);
+    color: var(--black);
+    box-shadow: 0 0.1rem 0.5rem rgb(0 0 0 / 0.3);
+    translate: 0 calc(var(--travel, 0px) + var(--size) / 2);
+    opacity: min(1, calc(var(--progress, 0) * 3));
+    pointer-events: none;
+    transition: translate 0.3s ease-out, opacity 0.3s ease-out;
+
+    &.is-pulling { transition: none; }
+    &.is-armed { color: var(--red); }
+
+    & svg {
+      inline-size: 60%;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      rotate: calc(var(--progress, 0) * 180deg);
+    }
+
+    & .pull-refresh-arc { stroke-dasharray: var(--progress, 0) 1; }
+    & .pull-refresh-head { opacity: var(--progress, 0); }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :root.is-built .pull-refresh.is-refreshing svg { animation: pull-refresh-spin 0.8s linear infinite; }
+  }
+}
+
+@keyframes pull-refresh-spin {
+  from { rotate: 180deg; }
+  to { rotate: 540deg; }
+}

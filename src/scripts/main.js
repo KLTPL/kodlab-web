@@ -12,6 +12,7 @@ import { mountLab } from './lab.js';
 import { mountAboutReel } from './about-reel.js';
 import { mountLedeType } from './lede-type.js';
 import { mountScreenHeight } from './screen-height.js';
+import { mountPullRefresh } from './pull-refresh.js';
 
 /**
  * Fonts download while the visitor reads the raw page, so the build never waits on the network.
@@ -42,6 +43,7 @@ document.addEventListener('keydown', (event) => {
 });
 
 mountScreenHeight();
+mountPullRefresh();
 addEventListener('resize', refit);
 fontsReady.then(refit);
 mountPeek(document.querySelector('.work'));
