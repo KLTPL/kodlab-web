@@ -60,6 +60,13 @@
     background: var(--white);
     color: var(--black);
 
+    /* The English lockup is shorter for its width (--lockup-ratio, below), so its column is wider by as much (3/4 of
+       the row, not 3/5) and it stands as tall as the Polish one. The text keeps 24rem, so narrower screens keep
+       the Polish columns. */
+    @media (width >= 70rem) {
+      &:lang(en) { grid-template-columns: minmax(0, 3fr) minmax(24rem, 1fr); }
+    }
+
     & h2 {
       --fit: spans;
       --line-gap: clamp(1rem, 3.2vw, 3.25rem); /* room for Polish accents and descenders between lines */
