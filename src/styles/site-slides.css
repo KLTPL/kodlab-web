@@ -79,11 +79,11 @@
       text-fit: grow per-line-all 1200%;
 
       /* On a short, wide screen the lines grown to the column would outgrow the screen, so the lockup takes the
-         width the screen's height allows: its three cap heights come to 0.68 of its width (0.69 for a margin).
-         The English lines are longer, so smaller: theirs come to 0.54, but the "p" and "y" of "primary" hang 0.04
-         below them, past the padding, and off the slide in Firefox (fit.js sets the lines 2% larger), so 0.58.
-         Re-measure after changing the heading, in Firefox too. */
-      --lockup-ratio: 0.69;
+         width the screen's height allows, as a share of its width: its three cap heights, plus the descenders of
+         the last line, which would hang past the padding and, in Firefox (fit.js sets the lines 2% larger), off
+         the slide. Polish: 0.68 + 0.04. The English lines are longer, so smaller: 0.54 + 0.04. Re-measure after
+         changing the heading, in Firefox too. */
+      --lockup-ratio: 0.72;
       /* Room under the first line, as a share of the width, for a descender that would run into the letters of the
          second: it grows with the type, the gap stops at 3.25rem. The English "g" touches "ce" at 0.0575. */
       --descender-room: 0;
