@@ -3,9 +3,10 @@
 // through `pick`. Lines the design breaks by hand are arrays, one entry per line: the CSS fits or stacks each one,
 // so a translation keeps the same number of lines, of about the same length (CLAUDE.md).
 
+import { en } from "./en";
 import { pl } from "./pl";
 
-export const LANGS = ["pl"] as const;
+export const LANGS = ["pl", "en"] as const;
 export type Lang = (typeof LANGS)[number];
 export type Localized = Record<Lang, string>;
 
@@ -71,8 +72,8 @@ interface Service {
   text: string;
 }
 
-const COPY: Record<Lang, Copy> = { pl };
-const HOME: Record<Lang, string> = { pl: "/" };
+const COPY: Record<Lang, Copy> = { pl, en };
+const HOME: Record<Lang, string> = { pl: "/", en: "/en/" };
 
 /** The language of the page being rendered: Astro.currentLocale. */
 export function langOf(locale: string | undefined): Lang {

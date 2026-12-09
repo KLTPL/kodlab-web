@@ -19,11 +19,15 @@ export interface Client {
   shot: string;
 }
 
+const COMPANY: Localized = { pl: "Strona firmowa", en: "Company site" };
+const BUILDING: Localized = { pl: "W budowie", en: "In progress" };
+const REPLACED: Localized = { pl: "Zastąpiona", en: "Replaced" };
+
 export const clients: Client[] = [
-  { year: 2026, name: "OptiQuest HalPark", scope: "Strona inwestycji", address: "optihalpark.pl", status: "W budowie", shot: "/img/work/optihalpark.webp" },
-  { year: 2026, name: "OptiQuest ProEstate", scope: "Strona firmowa", address: "optiproestate.pl", status: "W budowie", shot: "/img/work/optiproestate.webp" },
-  { year: 2026, name: "Śrub-Tech", scope: "Strona sklepu", address: "srubyolawa.pl", status: "Online", url: "https://srubyolawa.pl", shot: "/img/work/srubyolawa.webp" },
-  { year: 2026, name: "Meeligo", scope: "Strona firmowa", address: "meeligo.pl", status: "Zastąpiona", offline: true, shot: "/img/work/meeligo.webp" },
-  { year: 2023, name: "FTM Robots", scope: "Strona firmowa", address: "ftmrobots.pl", status: "Zastąpiona", offline: true, shot: "/img/work/ftmrobots.webp" },
-  { year: 2023, name: "CertDOM", scope: "Strona usługowa", address: "tanieswiadectwaenergetyczne.pl", status: "Wyłączona", offline: true, shot: "/img/work/certdom.webp" },
+  { year: 2026, name: "OptiQuest HalPark", scope: { pl: "Strona inwestycji", en: "Property site" }, address: "optihalpark.pl", status: BUILDING, shot: "/img/work/optihalpark.webp" },
+  { year: 2026, name: "OptiQuest ProEstate", scope: COMPANY, address: "optiproestate.pl", status: BUILDING, shot: "/img/work/optiproestate.webp" },
+  { year: 2026, name: "Śrub-Tech", scope: { pl: "Strona sklepu", en: "Shop site" }, address: "srubyolawa.pl", status: "Online", url: "https://srubyolawa.pl", shot: "/img/work/srubyolawa.webp" },
+  { year: 2026, name: "Meeligo", scope: COMPANY, address: "meeligo.pl", status: REPLACED, offline: true, shot: "/img/work/meeligo.webp" },
+  { year: 2023, name: "FTM Robots", scope: COMPANY, address: "ftmrobots.pl", status: REPLACED, offline: true, shot: "/img/work/ftmrobots.webp" },
+  { year: 2023, name: "CertDOM", scope: { pl: "Strona usługowa", en: "Service site" }, address: "tanieswiadectwaenergetyczne.pl", status: { pl: "Wyłączona", en: "Offline" }, offline: true, shot: "/img/work/certdom.webp" },
 ];

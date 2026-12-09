@@ -1,7 +1,8 @@
 ---
 // What search engines read about the site, the business and its owner (schema.org JSON-LD). Everything here is
-// also on the page: keep it in step with Contact.astro, Footer.astro and About.astro.
-import { copy } from "../i18n";
+// also on the page: keep it in step with Contact.astro, Footer.astro and About.astro. One site in two languages:
+// both pages describe the same business and person, in the language of the page.
+import { LANGS, copy } from "../i18n";
 
 const { meta } = copy(Astro.currentLocale);
 const site = "https://kodlab.pl/";
@@ -15,7 +16,7 @@ const data = {
       "@id": `${site}#website`,
       url: site,
       name: "KodLab",
-      inLanguage: "pl",
+      inLanguage: LANGS,
       publisher: { "@id": `${site}#kodlab` },
     },
     {
