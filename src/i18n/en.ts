@@ -23,7 +23,7 @@ export const en: Copy = {
     built: "Page built.",
   },
   offer: {
-    heading: ["One person", "from design", "to launch."],
+    heading: ["One person", "from the brief", "to the launch."],
     services: [
       {
         title: "Websites",
@@ -31,7 +31,7 @@ export const en: Copy = {
       },
       {
         title: "Web apps",
-        text: "Bookings, client portals and made-to-measure tools. Frontend, backend and database.",
+        text: "Bookings, client portals and custom tools. Frontend, backend and database.",
       },
       {
         title: "Care after launch",

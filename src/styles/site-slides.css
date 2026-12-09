@@ -72,9 +72,13 @@
       text-fit: grow per-line-all 1200%;
 
       /* On a short, wide screen the lines grown to the column would outgrow the screen, so the lockup takes the
-         width the screen's height allows: its three cap heights come to 0.68 of its width (0.69 for a margin). */
+         width the screen's height allows: its three cap heights come to 0.68 of its width (0.69 for a margin).
+         The English lines are longer, so smaller: theirs come to 0.54. Re-measure after changing the heading. */
+      --lockup-ratio: 0.69;
+      &:lang(en) { --lockup-ratio: 0.55; }
+
       @media (width >= 48rem) {
-        max-inline-size: calc((100svh - 2 * var(--pad) - 2 * var(--line-gap)) / 0.69);
+        max-inline-size: calc((100svh - 2 * var(--pad) - 2 * var(--line-gap)) / var(--lockup-ratio));
       }
 
       & span {
