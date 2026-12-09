@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-KodLab's one-page portfolio (kodlab.pl, Polish copy). Visitors land on unstyled HTML with one button; clicking it
+KodLab's one-page portfolio (kodlab.pl in Polish, kodlab.pl/en/ in English). Visitors land on unstyled HTML with one button; clicking it
 "builds" the designed site in front of them. Astro static site, pnpm, Node ≥ 22.23.4. Cloudflare Pages deploys
 every push to `main` (`pnpm build` → `dist/`), so pushing `main` publishes.
 
@@ -20,7 +20,8 @@ URL switches for inspecting the page: `?speed=0.2` slows every build animation (
 
 ## Architecture
 
-**The raw page is content.** `src/pages/index.astro` renders the intro plus `#strona` (`hidden="until-found"`),
+**The raw page is content.** `src/components/Page.astro` (rendered by `src/pages/index.astro` and
+`src/pages/en/index.astro`) holds the intro plus `#strona` (`hidden="until-found"`),
 which holds the slides (`main > section`) and the footer. Before the build the browser's default styles are the
 design, so:
 - every rule in `src/styles/` is gated on a class that only JavaScript adds (`.is-styled` on a part, or the
@@ -86,8 +87,14 @@ spacing and small type shrink with the screen's height (`--vh` clamps) and every
 browser's address bar stays put instead of moving mid-swipe; `<body>` starts 1px above the screen, or Chrome would
 treat it as the page again (its implicit root scroller). Desktop and tablet layouts are untouched by it.
 
-**Content**: client sites in `src/data/clients.ts`, personal projects in `src/data/lab.ts`; the rest of the copy
-lives in `src/components/`. Fonts are self-hosted Archivo (`src/fonts/`, no Google requests).
+**Content**: client sites in `src/data/clients.ts`, personal projects in `src/data/lab.ts` (text written per
+language as `{ pl, en }`); the rest of the copy is in `src/i18n/pl.ts` and `src/i18n/en.ts`, typed by `Copy` in
+`src/i18n/index.ts`. Components read it through `copy(Astro.currentLocale)` (Astro's `i18n` config: Polish at `/`,
+English at `/en/`). Scripts hold no copy: what they need is in `data-*` attributes (the reel's wrong endings, the
+build's screen-reader messages). Section ids stay Polish in both languages: they are CSS and JS hooks. The raw
+page's first line links to the other language and the build takes it away; the nav and the footer link it too.
+Each language has its link card (`public/img/og.png`, `og-en.png`: the built hero at 1200 × 630, retake after hero
+changes). Fonts are self-hosted Archivo (`src/fonts/`, no Google requests).
 
 ## Project rules
 
@@ -96,4 +103,9 @@ lives in `src/components/`. Fonts are self-hosted Archivo (`src/fonts/`, no Goog
   servers.
 - Motion on the built page is timed (about a second), triggered by scrolling into view, never scroll-linked.
   Keep reduced-motion paths working: each module has one.
-- Copy is Polish; code, comments and docs are English.
+- Copy is Polish and English; code, comments and docs are English. Every copy change goes into both languages and
+  is checked in both: the posters fit lines to the width (`text-fit`), so a shorter line is set bigger and taller.
+  Keep each fitted line about as long as its Polish one, keep the hero greeting's ASCII `...` (the caret pauses on
+  it), keep the reel's wrong endings narrower than the heading's last line, and re-measure the O mnie lockup's
+  `--lockup-ratio` (`site-slides.css`) after changing that heading. Every slide must still fit one screen (Phones,
+  above; desktop down to 1280 × 600 and 1024 × 576).
