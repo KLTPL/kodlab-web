@@ -89,3 +89,9 @@ export const home = (lang: Lang): string => HOME[lang];
 /** Text shared by both languages, or written in each. */
 export const pick = (value: string | Localized, lang: Lang): string =>
   typeof value === "string" ? value : value[lang];
+
+/** The other language: where its page is and what it calls itself. */
+export function other(lang: Lang): { lang: Lang; href: string; name: string } {
+  const to: Lang = lang === "pl" ? "en" : "pl";
+  return { lang: to, href: HOME[to], name: COPY[to].name };
+}

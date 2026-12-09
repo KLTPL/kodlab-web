@@ -14,7 +14,7 @@ import "../styles/site-about-reel.css";
 import "../styles/site-phone.css";
 import "../styles/site-lede-type.css";
 import "../styles/site-pull-refresh.css";
-import { copy, langOf } from "../i18n";
+import { LANGS, copy, home, langOf } from "../i18n";
 
 interface Props {
   title: string;
@@ -35,10 +35,14 @@ const url = new URL(Astro.url.pathname, Astro.site);
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={url} />
+    <!-- The same page in each language; Polish is the one for every other language. -->
+    {LANGS.map((each) => <link rel="alternate" hreflang={each} href={new URL(home(each), Astro.site)} />)}
+    <link rel="alternate" hreflang="x-default" href={new URL(home("pl"), Astro.site)} />
     <!-- The card a link to the page unfolds into on LinkedIn, Messenger and the like. -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="KodLab" />
     <meta property="og:locale" content={meta.locale} />
+    {LANGS.filter((each) => each !== lang).map((each) => <meta property="og:locale:alternate" content={copy(each).meta.locale} />)}
     <meta property="og:url" content={url} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />

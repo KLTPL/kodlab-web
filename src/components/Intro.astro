@@ -1,14 +1,19 @@
 ---
 // The raw page: what every visitor sees first. One button builds the rest (src/scripts/build.js). Without
-// JavaScript the button's form goes to #strona, which shows the rest as plain HTML.
-import { copy } from "../i18n";
+// JavaScript the button's form goes to #strona, which shows the rest as plain HTML. A visitor who does not read
+// this language gets a plain link to the other one before anything else; the build takes it away (the navigation
+// has one too).
+import { copy, langOf, other } from "../i18n";
 
-const { intro } = copy(Astro.currentLocale);
+const lang = langOf(Astro.currentLocale);
+const { intro } = copy(lang);
 const [before, button, after] = intro.trigger;
 const [hello, what, more] = intro.ledeBuilt;
+const switchTo = other(lang);
 ---
 
 <header class="intro">
+  <p class="lang-raw"><a href={switchTo.href} hreflang={switchTo.lang} lang={switchTo.lang}>{switchTo.name}</a></p>
   <nav class="nav" aria-label={intro.navLabel} hidden>
     <a href="#oferta">{intro.nav.oferta}</a>
     <a href="#realizacje">{intro.nav.realizacje}</a>
@@ -17,6 +22,7 @@ const [hello, what, more] = intro.ledeBuilt;
     <a href="#kontakt">{intro.nav.kontakt}</a>
     <!-- Back to the raw page, to build it again (src/scripts/build.js); the footer's "Pokaż bez CSS" does the same. -->
     <button type="button" class="unbuild">{intro.rebuild}</button>
+    <a href={switchTo.href} hreflang={switchTo.lang} lang={switchTo.lang}>{switchTo.name}</a>
   </nav>
   <h1 class="wordmark"><span>Kod</span><span>Lab</span></h1>
   <p class="lede">{intro.lede}</p>

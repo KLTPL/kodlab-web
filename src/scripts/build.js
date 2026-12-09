@@ -18,6 +18,7 @@ const root = document.documentElement;
 const $ = (selector) => document.querySelector(selector);
 const el = {
   intro: $('.intro'),
+  langRaw: $('.lang-raw'),
   nav: $('.nav'),
   wordmark: $('.wordmark'),
   lede: $('.lede'),
@@ -85,6 +86,9 @@ async function sequence(signal, fontsReady) {
   release(trigger);
   await wait(120, signal);
   triggerRow.hidden = true;
+  // The link to the other language goes with the button, but keeps its line until the hero clicks in, which
+  // carries the name up into it.
+  el.langRaw.style.visibility = 'hidden';
   root.classList.remove('is-winding');
   await print(el.site, camera, signal, animations);
   await until(Promise.race([fontsReady, wait(1500)]), signal);
@@ -101,6 +105,7 @@ async function sequence(signal, fontsReady) {
   name({ wordmark: el.wordmark, nav: el.nav, lede: el.lede });
   await morphStep(signal, () => {
     el.nav.hidden = false;
+    el.langRaw.hidden = true;
     greet(true);
     el.intro.classList.add('is-styled');
     root.classList.add('is-typeset', 'is-laid-out');
@@ -139,6 +144,7 @@ async function morphStep(signal, update) {
 /** The built state, as one DOM update. Safe to apply more than once. */
 function applyBuilt() {
   el.triggerRow.hidden = true;
+  el.langRaw.hidden = true;
   el.nav.hidden = false;
   greet(true);
   el.site.removeAttribute('hidden');
@@ -193,6 +199,8 @@ export function unbuild() {
   el.trigger.replaceChildren(RAW.trigger);
   el.trigger.classList.remove('is-button', 'is-spinning');
   el.triggerRow.hidden = false;
+  el.langRaw.hidden = false;
+  el.langRaw.style.removeProperty('visibility');
   el.unbuild.hidden = true;
   el.wordmark.removeAttribute('tabindex');
   forget();
