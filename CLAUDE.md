@@ -94,7 +94,8 @@ English at `/en/`). Scripts hold no copy: what they need is in `data-*` attribut
 build's screen-reader messages). Section ids stay Polish in both languages: they are CSS and JS hooks. The raw
 page's first line links to the other language and the build takes it away; the nav and the footer link it too.
 Each language has its link card (`public/img/og.png`, `og-en.png`: the built hero at 1200 × 630, retake after hero
-changes). Fonts are self-hosted Archivo (`src/fonts/`, no Google requests).
+changes). Fonts are self-hosted (`src/fonts/`, no Google requests): Archivo for
+headings and the wordmark (`--sans`), Fraunces for running text (`--serif`).
 
 ## Project rules
 

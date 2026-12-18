@@ -181,7 +181,7 @@
 
     /* Lab: the plates pass by sideways, one at a time, with the next one's edge showing; the slide is one screen.
        Each drawing plays once its plate is mostly in (src/scripts/lab.js). On a short screen the window gives up
-       height, down to the strip the drawings still fit (src/scripts/lab-models/index.js); 28rem is the heading
+       height, down to the strip the drawings still fit (src/scripts/lab-models/index.js); 29rem is the heading
        and a plate's text, with room to spare. */
     &#lab {
       grid-template-columns: minmax(0, 1fr);
@@ -193,7 +193,7 @@
 
     & .lab .lab-model {
       aspect-ratio: auto;
-      block-size: clamp(30cqi, 100 * var(--vh) - 28rem, 62.5cqi);
+      block-size: clamp(30cqi, 100 * var(--vh) - 29rem, 62.5cqi);
     }
 
     & .lab {
