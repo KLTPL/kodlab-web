@@ -1,8 +1,8 @@
 /*
   The built design ("D" in git history: variant A's document hero, then variant C's posters), each
   slide composed on its own. The fields are the browser's own link states: link blue, black, visited
-  purple, white, active red. Archivo's width axis carries the voice: condensed on the white
-  "document" slides, expanded on the coloured posters.
+  purple, white, active red. Headings are Archivo, whose width axis carries the voice: condensed on
+  the white "document" slides, expanded on the coloured posters. Running text is Fraunces.
   This file: tokens, the hero, what every slide shares, the footer. Slides: site-slides.css.
   The client list and its preview: site-work.css.
 */
@@ -16,6 +16,7 @@
   --red: #ee0000;
   --link: var(--blue);
   --sans: Archivo, "Arial Narrow", Arial, sans-serif;
+  --serif: Fraunces, Georgia, serif;
 
   /* Hero, build step 1 (typography): variant A, unchanged, but for the greeting giving way on a short, wide
      screen. */
@@ -35,7 +36,7 @@
 
     & .lede {
       max-inline-size: 13em;
-      font: 500 var(--lede-size)/1.02 var(--sans);
+      font: 500 var(--lede-size)/1.02 var(--serif);
       letter-spacing: -0.02em;
       text-wrap: balance;
     }
@@ -62,7 +63,7 @@
       justify-content: end;
       gap: 0.25rem 1.5rem;
       margin-block-end: var(--nav-gap);
-      font: 400 1rem/1.5 var(--sans);
+      font: 400 1rem/1.5 var(--serif);
 
       & a { color: var(--blue); text-underline-offset: 0.2em; }
     }
@@ -126,7 +127,7 @@
 /* Each part of the page switches its design on by itself: the build styles them one at a time,
    from the footer up (src/scripts/build.js). */
 .is-styled {
-  font: 400 1.125rem/1.45 var(--sans);
+  font: 400 1.125rem/1.45 var(--serif);
 
   & a {
     color: inherit;
@@ -140,6 +141,9 @@
     outline: 3px solid currentColor;
     outline-offset: 4px;
   }
+
+  /* Headings: slide titles, Oferta's services, Lab plates, client names and the address. */
+  & :is(h2, h3, dt, .work tbody th, .email) { font-family: var(--sans); }
 
   & h2 {
     margin: 0;

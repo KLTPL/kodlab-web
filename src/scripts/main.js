@@ -24,8 +24,8 @@ import { mountPlace } from './place.js';
  */
 function loadFonts() {
   return Promise.all([
-    document.fonts.load('900 1em Archivo', 'KodLab'),
-    document.fonts.load('400 1em Archivo', 'Cześć ąęłńóśźż'),
+    document.fonts.load('900 1em Archivo', 'KodLab ąęłńóśźż'),
+    document.fonts.load('400 1em Fraunces', 'Cześć ąęłńóśźż'),
   ]).then(() => undefined, (error) => {
     console.warn('KodLab: font load failed, building with system fonts.', error);
   });

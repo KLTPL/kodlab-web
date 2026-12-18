@@ -24,4 +24,5 @@ Cloudflare Pages builds every push to `main` with `pnpm build` and serves `dist/
 
 ## Licences
 
-The Archivo font in `src/fonts/` is under the SIL Open Font License; see `src/fonts/OFL.txt`.
+The Archivo and Fraunces fonts in `src/fonts/` are under the SIL Open Font License; see `src/fonts/OFL.txt` and
+`src/fonts/OFL-Fraunces.txt`.
