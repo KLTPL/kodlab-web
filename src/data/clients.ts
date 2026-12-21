@@ -16,15 +16,17 @@ export interface Client {
   url?: string;
   /** Replaced or switched off by its owner: the name is drawn in outline. */
   offline?: boolean;
-  shot: string;
+  /** Left out until there is one to show: the preview says so instead. */
+  shot?: string;
 }
 
 const COMPANY: Localized = { pl: "Strona firmowa", en: "Company site" };
 const REPLACED: Localized = { pl: "Zastąpiona", en: "Replaced" };
+const BUILDING: Localized = { pl: "W budowie", en: "In progress" };
 
 export const clients: Client[] = [
   { year: 2026, name: "OptiQuest HalPark", scope: { pl: "Strona inwestycji", en: "Property site" }, address: "optihalpark.pl", status: "Online", url: "https://optihalpark.pl", shot: "/img/work/optihalpark.webp" },
-  { year: 2026, name: "OptiQuest ProEstate", scope: COMPANY, address: "optiproestate.pl", status: "Online", url: "https://optiproestate.pl", shot: "/img/work/optiproestate.webp" },
+  { year: 2026, name: "OptiQuest ProEstate", scope: COMPANY, address: "optiproestate.pl", status: BUILDING },
   { year: 2026, name: "Śrub-Tech", scope: { pl: "Strona sklepu", en: "Shop site" }, address: "srubyolawa.pl", status: "Online", url: "https://srubyolawa.pl", shot: "/img/work/srubyolawa.webp" },
   { year: 2026, name: "Meeligo", scope: COMPANY, address: "meeligo.pl", status: REPLACED, offline: true, shot: "/img/work/meeligo.webp" },
   { year: 2023, name: "FTM Robots", scope: COMPANY, address: "ftmrobots.pl", status: REPLACED, offline: true, shot: "/img/work/ftmrobots.webp" },
