@@ -1,0 +1,108 @@
+/*
+  The client list without a pointer to hover with (src/scripts/work-tap.js). The list itself, and the preview's frame:
+  site-work.css.
+*/
+
+.is-styled {
+  /* Where nothing hovers, and on phones, a tap on a row opens the site's screenshot under it instead, in the
+     preview's frame (src/scripts/work-tap.js). A plus marks each row and turns into a cross while it is open. The
+     screenshot opens to its height on the spring, and the site comes into focus as it does. Where the mark and the
+     frame sit: below, and in site-phone.css. */
+  @media (hover: none), (width < 36rem) {
+    & .work tbody tr {
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    & .work .row-mark {
+      display: block;
+      align-self: center;
+      padding: 0;
+      line-height: 1;
+    }
+
+    /* Wider to the finger than the plus looks. */
+    & .row-toggle {
+      display: block;
+      margin-inline: -0.25rem;
+      padding: 0 0.25rem;
+      border: 0;
+      background: none;
+      color: var(--white);
+      font: inherit;
+      font-weight: 300;
+      cursor: pointer;
+
+      &::before {
+        content: "+";
+        display: block;
+        transition: rotate 0.6s var(--spring);
+      }
+    }
+
+    & .is-open .row-toggle::before { rotate: 45deg; }
+
+    & .work .row-shot {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.6s var(--spring);
+    }
+
+    & .work .is-open .row-shot { grid-template-rows: 1fr; }
+
+    & .row-shot-inner {
+      min-block-size: 0;
+      overflow: hidden;
+      /* Closed, it is out of screen readers' way too; it goes once the row has closed over it. */
+      visibility: hidden;
+      transition: visibility 0.6s;
+    }
+
+    & .is-open .row-shot-inner { visibility: visible; }
+
+    & .row-shot-frame {
+      margin-block-start: 0.75rem;
+      padding: 0.375rem;
+      border-radius: 0.875rem;
+      background: var(--white);
+      color: var(--black);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      & .row-toggle::before,
+      & .row-shot-inner,
+      & .work .row-shot { transition: none; }
+    }
+  }
+
+  /* Tablets keep the poster-sized rows: the mark closes each row on the right, and the screenshot opens under the
+     name, as large as the screen's height leaves room for under its row. */
+  @media (hover: none) and (width >= 36rem) {
+    & .work tbody tr { grid-template-columns: 4ch minmax(0, 1fr) minmax(10rem, auto) auto; }
+
+    & .work .row-mark {
+      grid-column: 4;
+      grid-row: 1 / 4;
+      font-size: clamp(1.75rem, 1rem + 1.5vw, 2.5rem);
+    }
+
+    & .work .row-shot {
+      grid-column: 2 / -1;
+      grid-row: 4;
+      container-type: inline-size;
+    }
+
+    & .row-shot-frame {
+      --frame-w: min(100cqi, 34rem, (100svh - 9rem) * 1.6);
+      --screen-h: calc((var(--frame-w) - 0.75rem) * 0.625);
+      inline-size: var(--frame-w);
+    }
+
+    @media (width < 40rem) {
+      & .work tbody tr { grid-template-columns: minmax(0, 1fr) auto; }
+      & .work .row-mark { grid-column: 2; grid-row: 1; }
+      & .work .row-shot { grid-column: 1 / -1; grid-row: auto; }
+    }
+  }
+}

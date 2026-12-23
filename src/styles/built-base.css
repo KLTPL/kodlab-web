@@ -19,5 +19,7 @@
     text-decoration-thickness: 0.06em;
     text-underline-offset: 0.18em;
     cursor: pointer;
+
+    &:hover { text-decoration-thickness: 0.12em; }
   }
 }

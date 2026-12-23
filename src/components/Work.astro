@@ -10,7 +10,7 @@ const [year, client, scope, address, status] = work.columns;
 
 <section id="realizacje" aria-labelledby="realizacje-tytul">
   <h2 id="realizacje-tytul">{work.heading}</h2>
-  <table class="work" data-no-shot={work.noShot}>
+  <table class="work" data-no-shot={work.noShot} data-preview={work.preview}>
     <caption>{work.caption}</caption>
     <thead>
       <tr><th scope="col">{year}</th><th scope="col">{client}</th><th scope="col">{scope}</th><th scope="col">{address}</th><th scope="col">{status}</th></tr>

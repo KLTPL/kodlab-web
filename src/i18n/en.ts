@@ -44,11 +44,15 @@ export const en: Copy = {
     caption: "Client sites, newest first",
     columns: ["Year", "Client", "Scope", "Address", "Status"],
     noShot: "Preview coming soon",
+    preview: "Site preview",
   },
   lab: {
     heading: "Things I build for myself.",
     lede: "After hours and at hackathons.",
     code: "Code",
+    previous: "Previous project",
+    next: "Next project",
+    retarget: "Find the path to another node",
   },
   about: {
     heading: ["Coding", "websites since", "primary school."],

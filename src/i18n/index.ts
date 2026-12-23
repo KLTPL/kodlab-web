@@ -51,8 +51,18 @@ export interface Copy {
     columns: readonly [string, string, string, string, string];
     /** In place of a screenshot not taken yet. */
     noShot: string;
+    /** Names the button that opens a site's screenshot, before the client's name. */
+    preview: string;
   };
-  lab: { heading: string; lede: string; code: string };
+  lab: {
+    heading: string;
+    lede: string;
+    code: string;
+    /** Name the phone track's arrows, and the graph drawing's button that picks another node to search for. */
+    previous: string;
+    next: string;
+    retarget: string;
+  };
   about: {
     /** The last line is the one the reel corrects (src/scripts/about-reel.js). */
     heading: Lines;

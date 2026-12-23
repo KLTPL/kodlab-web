@@ -5,6 +5,8 @@
 // short of it and the badge slides back. The badge is decorative (aria-hidden); the browser's reload stays the
 // accessible way to refresh. Styles: site-pull-refresh.css.
 
+import { isZoomed } from './screen-height.js';
+
 const PHONE = '(width < 36rem)';
 const MAX = 120; // px the badge travels at most
 const THRESHOLD = 72; // px of travel that reloads
@@ -46,7 +48,8 @@ export function mountPullRefresh() {
 
   document.body.addEventListener('touchstart', (event) => {
     if (event.touches.length !== 1 || !phone.matches || !root.classList.contains('is-built')) return;
-    if (document.body.scrollTop > 0) return;
+    // Zoomed in, a drag down looks around the page; it must not reload it.
+    if (document.body.scrollTop > 0 || isZoomed()) return;
     const [touch] = event.touches;
     start = { x: touch.clientX, y: touch.clientY };
   }, { passive: true });

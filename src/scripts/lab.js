@@ -55,12 +55,24 @@ export function mountLab(list) {
     const box = document.createElement('div');
     box.className = 'lab-model';
     box.hidden = true;
-    box.setAttribute('aria-hidden', 'true');
     const plate = { li, box, state: 'still', timeline: null, timer: 0, hovering: false };
     plate.model = MODELS[li.dataset.model]({ replay: () => run(plate) });
     // The window fits the drawing's band and shows as much around it as its shape allows (see lab-models/index.js).
     plate.model.svg.setAttribute('viewBox', BAND);
+    plate.model.svg.setAttribute('aria-hidden', 'true');
     box.append(plate.model.svg);
+    // A drawing the mouse can play with has a button that does the same from the keyboard.
+    if (plate.model.next) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'lab-next';
+      button.setAttribute('aria-label', list.dataset.retarget);
+      button.addEventListener('click', (event) => {
+        event.stopPropagation();
+        plate.model.next();
+      });
+      box.append(button);
+    }
     li.append(box);
     plates.set(box, plate);
     arm(plate);
@@ -116,6 +128,8 @@ export function mountLab(list) {
   let moved = false;
   const move = () => { moved = true; };
   for (const type of ['pointerdown', 'wheel', 'keydown', 'focusin']) list.addEventListener(type, move, { passive: true });
+  // The track's arrows (lab-swipe.js) are outside it.
+  list.closest('section').addEventListener('click', move);
   list.addEventListener('scroll', () => {
     if (!moved && list.scrollLeft !== 0) list.scrollTo({ left: 0, behavior: 'instant' });
   }, { passive: true });

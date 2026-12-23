@@ -44,11 +44,12 @@ export function layerFor(row) {
   return layer;
 }
 
-/** Loads a row's screenshot into its layer. */
-export function loadShot(row, layer) {
-  if (!row.dataset.shot) return;
+/** Loads a row's screenshot into its layer, once. `alt` is for a layer that screen readers can reach. */
+export function loadShot(row, layer, alt = '') {
+  if (!row.dataset.shot || layer.querySelector('img')) return;
   const image = new Image();
-  image.alt = '';
+  image.alt = alt;
+  image.addEventListener('load', () => setBrowseTime(layer), { once: true });
   image.decoding = 'async';
   image.src = row.dataset.shot;
   layer.querySelector('.peek-screen').append(image);
@@ -79,10 +80,11 @@ export function mountPeek(table) {
   peek.append(card);
   document.body.append(peek);
 
-  // Screenshots load once the list is near the screen, not with the page.
+  // Screenshots load once the list is near the screen, not with the page; where nothing hovers, only when one is shown.
   const near = new IntersectionObserver(([entry]) => {
     if (!entry.isIntersecting) return;
     near.disconnect();
+    if (!pointer.matches) return;
     rows.forEach((row, index) => loadShot(row, layers[index]));
   }, { rootMargin: '100% 0px' });
   near.observe(table);
@@ -137,6 +139,7 @@ export function mountPeek(table) {
   function show(index) {
     if (index === current) return;
     layers[current]?.removeAttribute('data-active');
+    loadShot(rows[index], layers[index]);
     setBrowseTime(layers[index]);
     layers[index].setAttribute('data-active', '');
     current = index;
@@ -188,7 +191,8 @@ export function mountPeek(table) {
   body.addEventListener('pointerleave', close);
 
   body.addEventListener('focusin', (event) => {
-    if (!event.target.matches(':focus-visible')) return;
+    // The tap list's button opens the screenshot under its row instead (work-tap.js).
+    if (!event.target.matches('a:focus-visible')) return;
     const box = event.target.getBoundingClientRect();
     open(event.target.closest('tr'), box.left + box.width / 2, box.top);
   });

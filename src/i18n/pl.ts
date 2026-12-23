@@ -42,11 +42,15 @@ export const pl: Copy = {
     caption: "Strony dla klientów, od najnowszej",
     columns: ["Rok", "Klient", "Zakres", "Adres", "Status"],
     noShot: "Podgląd w przygotowaniu",
+    preview: "Podgląd strony",
   },
   lab: {
     heading: "Rzeczy, które buduję dla siebie.",
     lede: "Po godzinach i na hackathonach.",
     code: "Kod",
+    previous: "Poprzedni projekt",
+    next: "Następny projekt",
+    retarget: "Szukaj drogi do innego węzła",
   },
   about: {
     heading: ["Strony", "robię od", "podstawówki."],

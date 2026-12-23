@@ -160,6 +160,7 @@
     text-fit: grow per-line-all 2000%;
 
     & a { text-decoration-thickness: 0.05em; text-underline-offset: 0.1em; }
+    & a:hover { text-decoration-thickness: 0.08em; }
   }
 
   & .elsewhere {

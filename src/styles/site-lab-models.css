@@ -23,6 +23,19 @@
     stroke-linejoin: round;
   }
 
+  /* The keyboard's way to play with a drawing (src/scripts/lab.js): the mouse goes through it to the drawing. */
+  & .lab-next {
+    position: absolute;
+    inset: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    pointer-events: none;
+
+    &:focus-visible { outline-offset: -5px; }
+  }
+
   /* Scales around its own centre. */
   & .pop { transform-box: fill-box; transform-origin: center; }
   /* Drawn in from its start: needs pathLength="1". */

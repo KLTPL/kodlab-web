@@ -24,7 +24,7 @@ const switchTo = other(lang);
     <button type="button" class="unbuild">{intro.rebuild}</button>
     <a href={switchTo.href} hreflang={switchTo.lang} lang={switchTo.lang}>{switchTo.name}</a>
   </nav>
-  <h1 class="wordmark"><span>Kod</span><span>Lab</span></h1>
+  <h1 class="wordmark" translate="no"><span>Kod</span><span>Lab</span></h1>
   <p class="lede">{intro.lede}</p>
   <form class="trigger-row" action="#strona" data-building={intro.building} data-built={intro.built}><span>{before}</span>&nbsp;<button class="trigger">{button}</button>&nbsp;<span>{after}</span></form>
   <!-- The hero's own greeting, swapped in as it clicks into place (src/scripts/build.js). Every line is a span: Safari

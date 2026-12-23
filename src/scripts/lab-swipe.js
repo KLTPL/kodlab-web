@@ -1,7 +1,9 @@
 // On a phone the Lab plates are a sideways track (site-phone.css). The browser's own fling can carry it past two or
 // three plates, and scroll-snap-stop does not hold it everywhere, so the track moves under the finger here instead:
 // it follows the drag, and on release it glides to the next plate, the previous one, or back. One plate per swipe.
-// The page's own vertical swipes stay the browser's (touch-action: pan-y on the track).
+// The page's own vertical swipes and pinches stay the browser's (touch-action on the track). Two arrows beside the
+// heading do the same for whoever cannot swipe; at either end the one that leads nowhere fades.
+// Styles: site-phone.css.
 
 /** A release past this share of a plate, or faster than FLICK, moves to the next one. */
 const PAST = 0.2;
@@ -19,6 +21,7 @@ export function mountLabSwipe(list) {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   let drag = null;
   let glide = 0;
+  let heading = null; // the plate an arrow is taking the track to
 
   /** Where the track stands when each plate is in place. */
   function stops() {
@@ -33,7 +36,10 @@ export function mountLabSwipe(list) {
   function settle(left) {
     cancelAnimationFrame(glide);
     const from = list.scrollLeft;
-    const done = () => list.classList.remove('is-swiping');
+    const done = () => {
+      heading = null;
+      list.classList.remove('is-swiping');
+    };
     if (reduce.matches || from === left) {
       list.scrollLeft = left;
       done();
@@ -49,9 +55,47 @@ export function mountLabSwipe(list) {
     glide = requestAnimationFrame(step);
   }
 
+  function arrow(name, d, direction) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.setAttribute('aria-label', name);
+    button.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+    button.addEventListener('click', () => {
+      const at = stops();
+      // From where the track is heading, so a second tap mid-glide moves on to the next plate.
+      const from = heading ?? nearest(at, list.scrollLeft);
+      const to = Math.max(0, Math.min(at.length - 1, from + direction));
+      if (to === from) return;
+      heading = to;
+      list.classList.add('is-swiping');
+      settle(at[to]);
+    });
+    return button;
+  }
+
+  const previous = arrow(list.dataset.previous, 'M20 12H4M11 5l-7 7 7 7', -1);
+  const next = arrow(list.dataset.next, 'M4 12h16M13 5l7 7-7 7', 1);
+  const nav = document.createElement('div');
+  nav.className = 'lab-nav';
+  nav.hidden = true; // only the phone's styles show it
+  nav.append(previous, next);
+  list.closest('section').querySelector('.lab-head').append(nav);
+
+  /** aria-disabled, not disabled: an arrow that reaches the end keeps the keyboard's focus. */
+  function mark() {
+    const at = stops();
+    const index = nearest(at, list.scrollLeft);
+    previous.setAttribute('aria-disabled', String(index === 0));
+    next.setAttribute('aria-disabled', String(index === at.length - 1));
+  }
+  previous.setAttribute('aria-disabled', 'true');
+  list.addEventListener('scroll', mark, { passive: true });
+
   list.addEventListener('pointerdown', (event) => {
-    if (event.pointerType === 'mouse' || getComputedStyle(list).overflowX !== 'auto') return;
+    // A second finger is a pinch, not a swipe.
+    if (!event.isPrimary || event.pointerType === 'mouse' || getComputedStyle(list).overflowX !== 'auto') return;
     cancelAnimationFrame(glide);
+    heading = null;
     const at = stops();
     drag = {
       id: event.pointerId,

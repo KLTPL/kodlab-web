@@ -7,6 +7,7 @@
 // snap points in site.css).
 // While the slides are on, a hint at the hero's foot says so, until the visitor first moves a slide.
 
+import { isZoomed } from './screen-height.js';
 import { createScrollSpring, maxScroll, pageTop } from './scroll-spring.js';
 
 const DESKTOP = '(hover: hover) and (pointer: fine) and (width >= 64rem) and (height >= 36rem)';
@@ -88,7 +89,8 @@ export function mountSlides() {
   }
 
   function onWheel(event) {
-    if (!on || event.ctrlKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+    // Zoomed in, the wheel looks around the slide.
+    if (!on || isZoomed() || event.ctrlKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
     event.preventDefault();
     const delta = event.deltaY * (event.deltaMode === WheelEvent.DOM_DELTA_LINE ? 40 : 1);
     if (event.timeStamp - gesture.last > GESTURE_GAP) {

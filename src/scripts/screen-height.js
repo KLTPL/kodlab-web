@@ -3,6 +3,9 @@
 // Android still measures `dvh` as if the bar were gone, so its slides came out a bar's height taller than the
 // screen. The visual viewport is what is actually on screen in both; times its scale, a pinch zoom leaves it alone.
 
+/** Whether the visitor has pinched the page larger: a drag or a wheel then moves the view around in it. */
+export const isZoomed = () => (window.visualViewport?.scale ?? 1) > 1.01;
+
 function measure() {
   const { height, scale } = visualViewport;
   document.documentElement.style.setProperty('--vh', `${(height * scale) / 100}px`);

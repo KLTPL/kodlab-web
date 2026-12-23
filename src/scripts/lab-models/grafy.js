@@ -1,6 +1,6 @@
 // Algorytmy grafowe: a breadth-first search. From the start node (double ring) the search spreads one level at a
 // time, then the shortest way to the target is drawn over it. Clicking another node makes it the target and runs
-// the search again: the one model here a visitor can play with.
+// the search again: the one model here a visitor can play with. `next` does the same for the keyboard, node by node.
 
 import { EASE_OUT, svgFrom } from '../lab-timeline.js';
 
@@ -74,10 +74,19 @@ export default function grafy({ replay }) {
     if (!node || node.dataset.node === START) return;
     // The plate replays its drawing on a click as well; this click asks for a new search instead.
     event.stopPropagation();
-    target = node.dataset.node;
+    aim(node.dataset.node);
+  });
+
+  function aim(id) {
+    target = id;
     settle();
     replay();
-  });
+  }
+
+  function next() {
+    const ids = Object.keys(NODES).filter((id) => id !== START);
+    aim(ids[(ids.indexOf(target) + 1) % ids.length]);
+  }
 
   function choreograph(tl) {
     const reached = (id) => BEGIN + level[id] * STEP;
@@ -105,5 +114,5 @@ export default function grafy({ replay }) {
     tl.draw(route, routeStart, routeTime);
   }
 
-  return { svg, choreograph };
+  return { svg, choreograph, next };
 }
