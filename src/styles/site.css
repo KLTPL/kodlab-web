@@ -67,16 +67,23 @@
       & a { color: var(--blue); text-underline-offset: 0.2em; }
     }
 
-    /* On a short, wide screen the name grown to the full width would push the greeting's last line off the first
+    /* Letters this big carry wide margins of their own: the K stood in from the text under it. The line is longer by the
+       two at its ends (0.0152 and 0.0068 of its length), and starts before the edge by the first, so the black itself runs
+       from edge to edge. The greeting's stems then stand under the K's.
+       On a short, wide screen the name grown to the full width would push the greeting's last line off the first
        screen. It gets the height the navigation and the greeting's three lines leave, over its cap height per
        unit of length (0.257, as on phones). */
     @media (width >= 36rem) {
       & .wordmark {
-        max-inline-size: calc((100svh - 2 * var(--pad) - 1.5rem - var(--nav-gap) - var(--lede-gap) - 3 * 1.02 * var(--lede-size)) / 0.257);
+        --length: min(100% / 0.978, (100svh - 2 * var(--pad) - 1.5rem - var(--nav-gap) - var(--lede-gap) - 3 * 1.02 * var(--lede-size)) / 0.257);
+        inline-size: var(--length);
+        margin-inline-start: calc(-0.0152 * var(--length));
       }
+
+      & .lede { margin-inline-start: -0.065em; }
     }
 
-    & .lede { margin: var(--lede-gap) 0 0; }
+    & .lede { margin-block: var(--lede-gap) 0; }
     /* Broken by hand: the greeting, what I do, and "i nie tylko." on a line of its own. */
     & .lede > span { display: block; }
   }
