@@ -1,7 +1,8 @@
-// The wet name under a finger, and on a phone that moves (ink.js, gel.js). A fingertip dents the ink where it presses, and
-// a ripple runs through the name as it lifts. A finger that rests there a moment, or sets off sideways, drags the ink, and
-// the page keeps still; a swipe up or down is the page's from anywhere, and the ink comes after it. Where the phone says
-// how it is held without asking for permission (Android), the two plates part as it leans.
+// The wet name under a press, and on a page that moves (ink.js, gel.js). A fingertip or the mouse's button dents the ink
+// where it presses, and a ripple runs through the name as it lifts. A finger that rests there a moment, or sets off
+// sideways, drags the ink, and the page keeps still; a swipe up or down is the page's from anywhere. The ink comes after
+// the page however it is scrolled. Where a phone says how it is held without asking for permission (Android), the two
+// plates part as it leans.
 
 import { clamp, onEnd, scroller, touch } from '../motion/live.js';
 import { follow, isSideways } from '../motion/touch.js';
@@ -15,7 +16,7 @@ const USUAL = 1.4;
 
 /**
  * `at(x, y)` turns a place on screen into one on the name. Returns `carry(dt)`, to be called with each frame, which says
- * whether the name is in view, or null.
+ * whether the name is in view.
  */
 export function touchInk(signal, { h1, turned, gel, at, wake, drag, drop }) {
   let page = scroller().scrollTop;
@@ -41,8 +42,36 @@ export function touchInk(signal, { h1, turned, gel, at, wake, drag, drop }) {
     },
   });
 
-  if (!touch.matches) return null;
-  // Out of view the ink stands still, and leaves the phone's time to the other slides.
+  // The mouse drags the ink without its button (ink.js); the button presses it. Captured, it lifts wherever it is let go.
+  const pressAt = ({ clientX, clientY }) => {
+    const place = at(clientX, clientY);
+    gel.press(place.x, place.y);
+    wake();
+  };
+  h1.addEventListener('pointerdown', (event) => {
+    if (event.pointerType !== 'mouse' || event.button || document.documentElement.classList.contains('has-wall')) return;
+    h1.setPointerCapture(event.pointerId);
+    pressAt(event);
+  }, { signal });
+  h1.addEventListener('pointermove', (event) => {
+    if (event.pointerType === 'mouse' && h1.hasPointerCapture(event.pointerId)) pressAt(event);
+  }, { signal, passive: true });
+  h1.addEventListener('lostpointercapture', () => {
+    gel.lift();
+    wake();
+  }, { signal });
+  // A press plays with the name, and does not select it.
+  h1.addEventListener('mousedown', (event) => {
+    if (event.button) return;
+    event.preventDefault();
+    getSelection().removeAllRanges();
+  }, { signal });
+  // The page is taken from where the mouse is.
+  addEventListener('pointermove', (event) => {
+    if (event.pointerType === 'mouse' && inView) from = at(event.clientX, event.clientY).x;
+  }, { signal, passive: true });
+
+  // Out of view the ink stands still, and leaves the time to the other slides.
   let inView = true;
   const watch = new IntersectionObserver(([entry]) => {
     inView = entry.isIntersecting;
@@ -51,6 +80,8 @@ export function touchInk(signal, { h1, turned, gel, at, wake, drag, drop }) {
   watch.observe(h1);
   onEnd(signal, () => watch.disconnect());
   addEventListener('scroll', () => { if (inView) wake(); }, { signal, capture: true, passive: true });
+
+  if (!touch.matches) return carry;
 
   // An iPhone tells nothing until it is asked for permission, and a question here would spoil the hero.
   let usual = null;
@@ -70,7 +101,9 @@ export function touchInk(signal, { h1, turned, gel, at, wake, drag, drop }) {
     if (leans) wake();
   }, { signal });
 
-  return function carry(dt) {
+  return carry;
+
+  function carry(dt) {
     if (!inView) return false;
     const top = scroller().scrollTop;
     const speed = (top - page) / dt;
@@ -78,5 +111,5 @@ export function touchInk(signal, { h1, turned, gel, at, wake, drag, drop }) {
     // Up on screen is along the name where it stands on its side.
     gel.carry(turned ? speed : 0, turned ? 0 : -speed, from);
     return true;
-  };
+  }
 }

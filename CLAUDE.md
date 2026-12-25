@@ -64,9 +64,10 @@ design, so:
 - `wall.js` (+ `wall-camera.js`, `wall-posters.js`): on desktop, the button in the corner or the 0 key steps back to all
   slides hanging on one wall; pick one and walk up to it. It replaces the nav's section links there; phones and touch
   screens keep the links. `jump.js`: section links, Home and End travel in one blurred brushstroke.
-- `wordmark/ink.js` + `gel.js`: the pointer drags the hero's name like wet ink, a blue and a red plate slipping apart. On
-  a touch screen (`ink-touch.js`) the name lands with a ripple, a finger dents it, and one that rests first or goes
-  sideways drags it; a swipe is the page's, and the ink trails behind. Out of view it sleeps.
+- `wordmark/ink.js` + `gel.js`: the hero's name is wet ink, a blue and a red plate slipping apart. It lands with a ripple,
+  the pointer drags it, a press (`ink-touch.js`: a finger or the mouse's button) dents it and lets a ripple go as it
+  lifts, and it trails behind a page that scrolls. A finger that rests first or goes sideways drags it; a swipe is the
+  page's. Out of view it sleeps.
 - `lede-type.js`: the raw page has its own greeting; the hero's (a `<template>` in `Intro.astro`) swaps in as the
   hero lands (`build.js`). It is blank until the page is built, then a caret types it out, stops a second
   on "internetowe.", adds two dots and types "i nie tylko." below. The text is never changed: the untyped rest is

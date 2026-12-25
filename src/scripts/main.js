@@ -24,7 +24,6 @@ import { mountWall } from './wall.js';
 import { mountPeel } from './peel.js';
 import { mountUndo } from './undo.js';
 import { mountBarColor } from './bar-color.js';
-import { touch } from './motion/live.js';
 
 /**
  * Fonts download while the visitor reads the raw page, so the build never waits on the network.
@@ -75,13 +74,11 @@ mountContact(document.querySelector('#kontakt'));
 mountLedeType(document.querySelector('.lede'));
 mountBarColor();
 
-// The name's wet ink comes with the first pointer over the hero. On a touch screen the name lands wet, and a finger is there
-// without a warning: it comes while the page is built.
+// The name lands wet, and a pointer may be on it by then: its ink comes while the page is built.
 const intro = document.querySelector('.intro');
 let ink = null;
 const wetInk = () => { ink ??= import('./wordmark/ink.js').then(({ default: mountInk }) => mountInk(intro)); };
-if (touch.matches) for (const type of ['building', 'built']) document.addEventListener(`kodlab:${type}`, wetInk);
-else intro.addEventListener('pointermove', wetInk, { once: true, passive: true });
+for (const type of ['building', 'built']) document.addEventListener(`kodlab:${type}`, wetInk);
 
 // Last, so every module above hears the page come back built.
 if (remembered()) restore(fontsReady);

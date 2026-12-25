@@ -1,11 +1,11 @@
 // Wet ink: the black of the hero's name is two plates printed over each other, link blue and active red (multiplied, they
 // are exactly black). The pointer drags the wet name along; the plates give way by different amounts, so the two colours
 // slip out at the edges, like a misprint, and flow back. A field of offsets moves the picture (gel.js, drawn with WebGL);
-// at rest the page's own text shows. What a finger does, and a phone in the hand: ink-touch.js.
-// It is fetched when a pointer first moves over the hero, or with the built page on a touch screen. Not with reduced motion.
+// at rest the page's own text shows. The name lands with a ripple. What a press does, and a page that moves: ink-touch.js.
+// It is fetched while the page is built. Not with reduced motion.
 
 import { context, fitCanvas, program, vertices } from '../motion/gl.js';
-import { add, calm, loop, onEnd, scroller, touch, whileBuilt } from '../motion/live.js';
+import { add, calm, loop, onEnd, scroller, whileBuilt } from '../motion/live.js';
 import { COLUMNS, makeGel, ROWS } from './gel.js';
 import { touchInk } from './ink-touch.js';
 import { letterPaths, readWordmark } from './read.js';
@@ -36,7 +36,7 @@ export default function mountInk(intro) {
     // Printed again whenever the name changes size.
     let run = null;
     let width = 0;
-    let landed = !touch.matches;
+    let landed = false;
     const observer = new ResizeObserver(() => {
       const mark = readWordmark();
       if (Math.abs(mark.width - width) < 0.5 || document.documentElement.classList.contains('has-wall')) return;
@@ -44,7 +44,7 @@ export default function mountInk(intro) {
       run?.abort();
       run = new AbortController();
       const jolt = wet(AbortSignal.any([live, run.signal]), intro, mark);
-      // The name lands wet: a finger would not guess it.
+      // The name lands wet: nobody would guess it.
       if (!landed && scroller().scrollTop < innerHeight / 2) jolt?.();
       landed = true;
     });
@@ -108,9 +108,8 @@ function wet(signal, intro, mark) {
     return mark.turned ? { x: bleed + box.bottom - clientY, y: bleed + clientX - box.left } : { x: bleed + clientX - box.left, y: bleed + clientY - box.top };
   }
 
-  let carry = null;
   const wake = loop(signal, (dt) => {
-    const away = carry?.(dt) === false;
+    const away = !carry(dt);
     const still = away || gel.flow(Math.min(dt, 0.025)) < STILL;
     const { hand } = gel;
     if (hand) {
@@ -153,7 +152,7 @@ function wet(signal, intro, mark) {
     if (event.pointerType === 'touch' || document.documentElement.classList.contains('has-wall')) return;
     drag(at(event.clientX, event.clientY), event.timeStamp);
   }, { signal, passive: true });
-  carry = touchInk(signal, { h1, turned: mark.turned, gel, at, wake, drag, drop });
+  const carry = touchInk(signal, { h1, turned: mark.turned, gel, at, wake, drag, drop });
 
   /** A ripple from the first letter to the last. */
   return function jolt() {
