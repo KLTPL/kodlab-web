@@ -26,6 +26,8 @@
   }
 
   & .thick { stroke-width: 6px; }
+  /* The visitor's own lines (src/scripts/offer-pencil.js). */
+  & .drawn { stroke-width: 3px; }
 
   & .pencil {
     visibility: hidden;
@@ -35,6 +37,9 @@
     & .lead { fill: currentColor; }
   }
 }
+
+/* The pencil is with the pointer, and in its place. */
+#oferta.has-pencil { cursor: none; }
 
 @media (width < 48rem) {
   .is-styled .offer-art { min-block-size: 6rem; }

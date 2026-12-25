@@ -1,5 +1,6 @@
 // The Oferta drawing (src/components/OfferArt.astro). Once the visitor has come to the slide (arrivals.js), a pencil
 // draws the line and the drawings on it stroke by stroke, lifting between strokes, and stays where the line ends.
+// Then it is the visitor's (offer-pencil.js).
 // The route: src/scripts/offer-art-layout.js. Styles: src/styles/site-offer-art.css.
 
 import { entrance } from './arrivals.js';
