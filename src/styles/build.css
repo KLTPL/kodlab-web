@@ -9,7 +9,7 @@
   --spring: linear(0, 0.06, 0.186, 0.329, 0.466, 0.584, 0.682, 0.76, 0.821, 0.868, 0.903, 0.929,
     0.949, 0.963, 0.973, 0.981, 0.986, 0.99, 0.993, 0.995, 0.997, 0.998, 0.998, 0.999, 1);
   /* Spring with a little give (damping ratio 0.82): arrives at 59 % of the duration, overshoots by
-     1 % and settles. For the hero's click, the one moment that lands. */
+     1 % and settles. For what clicks into its place. */
   --spring-click: linear(0, 0.025, 0.086, 0.171, 0.266, 0.365, 0.461, 0.551, 0.633, 0.706, 0.769,
     0.822, 0.866, 0.903, 0.932, 0.955, 0.972, 0.985, 0.995, 1.002, 1.006, 1.009, 1.011, 1.011,
     1.011, 1.01, 1.009, 1.008, 1.007, 1.006, 1.005, 1.004, 1);
@@ -159,15 +159,18 @@
 }
 
 /*
-  5. The hero clicks into place, once the stroke has opened it to the full screen. src/scripts/build.js
-  names its elements. A named element grows from its old box to its new one on the clicking spring
-  while the old rendering blurs out and the new one comes into focus. Under reduced motion nothing
-  is named, so the build is one plain cross-fade of the whole page.
+  5. The hero, once the stroke has opened it to the full screen. Its name grows from the raw page's small Times into
+  the poster on a canvas over the page (src/scripts/wordmark/morph.js); src/scripts/build.js names the rest, which a
+  view transition carries. Under reduced motion nothing is named, so the build is one plain cross-fade of the page.
 */
-@media (prefers-reduced-motion: no-preference) {
-  /* Text boxes hug their text, so a growing word scales instead of stretching. */
-  .is-building:not(.is-typeset) .wordmark { inline-size: fit-content; }
+.flying-letters {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+}
 
+@media (prefers-reduced-motion: no-preference) {
   /* Everything unnamed (the empty button row, the ripple) swaps without a cross-fade. */
   ::view-transition-old(root) { display: none; }
   ::view-transition-new(root) { animation: none; }
@@ -211,10 +214,9 @@
 /* The navigation drops in from the top edge it ends up on. */
 ::view-transition-new(nav) { animation-name: drop-in; }
 
-/* Reading order: each element follows the one before it by a beat. The navigation comes in last,
-   as the name lands. */
+/* The raw greeting makes room for the name as it sets off. The navigation comes in last, as the name lands. */
 ::view-transition-group(lede) { animation-delay: calc(40ms * var(--ts, 1)); }
-::view-transition-group(nav) { animation-delay: calc(400ms * var(--ts, 1)); }
+::view-transition-group(nav) { animation-delay: calc(2000ms * var(--ts, 1)); }
 
 @keyframes blur-out { to { opacity: 0; filter: blur(6px); } }
 @keyframes blur-in { from { opacity: 0; filter: blur(6px); } }

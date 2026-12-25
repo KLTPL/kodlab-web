@@ -1,9 +1,9 @@
 // The build: turns the raw HTML page into the designed site, live.
 // Sequence: grey button → pill → wind-up → release → the page prints as plain HTML, top to bottom →
 // the design goes on in one brushstroke from the footer up, the view sweeping back to the top, the
-// slides only a blur on the way → the hero last: it clicks into place, the one part shown whole. The
-// motion runs on springs and eased curves, the design's arrival and the hero's click are view
-// transitions.
+// slides only a blur on the way → the hero last: its plain name grows into the poster, letter by letter,
+// and the rest falls into place around it. The motion runs on springs and eased curves; the design's
+// arrival and the hero's are view transitions.
 
 import { createBuildUi } from './build-ui.js';
 import { morph, ms, release, skipMorph, until, wait, windUp } from './effects.js';
@@ -70,6 +70,8 @@ export async function build(fontsReady) {
 
 async function sequence(signal, fontsReady) {
   const { trigger, triggerRow } = el;
+  // The last step's letters: they come while the first ones play.
+  const letters = import('./wordmark/morph.js');
 
   // 1. The plain grey button turns into the design's pill.
   trigger.classList.add('is-button');
@@ -99,10 +101,13 @@ async function sequence(signal, fontsReady) {
   camera.stop();
   await stroke(el.intro, el.site, [...sections, el.footer], signal);
 
-  // 5. The hero, open to the full screen, clicks into place: the name grows to its size and
-  // settles, the type and grid with it, and the navigation drops in (build.css).
+  // 5. The hero, open to the full screen: the plain name grows into the poster, the greeting goes and
+  // the navigation drops in as the name lands (build.css).
   // It is the one part shown whole: the slides are left for the visitor to scroll to.
-  name({ wordmark: el.wordmark, nav: el.nav, lede: el.lede });
+  const { flyLetters, readRaw } = await until(letters, signal);
+  const raw = readRaw();
+  let landing = null;
+  name({ nav: el.nav, lede: el.lede });
   await morphStep(signal, () => {
     el.nav.hidden = false;
     el.langRaw.hidden = true;
@@ -110,7 +115,9 @@ async function sequence(signal, fontsReady) {
     el.intro.classList.add('is-styled');
     root.classList.add('is-typeset', 'is-laid-out');
     refit();
+    landing = flyLetters(signal, { raw });
   });
+  await until(landing, signal);
 }
 
 /** The raw page greets the visitor with its own line; the hero has another, typed out once it is built. */
