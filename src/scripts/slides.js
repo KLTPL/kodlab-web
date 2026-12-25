@@ -160,7 +160,9 @@ export function mountSlides() {
     if (on) showHint();
     else {
       spring.stop();
-      hideHint();
+      // At once, not with the fade: on the raw page, taken apart again, it has no place.
+      hint?.remove();
+      hint = null;
     }
   }
 
