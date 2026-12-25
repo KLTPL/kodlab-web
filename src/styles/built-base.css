@@ -1,4 +1,4 @@
-/* Built-state basics. Gated on .is-built like the rest of the design. */
+/* Built-state basics. Gated on classes only JavaScript adds, like the rest of the design. */
 
 .is-built {
   @media (prefers-reduced-motion: no-preference) {
@@ -7,8 +7,11 @@
 
   /* The h1 receives focus after the build; it is a landmark, not a control. */
   & [tabindex="-1"]:focus { outline: none; }
+}
 
-  /* "Pokaż bez CSS" is an action, so it is a button, dressed as a link. */
+/* "Zbuduj od zera" and "Pokaż bez CSS" are actions, so they are buttons, dressed as links. From the hero's click on,
+   not from the end of the build: the navigation comes in with it. */
+.is-laid-out {
   & .unbuild {
     padding: 0;
     border: 0;
