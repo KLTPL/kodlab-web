@@ -65,6 +65,12 @@
       font: 400 1rem/1.5 var(--sans);
 
       & a { color: var(--blue); text-underline-offset: 0.2em; }
+
+      /* Where the page moves by slides, the poster wall is the way to a section (src/scripts/wall.js); at first there
+         is one way on, down. The same screens as DESKTOP in src/scripts/slides.js. */
+      @media (hover: hover) and (pointer: fine) and (width >= 64rem) and (height >= 36rem) {
+        & a[href^="#"] { display: none; }
+      }
     }
 
     /* Letters this big carry wide margins of their own: the K stood in from the text under it. The line is longer by the

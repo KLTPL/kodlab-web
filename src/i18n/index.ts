@@ -30,6 +30,8 @@ export interface Copy {
     nav: { oferta: string; realizacje: string; lab: string; oMnie: string; kontakt: string };
     /** The nav's button back to the raw page, to build it again. */
     rebuild: string;
+    /** Names the button that shows every slide on one wall (src/scripts/wall.js), and that wall. */
+    wall: string;
     /** The raw page's greeting. */
     lede: string;
     /** "… ->", the button, "<-" */

@@ -5,13 +5,15 @@
 // for its foot as well.
 // Touch screens, small windows and reduced motion keep the browser's own scrolling (with the CSS
 // snap points in site.css).
-// While the slides are on, a hint at the hero's foot says so, until the visitor first moves a slide.
+// While the slides are on, a hint at the hero's foot says so, until the visitor first moves a slide; then the way to the
+// poster wall takes its place (wall.js).
 
 import { sweepTo } from './jump.js';
 import { isZoomed } from './screen-height.js';
 import { createScrollSpring, maxScroll, pageTop } from './scroll-spring.js';
 
-const DESKTOP = '(hover: hover) and (pointer: fine) and (width >= 64rem) and (height >= 36rem)';
+/** Where the slides are, and the poster wall. The navigation's section links go there too (site.css). */
+export const DESKTOP = '(hover: hover) and (pointer: fine) and (width >= 64rem) and (height >= 36rem)';
 /** A wheel stream with no event for this long has ended; the next event starts a new gesture. */
 const GESTURE_GAP = 200;
 /** Trackpads send small deltas: wait for this much travel before a gesture counts. */
@@ -19,12 +21,15 @@ const THRESHOLD = 24;
 /** A tall slide's extra stops overlap by the rest of the screen, so no line is skipped. */
 const TALL_STEP = 0.85;
 
+const spring = createScrollSpring(0.65);
+/** Resolves once the slide on its way has arrived. */
+export const atRest = () => (spring.moving ? spring.to(spring.target) : Promise.resolve());
+
 export function mountSlides() {
   const root = document.documentElement;
   const parts = [...document.querySelectorAll('.intro, main > section, .footer')];
   const desktop = matchMedia(DESKTOP);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const spring = createScrollSpring(0.65);
   let built = false;
   let on = false;
   const gesture = { last: 0, travel: 0, used: false };
@@ -33,6 +38,8 @@ export function mountSlides() {
   let hinted = false;
 
   function showHint() {
+    // A page reloaded on a later slide: the visitor knows the way.
+    if (scrollY > 1) moved();
     if (hinted || hint) return;
     hint = document.createElement('p');
     hint.className = 'slide-hint';
@@ -44,7 +51,9 @@ export function mountSlides() {
     document.querySelector('.intro').append(hint);
   }
 
-  function hideHint() {
+  function moved() {
+    hinted = true;
+    root.classList.add('has-moved');
     if (!hint) return;
     const leaving = hint;
     hint = null;
@@ -87,10 +96,7 @@ export function mountSlides() {
     const index = direction === 'first' ? 0
       : direction === 'last' ? list.length - 1
         : Math.min(list.length - 1, Math.max(0, from + direction));
-    if (index !== from) {
-      hinted = true;
-      hideHint();
-    }
+    if (index !== from) moved();
     remember(list[index]);
     if (reduced.matches) scrollTo({ top: list[index], behavior: 'instant' });
     else if (typeof direction === 'string') {
@@ -144,6 +150,7 @@ export function mountSlides() {
   // see (the hero's wordmark, focused when the build ends, once scrolled past) does not count.
   function onScrollEnd() {
     if (!on || spring.moving) return;
+    if (scrollY > 1) moved();
     remember(scrollY);
     const list = stops();
     const stop = list[nearest(list, scrollY)];
@@ -159,7 +166,8 @@ export function mountSlides() {
   }
 
   function onResize() {
-    if (!on) return;
+    // On the poster wall the slides are not where they belong; the wall closes itself (wall.js).
+    if (!on || root.classList.contains('has-wall')) return;
     spring.stop();
     // The slides have other heights now: stay on the slide, not on the pixel.
     const { part, share } = place;

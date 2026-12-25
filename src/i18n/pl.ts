@@ -11,9 +11,10 @@ export const pl: Copy = {
     business: "Projektuję, koduję i utrzymuję strony oraz aplikacje internetowe.",
   },
   intro: {
-    navLabel: "Sekcje strony",
+    navLabel: "Nawigacja",
     nav: { oferta: "Oferta", realizacje: "Realizacje", lab: "Lab", oMnie: "O mnie", kontakt: "Kontakt" },
     rebuild: "Zbuduj od zera",
+    wall: "Wszystkie slajdy",
     lede: "Cześć, jestem Kacper. To jest moja strona internetowa.",
     trigger: ["Musisz mi pomóc ją zbudować ->", "Zbuduj ją", "<-"],
     ledeBuilt: ["Cześć, jestem Kacper.", "Robię strony internetowe...", "i nie tylko."],

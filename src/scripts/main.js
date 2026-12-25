@@ -17,6 +17,7 @@ import { mountPullRefresh } from './pull-refresh.js';
 import { remembered } from './remember.js';
 import { mountPlace } from './place.js';
 import { mountJump } from './jump.js';
+import { mountWall } from './wall.js';
 
 /**
  * Fonts download while the visitor reads the raw page, so the build never waits on the network.
@@ -57,6 +58,7 @@ mountWorkTap(document.querySelector('.work'));
 mountReveal('.work tbody tr, .lab li');
 mountSlides();
 mountJump();
+mountWall(document.querySelector('.nav'));
 mountOfferArt(document.querySelector('.offer-art'));
 mountLab(document.querySelector('.lab'));
 mountLabSwipe(document.querySelector('.lab'));

@@ -1,0 +1,131 @@
+/*
+  The poster wall (src/scripts/wall.js), on desktop: every slide as a poster on one grey wall. The posters are the
+  slides themselves, moved by the script; the labels under them are links that cover them.
+*/
+
+.wall-button {
+  position: fixed;
+  inset: auto 0 0 auto;
+  z-index: 13;
+  display: grid;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  transition: opacity 0.4s ease, visibility 0.4s;
+
+  & svg {
+    inline-size: 1.25rem;
+    fill: currentColor;
+    transition: scale 0.25s ease;
+  }
+
+  &:hover svg { scale: 1.2; }
+  &:focus-visible { outline: 3px solid currentColor; outline-offset: -5px; }
+
+  /* It comes in where the hint at the hero's foot was (src/scripts/slides.js), after the visitor's first move. */
+  :root:not(.has-moved) &, &.is-away {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+.has-wall .wall-button {
+  color: #000 !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+/* The slides ready to be moved before the visitor has pressed. */
+.is-near-wall :is(.intro, main > section, .footer) { will-change: transform; }
+
+.has-wall {
+  overflow: hidden;
+  /* Firefox takes the moving posters for moved content and scrolls after them. */
+  overflow-anchor: none;
+  background: #dedede !important;
+
+  & :is(.intro, main > section, .footer) {
+    position: relative;
+    z-index: 11;
+    transform-origin: 0 0;
+    overflow: clip;
+  }
+
+  & .intro { background: var(--white); }
+  /* It is not on the wall, or only as the last poster's foot. */
+  & .footer:not(.is-poster) { visibility: hidden; }
+
+  /* The Lab's pile is part of its poster, not seven more things to move. */
+  & .is-card { will-change: auto !important; }
+
+  /* Rows still waiting to come into focus (src/scripts/reveal.js) hang a little dim, but sharp. Back on the page they go
+     on from here. */
+  & .reveal:not(.is-seen) { opacity: 0.6; filter: none; transition: none; }
+}
+
+.wall-back {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  overflow: clip;
+  background: #dedede;
+
+  & canvas {
+    position: absolute;
+    inset: 0 auto auto 0;
+    transform-origin: 0 0;
+  }
+}
+
+.wall {
+  position: fixed;
+  inset: 0;
+  z-index: 12;
+
+  & a {
+    position: absolute;
+    cursor: zoom-in;
+    color: #000;
+    font: 600 0.9375rem/1.2 Archivo, "Arial Narrow", Arial, sans-serif;
+    text-decoration: none;
+
+    /* The deeper shadow of a raised poster. It rises with the poster (LIFT in src/scripts/wall-posters.js): a shadow is
+       not drawn under its own box, so it falls around the poster only as long as the two are the same size. */
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      box-shadow: 0 1.75rem 3rem rgb(0 0 0 / 0.38);
+      opacity: 0;
+      transition: opacity 0.3s ease, scale 0.5s var(--spring-click);
+    }
+
+    &:focus-visible { outline: none; }
+  }
+
+  & span {
+    position: absolute;
+    inset-block-start: calc(100% + 1.1rem);
+    inset-inline-start: 0;
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+  }
+}
+
+.is-on-wall {
+  & :is(.intro, main > section, .footer) { transition: transform 0.5s var(--spring-click); }
+  & .wall span { opacity: 1; transition-duration: 0.35s; }
+  & .wall a:is(:hover, :focus-visible)::before { opacity: 1; scale: 1.045; }
+  & .wall a:focus-visible::before { outline: 3px solid #000; outline-offset: 3px; }
+  & .wall a:is(:hover, :focus-visible) span { text-decoration: underline; text-underline-offset: 0.2em; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .is-on-wall :is(.intro, main > section, .footer) { transition: none; }
+}

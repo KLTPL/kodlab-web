@@ -14,7 +14,7 @@ const switchTo = other(lang);
 
 <header class="intro">
   <p class="lang-raw"><a href={switchTo.href} hreflang={switchTo.lang} lang={switchTo.lang}>{switchTo.name}</a></p>
-  <nav class="nav" aria-label={intro.navLabel} hidden>
+  <nav class="nav" aria-label={intro.navLabel} data-wall={intro.wall} hidden>
     <a href="#oferta">{intro.nav.oferta}</a>
     <a href="#realizacje">{intro.nav.realizacje}</a>
     <a href="#lab">{intro.nav.lab}</a>
