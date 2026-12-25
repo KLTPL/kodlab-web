@@ -34,12 +34,14 @@ design, so:
   (`print.js`), then the design goes on in one brushstroke (`stroke.js`): every slide styled at once
   behind a bottom-up wipe (a view transition), and the view sweeps to the top on one accelerating,
   tapering curve, motion-blurred by speed; as the view eases into the top, the hero opens to full
-  screen height in the same swipe. Last, its text clicks into place, a view transition on a soft
-  spring (`build.css`).
+  screen height in the same swipe. Last, the raw page's small Times name grows into the poster letter by letter
+  (`wordmark/morph.js`, on a canvas over the page; the matched outlines are `glyphs.json`, made by `extract-glyphs.py`),
+  while the greeting and the navigation change places in a view transition (`build.css`).
 - Esc aborts the shared `AbortController` (no on-screen controls or captions during the build); every wait goes through `until`/`wait` so it can
   be cut short. Reduced motion skips straight to the built state.
-- Ends by dispatching `kodlab:built`; the nav's "Zbuduj od zera" and the footer's "Pokaż bez CSS" (both `.unbuild`,
-  `unbuild()`) revert to raw and dispatch `kodlab:raw`.
+- Dispatches `kodlab:building` at its start and `kodlab:built` at its end. Two ways back (`undo.js`), both ending in
+  `unbuild()`, which reverts to raw and dispatches `kodlab:raw`: the nav's "Zbuduj od zera" plays the last step backwards;
+  the footer's "Pokaż bez CSS", or the loose corner at the end of the page, peels the design off like a sticker (`peel.js`).
 - Built once per tab: a finished (or skipped) build is remembered in `sessionStorage` (`remember.js`), so a reload
   opens the page built (`restore()`, no build). An inline script in `Base.astro`'s `<head>` sets `is-restoring`,
   which hides `<body>` until then, so the raw page never flashes. `unbuild()` forgets it. `place.js` saves the slide
@@ -49,37 +51,53 @@ design, so:
   build's speed. Change the pace there, not per animation.
 
 **After the build** (independent modules mounted in `main.js`, idle until the page is built):
+- `arrivals.js`: the one rule for when a slide's own motion plays. Register it with `entrance()`: it starts once the slide
+  is in front of the visitor and the page about to rest, plays once per build, and starts over if it was left early. A
+  slide passed on a jump or seen on the wall keeps waiting on its first frame.
+- `motion/`: what the modules share. `live.js` (`whileBuilt`, frame loops that sleep, waits and tweens that end with an
+  `AbortSignal`), `spring.js` (response and damping; also as a CSS `linear()`), `blur.js`, `gl.js` (WebGL 2 without a
+  library). WebGL and the bigger parts are imported when their slide is near, and each has a plain fallback.
+- `wall.js` (+ `wall-camera.js`, `wall-posters.js`): on desktop, the button in the corner or the 0 key steps back to all
+  slides hanging on one wall; pick one and walk up to it. It replaces the nav's section links there; phones and touch
+  screens keep the links. `jump.js`: section links, Home and End travel in one blurred brushstroke.
+- `wordmark/ink.js`: the pointer drags the hero's name like wet ink, a blue and a red plate slipping apart.
 - `lede-type.js`: the raw page has its own greeting; the hero's (a `<template>` in `Intro.astro`) swaps in as the
-  hero clicks in (`build.js`). It is blank while the hero clicks in, then a caret types it out, stops a second
+  hero lands (`build.js`). It is blank until the page is built, then a caret types it out, stops a second
   on "internetowe.", adds two dots and types "i nie tylko." below. The text is never changed: the untyped rest is
   a transparent CSS highlight, so lines never reflow and screen readers get the whole paragraph.
 - `slides.js`: on desktop (fine pointer, ≥ 64rem × 36rem, no reduced motion) one wheel/key gesture moves one
   slide on a spring and sets `has-slides`; elsewhere CSS scroll snap applies (`site.css`; on phones mandatory,
-  one slide per swipe, from `site-phone.css`).
+  one slide per swipe, from `site-phone.css`). Resizing keeps the visitor on the slide they are on.
 - `offer-art.js` + `offer-art-layout.js`: the Oferta slide's SVG line art, laid out in JS from measured column
-  and heading boxes, drawn stroke by stroke by a pencil when the slide is mostly in view; resets when it leaves
-  through the bottom edge.
-- `lab.js` + `lab-timeline.js` + `lab-models/`: each Lab plate's line drawing acts its project out (a few
-  seconds, once) when it is mostly in view; mouse move, focus or tap replays it. A drawing's markup is its last
-  frame, so reduced motion just shows it. Windows take the height the screen leaves (up to 16:10) so both rows
+  and heading boxes, drawn stroke by stroke by a pencil. `offer-pencil.js`: with a mouse, the pencil then comes to the
+  pointer and the visitor draws on the slide.
+- `lab-deal.js`: where all Lab plates fit one screen they come in as a pile and are dealt to their places.
+  `lab.js` + `lab-timeline.js` + `lab-models/`: each plate's line drawing acts its project out (a few seconds, once);
+  then it is a toy (`lab-toys.js` + `lab-toys/`, one per project, by `data-model`), with a button for the keyboard. A
+  drawing's markup is its last frame, so reduced motion just shows it. Windows take the height the screen leaves (up to 16:10) so both rows
   fit; drawings are 320 × 200 but only the band y 20–180 is sure to show, so keep what matters inside it. On phones
   the plates are a sideways track that `lab-swipe.js` moves one plate per swipe (the native fling skipped several) or per tap on its two arrows.
 - `about-reel.js`: the O mnie heading's last word reads "wczoraj."; once the line is fully in view a red pen
   crosses it out and the line moves up to "lat.", crossed out in turn, then lands on "podstawówki.", which the pen
   underlines (the underline stays). The reel is an aria-hidden copy laid over the line, sized from widths and
   placed by baselines, because `text-fit` grows the type without changing its computed font size or letter spacing.
-- `peek.js`: hover/focus preview card of client screenshots on the Realizacje list. `work-tap.js`: on phones and
+- `contact.js` + `contact/`: Kontakt. "Gotowe." is stamped by a stamp in 3D with smoke (`stamp*.js`, `smoke.js`); the hit
+  rings the string under the address, which the pointer plucks too (`string.js`); the address, a mail link on the raw page,
+  is a copy button once built (`copy.js`; its markup is the `<template>` in `Contact.astro`).
+- `peek.js`: hover/focus preview card of client screenshots on the Realizacje list, a sheet of paper where there is WebGL
+  (`paper.js`). `work-tap.js`: on phones and
   every touch screen (`hover: none`), a tap on a row, or its plus (a button), opens its screenshot under it instead. `reveal.js`: list rows come into focus on scroll. `fit.js`:
-  fallback for `text-fit`.
+  fallback for `text-fit`. `bar-color.js`: a phone browser's bar takes the slide's colour.
 
 **Styles**: `build.css` (build-time UI), `built-base.css`, `site.css` (tokens, hero, shared slide rules, footer),
 `site-slides.css` (one composition per poster slide), `site-work.css` + `site-work-tap.css` (Realizacje, and its tap list), `site-offer-art.css`,
 `site-lab.css` + `site-lab-models.css` (Lab plates and their drawings), `site-about-reel.css`, `site-lede-type.css`,
-`site-phone.css`.
+`site-contact.css` (the string and the copy button), `site-wall.css`, `site-peel.css`, `site-details.css` (selection
+colours, the redrawn underline; `--field` and `--marker` are each slide's colours), `site-phone.css`.
 
 **Phones** (`width < 36rem`, all in `site-phone.css`): after 2020.works on a small screen, each slide makes one
 gesture at full size and sets the rest small. The hero stands "KodLab" on its side, full screen height (rotated,
-so `text-fit` still works along its length and the build's last view transition swings it round); the client
+so `text-fit` still works along its length; the build's last step swings it round); the client
 list is a catalogue with tap previews; Lab plates are a sideways swipe; the address fills Kontakt. Each slide is
 exactly one screen (`100 * var(--vh)`, measured by `screen-height.js`: Firefox on Android gets `dvh` wrong here), the footer included, and snaps one per swipe: a slide taller than the screen breaks the snapping, so
 spacing and small type shrink with the screen's height (`--vh` clamps) and every slide must fit down to 375 × 553
@@ -101,7 +119,8 @@ changes). Fonts are self-hosted Archivo (`src/fonts/`, no Google requests).
 - Client screenshots (`public/img/work/*.webp`, used by `peek.js`): rewrite and blur phone numbers, e-mail
   addresses and other people's names before capture. Sites that are offline are captured from their repos' dev
   servers.
-- Motion on the built page is timed (about a second), triggered by scrolling into view, never scroll-linked.
+- Motion on the built page is timed (about a second), triggered by scrolling into view (through `entrance()`), never
+  scroll-linked. Each slide has one trick of its own; do not repeat one slide's trick on another.
   Keep reduced-motion paths working: each module has one.
 - Copy is Polish and English; code, comments and docs are English. Every copy change goes into both languages and
   is checked in both: the posters fit lines to the width (`text-fit`), so a shorter line is set bigger and taller.
