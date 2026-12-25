@@ -104,6 +104,7 @@
     inset: 0 auto auto 0;
     z-index: 30;
     display: block;
+    font-family: var(--sans); /* it is outside every styled part of the page */
     pointer-events: none;
   }
 
