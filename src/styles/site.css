@@ -48,6 +48,8 @@
 
     & .intro {
       display: grid;
+      /* Not wider for a name that outgrows it: in Firefox (src/scripts/fit.js) it does, and took the links to the edge. */
+      grid-template-columns: minmax(0, 1fr);
       grid-template-rows: auto auto 1fr auto;
       min-block-size: 100svh;
       padding: var(--pad);
