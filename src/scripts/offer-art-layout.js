@@ -11,13 +11,13 @@ const MAX_SCALE = 2.2;
 
 // The pencil, against the drawings, and how far right of its tip it leans when it rests: it is 134 units long and
 // held at 35°, plus half its width.
-export const PENCIL = 1.3;
+const PENCIL = 1.3;
 const REACH = 89 * PENCIL;
 
 const round = (n) => Math.round(n * 10) / 10;
 const point = ([x, y]) => `${round(x)} ${round(y)}`;
 
-class Path {
+export class Path {
   d = '';
 
   constructor(thick = false) {
@@ -52,7 +52,7 @@ class Path {
 }
 
 // Maps a drawing's units to px, from its left edge on the line.
-const units = (left, line, s) => Object.assign((x, y) => [left + x * s, line + y * s], { s });
+export const units = (left, line, s) => Object.assign((x, y) => [left + x * s, line + y * s], { s });
 
 // Strony internetowe: a site in a browser window, then the same site on a phone. The line goes in at the window's
 // left edge and out at the phone's right edge.
@@ -94,9 +94,9 @@ function app(a, b) {
   ];
 }
 
-// Opieka po starcie: the line draws a heart, then beats across it.
-function care(b, c) {
-  return new Path().M(b(210, 0)).L(c(30, 0))
+// Opieka po starcie: the line, a path that has come this far, draws a heart, then beats across it.
+export function heart(path, c) {
+  return path.L(c(30, 0))
     .C(c(30, -38), c(52, -62), c(70, -62)).C(c(88, -62), c(100, -50), c(105, -38))
     .C(c(110, -50), c(122, -62), c(140, -62)).C(c(158, -62), c(180, -38), c(180, 0))
     .C(c(180, 34), c(142, 56), c(105, 86)).C(c(68, 56), c(30, 34), c(30, 0))
@@ -125,7 +125,7 @@ export function layoutArt(box) {
     lefts[2] = Math.min(lefts[2], width - pad / 2 - (CARE + RUNOUT + REACH) * s);
   }
   const [a, b, c] = lefts.map((left) => units(left, line, s));
-  const last = care(b, c);
+  const last = heart(new Path().M(b(210, 0)), c);
   const after = c(CARE + RUNOUT, 0)[0];
   let rest;
   if (stacked) {
@@ -140,6 +140,7 @@ export function layoutArt(box) {
   }
   return {
     s,
+    size: s * PENCIL,
     width,
     height: box.height,
     enter: [-REACH * s * 2, line + 60 * s],

@@ -1,11 +1,12 @@
 // The Oferta drawing (src/components/OfferArt.astro). Once the visitor has come to the slide (arrivals.js), a pencil
 // draws the line and the drawings on it stroke by stroke, lifting between strokes, and stays where the line ends.
 // Then it is the visitor's (offer-pencil.js).
-// The route: src/scripts/offer-art-layout.js. Styles: src/styles/site-offer-art.css.
+// The route: src/scripts/offer-art-layout.js, on a phone offer-art-phone.js. Styles: src/styles/site-offer-art.css.
 
 import { entrance } from './arrivals.js';
-import { layoutArt, PENCIL } from './offer-art-layout.js';
-import { calm, onEnd } from './motion/live.js';
+import { layoutArt } from './offer-art-layout.js';
+import { layoutPhone } from './offer-art-phone.js';
+import { calm, onEnd, phone } from './motion/live.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 // Durations, in ms, for a stroke or a lift of a given length in drawing units: long strokes go faster.
@@ -40,6 +41,8 @@ function measure(section, art) {
     pad: parseFloat(getComputedStyle(section).paddingInlineStart),
     cols: [...section.querySelectorAll('.services > div')].map((el) => local(el.getBoundingClientRect())),
     band: local(art.getBoundingClientRect()),
+    // On a phone the drawings stand beside the texts, which leave them this much room.
+    room: parseFloat(getComputedStyle(section.querySelector('dd')).paddingInlineEnd),
     headingRight: Math.max(...heading.map((r) => r.right)),
     // Archivo's ascent is 0.8 of its line box.
     baseline: last.top + last.height * 0.8,
@@ -58,11 +61,11 @@ export function mountOfferArt(art) {
 
   // Lays the strokes out for the slide's size and times them: each stroke, and the lift to the next one's start.
   function lay() {
-    const layout = layoutArt(measure(section, art));
+    const layout = (phone.matches ? layoutPhone : layoutArt)(measure(section, art));
     svg.setAttribute('viewBox', `0 0 ${layout.width} ${layout.height}`);
     lines.replaceChildren();
     const steps = [];
-    let t = 0;
+    let t = layout.after ?? 0;
     let at = layout.enter;
     for (const stroke of layout.strokes) {
       const el = document.createElementNS(NS, 'path');
@@ -80,13 +83,13 @@ export function mountOfferArt(art) {
         steps.push({ from: at, to: [start.x, start.y], arc: Math.min(20 * layout.s, gap * 0.15), t0: t, t1: t + duration });
         t += duration;
       }
-      const duration = drawMs(length / layout.s);
+      const duration = drawMs(length / layout.s) * (stroke.slow ?? 1);
       steps.push({ el, length, t0: t, t1: t + duration });
       t += duration;
       const end = el.getPointAtLength(length);
       at = [end.x, end.y];
     }
-    return { steps, total: t, rest: layout.rest, size: layout.s * PENCIL };
+    return { steps, total: t, rest: layout.rest, size: layout.size };
   }
 
   // The drawing t ms in: finished strokes whole, the current one in part, the pencil on it or lifted between two.
@@ -120,13 +123,17 @@ export function mountOfferArt(art) {
     drawn();
   }
 
-  /** Draws it, and resolves once it is drawn. */
+  /** Draws it, and resolves once it is drawn; the slide hears of it too. */
   function draw(signal) {
     plan = lay();
     pencil.style.visibility = 'visible';
     state = 'drawing';
     return new Promise((resolve) => {
-      drawn = resolve;
+      drawn = () => {
+        drawn = () => {};
+        resolve();
+        section.dispatchEvent(new Event('kodlab:drawn'));
+      };
       if (calm.matches) {
         finish();
         return;

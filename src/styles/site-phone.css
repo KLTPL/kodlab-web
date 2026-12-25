@@ -104,22 +104,53 @@
   }
 
   .is-styled {
-    /* Oferta: the statement at the foot, each line grown to the slide's width; the services and the drawing above
-       it close up on a short screen. */
-    &#oferta { row-gap: clamp(1rem, 3.5 * var(--vh), 2rem); }
-
-    & .services {
-      row-gap: clamp(0.75rem, 3 * var(--vh), 2rem);
-
-      & > div { padding-block-start: clamp(0.5rem, 1.5 * var(--vh), 1rem); }
-      & dt { margin-block-end: clamp(0.25rem, 1 * var(--vh), 0.75rem); font-size: clamp(1.25rem, 3.6 * var(--vh), 1.5rem); }
-      & dd { font-size: clamp(0.9375rem, 2.6 * var(--vh), 1.125rem); }
+    /* Oferta: ruled paper. The statement stands at the foot, each line grown to the slide's width; over it are four
+       rows, as high as each other where the screen allows, with a line under each (src/scripts/offer-art-phone.js):
+       the services, their drawings on the line beside them, and a blank one for the pencil. */
+    &#oferta {
+      --art: min(8.5rem, 31vw);
+      --over-heading: clamp(0.75rem, 3.6 * var(--vh), 2rem);
+      /* A quarter of what the heading leaves, which is a third as high as it is wide (text-fit). */
+      --row: calc((100 * var(--vh) - 2 * var(--pad) - (100vw - 2 * var(--pad)) / 3 - var(--over-heading)) / 4);
+      grid-template-rows: auto minmax(4.5rem, 1fr) auto;
+      row-gap: 0;
     }
 
-    & .offer-art { min-block-size: clamp(4rem, 12 * var(--vh), 6rem); }
+    & .services {
+      grid-auto-rows: minmax(var(--row), auto);
+      row-gap: 0;
+
+      & > div {
+        padding-block: clamp(0.5rem, 1.6 * var(--vh), 1rem) clamp(0.375rem, 1.2 * var(--vh), 0.75rem);
+        border: 0;
+
+        &:first-child { padding-block-start: 0; }
+      }
+
+      & dt { margin-block-end: clamp(0.25rem, 0.8 * var(--vh), 0.5rem); font-size: clamp(1.25rem, 3.6 * var(--vh), 1.5rem); }
+
+      & dd {
+        max-inline-size: none;
+        padding-inline-end: calc(var(--art) + 0.875rem);
+        font-size: clamp(0.875rem, min(2.3 * var(--vh), 3.9vw), 1.0625rem);
+        line-height: 1.32;
+      }
+    }
+
+    & .offer-art {
+      min-block-size: 0;
+      /* The row is the finger's to draw in (src/scripts/offer-finger.js). */
+      touch-action: pan-y pinch-zoom;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+
+      & .thick { stroke-width: 4px; }
+    }
 
     &#oferta h2 {
       --fit: spans;
+      margin-block-start: var(--over-heading);
       font-size: 1.5rem; /* text-fit only grows: start below the narrowest line */
       font-stretch: 125%;
       text-fit: grow per-line-all 1200%;

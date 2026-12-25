@@ -26,7 +26,7 @@
   }
 
   & .thick { stroke-width: 6px; }
-  /* The visitor's own lines (src/scripts/offer-pencil.js). */
+  /* The visitor's own lines (src/scripts/offer-pencil.js, offer-finger.js). */
   & .drawn { stroke-width: 3px; }
 
   & .pencil {
@@ -38,8 +38,17 @@
   }
 }
 
-/* The pencil is with the pointer, and in its place. */
+/* The pencil is with the pointer, and in its place. Under a finger the slide is paper then: no text to select. */
 #oferta.has-pencil { cursor: none; }
+
+@media (hover: none) {
+  #oferta.has-pencil {
+    touch-action: pan-y pinch-zoom;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+}
 
 @media (width < 48rem) {
   .is-styled .offer-art { min-block-size: 6rem; }
