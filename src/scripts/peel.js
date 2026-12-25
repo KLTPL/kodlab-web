@@ -9,6 +9,7 @@
 import { unbuild } from './build.js';
 import { add, calm, clamp, loop, scroller, whileBuilt } from './motion/live.js';
 import { Spring } from './motion/spring.js';
+import { keepStill } from './motion/touch.js';
 
 /** How far the loose corner stands off by itself, and under the pointer, in px. */
 const REST = { x: 74, y: 60 };
@@ -178,6 +179,7 @@ function create(live) {
   corner.addEventListener('pointerenter', () => { hover = true; aim(); });
   corner.addEventListener('pointerleave', () => { hover = false; aim(); });
   corner.addEventListener('pointerdown', hold);
+  keepStill(live, corner);
   addEventListener('scroll', aim, { capture: true, passive: true, signal: live });
   addEventListener('resize', aim, { signal: live });
   peel = leave;

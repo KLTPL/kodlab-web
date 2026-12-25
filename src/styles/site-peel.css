@@ -25,17 +25,19 @@
   & .peel-back { overflow: hidden; background: #e4e4e4; box-shadow: 0 0 26px rgb(0 0 0 / 0.42); }
   & .peel-curl { inline-size: 210px; background: linear-gradient(to right, #9d9d9d, #d9d9d9 10%, #fff 24%, #f3f3f3 45%, #e4e4e4); }
 
+  /* What the fold has laid bare and the fold itself, which is what looks like something to pull. With a mouse it is as
+     large as the corner gets under it, or the fold would slip away from the pointer. */
   & .peel-corner {
     inset: auto 0 0 auto;
     inline-size: 8.5rem;
-    block-size: 7rem;
-    clip-path: polygon(100% 0, 100% 100%, 0 100%);
+    block-size: 8.5rem;
+    clip-path: polygon(100% 0, 8% 16%, 0 32%, 16% 100%, 100% 100%);
     cursor: grab;
     pointer-events: auto;
     touch-action: none;
 
-    /* A thumb scrolls from about here: only the corner itself is taken from it. */
-    @media (hover: none) { inline-size: 5.25rem; block-size: 4.25rem; }
+    /* A thumb scrolls from about here: only the corner itself is taken from it, with a little to miss by. */
+    @media (hover: none) { inline-size: 6rem; block-size: 6rem; }
   }
 
   &.is-held .peel-corner { cursor: grabbing; }
