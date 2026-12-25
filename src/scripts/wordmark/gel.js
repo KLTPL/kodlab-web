@@ -29,6 +29,7 @@ export function makeGel({ width, height }, tall) {
   let hand = null; // { x, y, vx, vy } while it drags
   const dent = { x: 0, y: 0, depth: new Spring({ response: 0.16 }) };
   let ripples = []; // { x, y, age, height }
+  const across = Math.hypot(width, height) + 3 * RIPPLE.width * tall; // by then a ripple has left the name
   // The slosh, a column at a time: offset, speed, and the page's speed as it reaches it (x, y).
   const slosh = Array.from({ length: COLUMNS }, () => ({ at: [0, 0], speed: [0, 0] }));
   let carried = [{ time: 0, v: [0, 0] }]; // the page's speed lately, newest last
@@ -161,9 +162,11 @@ export function makeGel({ width, height }, tall) {
       clock += dt;
       const pressed = dent.depth.step(dt);
       for (const wave of ripples) wave.age += dt;
-      ripples = ripples.filter(({ age, calm }) => age < 5 * calm);
+      ripples = ripples.filter(({ age, calm }) => age < 5 * calm && age * RIPPLE.speed * tall < across);
       const parted = Math.max(...part.map((spring) => Math.max(Math.abs(spring.step(dt)), Math.abs(spring.target))));
-      const most = Math.max(drag(dt), wash(dt), Math.abs(pressed) * 10, ripples.length ? 1 : 0, parted);
+      // A press or a scroll that has only begun has hardly moved the ink yet, and still must not be taken for rest.
+      const begun = Math.max(dent.depth.target, Math.hypot(...carried.at(-1).v) * 0.03);
+      const most = Math.max(drag(dt), wash(dt), begun, Math.abs(pressed) * 10, ripples.length ? 1 : 0, parted);
       gather();
       return most;
     },
