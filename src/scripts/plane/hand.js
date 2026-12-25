@@ -3,6 +3,7 @@
 // click, from the pointer or the keyboard, leaves the throw to the plane.
 
 import { clamp } from '../motion/live.js';
+import { keepStill } from '../motion/touch.js';
 
 /** Movement under this many px is a click. */
 const CLICK = 6;
@@ -27,6 +28,7 @@ export function makeHand(signal, grip, { take, hold, letGo, click, reach, span, 
   let moved = false;
   const on = (type, listener) => grip.addEventListener(type, listener, { signal });
   const mine = (event) => event.pointerId === hand?.from.pointerId;
+  keepStill(signal, grip, { sideways: true });
 
   on('pointerdown', (event) => {
     if (event.button !== 0 || hand) return;
