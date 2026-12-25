@@ -16,6 +16,10 @@ const REST = { x: 74, y: 60 };
 const HOVER = { x: 118, y: 96 };
 /** Let go where the fold would come this far across, and the rest comes off by itself. */
 const ENOUGH = 0.21;
+/** The raw page, taken as it was sent, before any script changes it. Fetched again, it could come late and hold up the peel. */
+const SENT = document.body.cloneNode(true);
+for (const extra of SENT.querySelectorAll('script, style, link, noscript, .sr-only')) extra.remove();
+SENT.querySelector('#strona').removeAttribute('hidden');
 
 let peel = null;
 
@@ -95,7 +99,7 @@ function create(live) {
     const end = box.scrollTop + box.clientHeight >= box.scrollHeight - 3;
     state = end ? 'loose' : 'flat';
     corner.hidden = !end;
-    if (end) loadRaw();
+    if (end) layRaw();
     const to = end ? (hover ? HOVER : REST) : { x: 0, y: 0 };
     for (const [spring, target] of [[px, -to.x], [py, -to.y]]) {
       Object.assign(spring, end ? { response: 0.42, damping: 0.62 } : { response: 0.22, damping: 1 });
@@ -105,26 +109,19 @@ function create(live) {
     wake();
   }
 
-  /** The raw page, under the sticker: as it was sent, in a shadow tree, where the site's styles do not reach it. */
-  let loading = null;
-  function loadRaw() {
-    loading ??= fetch(location.pathname, { signal: live }).then((response) => response.text()).then((html) => {
-      const page = new DOMParser().parseFromString(html, 'text/html');
-      for (const extra of page.querySelectorAll('script, style, link, noscript')) extra.remove();
-      page.querySelector('#strona').removeAttribute('hidden');
-      const tree = raw.attachShadow({ mode: 'open' });
-      tree.innerHTML = '<style>:host { all: initial; } :host > div { margin: 8px; }</style><div></div>';
-      tree.querySelector('div').append(...page.body.childNodes);
-    }, (error) => { if (!live.aborted) throw error; });
-    return loading;
+  /** The raw page, under the sticker: in a shadow tree, where the site's styles do not reach it. */
+  function layRaw() {
+    if (raw.shadowRoot) return;
+    const tree = raw.attachShadow({ mode: 'open' });
+    tree.innerHTML = '<style>:host { all: initial; } :host > div { margin: 8px; }</style><div></div>';
+    tree.querySelector('div').append(...SENT.cloneNode(true).childNodes);
   }
 
-  async function leave(vx = 0, vy = 0) {
+  function leave(vx = 0, vy = 0) {
     if (state === 'leaving') return;
     state = 'leaving';
     corner.hidden = true;
-    await loadRaw();
-    if (live.aborted) return;
+    layRaw();
     measure();
     // On along the way it was going, and a little past the far corner.
     const lift = Math.max(1, Math.hypot(px.value, py.value));
