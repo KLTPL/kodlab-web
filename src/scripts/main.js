@@ -66,5 +66,9 @@ mountLabSwipe(document.querySelector('.lab'));
 mountAboutReel(document.querySelector('#o-mnie'));
 mountLedeType(document.querySelector('.lede'));
 
+// The name's wet ink comes with the first pointer over the hero.
+const intro = document.querySelector('.intro');
+intro.addEventListener('pointermove', () => import('./wordmark/ink.js').then(({ default: mountInk }) => mountInk(intro)), { once: true, passive: true });
+
 // Last, so every module above hears the page come back built.
 if (remembered()) restore(fontsReady);
