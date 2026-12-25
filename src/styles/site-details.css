@@ -1,0 +1,44 @@
+/*
+  Small things on the built page: selected text takes its slide's colours, and the underline of a link under the pointer
+  runs out and is drawn again. A phone's browser takes the slide's colour for its bar: src/scripts/bar-color.js.
+*/
+
+.is-built {
+  /* A slide's own colour, and that of the marker its text is selected with. */
+  & .intro { --field: var(--white); --marker: var(--blue); }
+  & #oferta { --field: var(--blue); --marker: var(--white); }
+  & #realizacje { --field: var(--black); --marker: var(--white); }
+  & #lab { --field: var(--purple); --marker: var(--white); }
+  & #o-mnie { --field: var(--white); --marker: var(--red); }
+  & #kontakt { --field: var(--red); --marker: var(--white); }
+  & .footer { --field: var(--black); --marker: var(--white); }
+
+  & ::selection {
+    background: var(--marker);
+    color: var(--field);
+    -webkit-text-stroke-color: var(--field); /* the names in outline */
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    & :is(.nav, .lab, .elsewhere, .footer) :is(a, .unbuild):hover {
+      /* The line itself is a background, as a text decoration cannot be drawn in part. It lies where the decoration was:
+         so far under the middle of the text. */
+      --under: 0.56em;
+      background: linear-gradient(currentColor, currentColor) 0 calc(50% + var(--under)) / 100% 0.1em no-repeat;
+      text-decoration: none; /* a transparent one would still cast the shadow below, over the line */
+      /* Keeps the line off the letters that reach through it, as the browser does. */
+      text-shadow: 0.07em 0 var(--field), -0.07em 0 var(--field);
+      animation: underline-again 0.6s cubic-bezier(0.45, 0, 0.15, 1);
+    }
+
+    /* In a line of text, room for the line under the letters. (The others are boxes, and tall enough.) */
+    & :is(.lab, .elsewhere, .footer) a { padding-block: 0.2em; }
+  }
+}
+
+@keyframes underline-again {
+  0% { background-size: 100% 0.1em; background-position-x: 100%; }
+  42% { background-size: 0 0.1em; background-position-x: 100%; }
+  43% { background-size: 0 0.1em; background-position-x: 0; }
+  100% { background-size: 100% 0.1em; background-position-x: 0; }
+}

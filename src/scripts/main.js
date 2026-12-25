@@ -22,6 +22,7 @@ import { mountJump } from './jump.js';
 import { mountWall } from './wall.js';
 import { mountPeel } from './peel.js';
 import { mountUndo } from './undo.js';
+import { mountBarColor } from './bar-color.js';
 
 /**
  * Fonts download while the visitor reads the raw page, so the build never waits on the network.
@@ -69,6 +70,7 @@ mountLabSwipe(document.querySelector('.lab'));
 mountAboutReel(document.querySelector('#o-mnie'));
 mountContact(document.querySelector('#kontakt'));
 mountLedeType(document.querySelector('.lede'));
+mountBarColor();
 
 // The name's wet ink comes with the first pointer over the hero.
 const intro = document.querySelector('.intro');

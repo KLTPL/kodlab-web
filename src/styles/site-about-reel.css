@@ -66,5 +66,5 @@
 
 .is-styled.has-reel {
   & .reel { visibility: visible; }
-  & h2 > span:last-child { color: transparent; }
+  & h2 > span:last-child, & h2 > span:last-child::selection { color: transparent; }
 }
