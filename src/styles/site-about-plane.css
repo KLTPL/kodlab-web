@@ -14,7 +14,7 @@
     border: 0;
     background: none;
     cursor: grab;
-    touch-action: pan-y; /* a swipe up or down still turns the slide; a pull starts sideways */
+    touch-action: pinch-zoom; /* a pull goes any way; the script turns the slide after a long swipe up */
     -webkit-tap-highlight-color: transparent; /* the plane answers */
 
     &:active { cursor: grabbing; }

@@ -88,7 +88,8 @@ design, so:
 - `about-plane.js` + `plane/`: once the reel has landed, the crossed-out endings fold into a paper plane (WebGL) in the
   slide's empty corner, on a phone in the gap above the text. Pulled back, it shows the flight it would make as a dashed
   line (`flight.js` works both out at once: the harder the pull, the more loops), and let go it flies that line; swung
-  ahead, it goes with the hand; a click, Enter or Space leaves the throw to it. The red pen marks the flight as at school
+  ahead, it goes with the hand; a click, Enter or Space leaves the throw to it. A finger on it never scrolls the page; only a
+  long swipe up turns the slide (`hand.js`). The red pen marks the flight as at school
   (`grade.js`, which needs the strokes of every mark in `about.plane.grades`). `layout.js` finds its place: where the gap
   is under 72px, as on the shortest phones, there is no plane.
 - `contact.js` + `contact/`: Kontakt. "Gotowe." is stamped by a stamp in 3D with smoke (`stamp*.js`, `smoke.js`); the hit

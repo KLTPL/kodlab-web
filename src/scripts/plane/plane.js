@@ -4,7 +4,8 @@
 // The hand: hand.js, on a button: grip.js. How it flies: flight.js. Its place: layout.js. How it moves: body.js. How it
 // looks: scene.js, model.js, line.js. The mark: grade.js.
 
-import { loop, onEnd, story, wait } from '../motion/live.js';
+import { topOf } from '../jump.js';
+import { loop, onEnd, scroller, story, wait } from '../motion/live.js';
 import { Spring } from '../motion/spring.js';
 import { makeBody } from './body.js';
 import { along, plan, rate } from './flight.js';
@@ -229,6 +230,7 @@ export function makePlane(live, section, { throw: name, ...marks }) {
       } else rest();
     },
     click() { if (state === 'resting') throwIt(); },
+    turn: () => scroller().scrollTo({ top: topOf(section.nextElementSibling), behavior: 'smooth' }),
   });
 
   function vanish() {
