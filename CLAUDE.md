@@ -57,7 +57,9 @@ design, so:
   slide passed on a jump or seen on the wall keeps waiting on its first frame.
 - `motion/`: what the modules share. `live.js` (`whileBuilt`, frame loops that sleep, waits and tweens that end with an
   `AbortSignal`), `spring.js` (response and damping; also as a CSS `linear()`), `blur.js`, `gl.js` (WebGL 2 without a
-  library). WebGL and the bigger parts are imported when their slide is near, and each has a plain fallback.
+  library), `touch.js` (whose a finger is: Safari on iPhone turns a sideways drag into a scroll in spite of
+  `touch-action: pan-y` and cancels the pointer, unless its first `touchmove` is prevented; whatever a finger drags
+  needs this). WebGL and the bigger parts are imported when their slide is near, and each has a plain fallback.
 - `wall.js` (+ `wall-camera.js`, `wall-posters.js`): on desktop, the button in the corner or the 0 key steps back to all
   slides hanging on one wall; pick one and walk up to it. It replaces the nav's section links there; phones and touch
   screens keep the links. `jump.js`: section links, Home and End travel in one blurred brushstroke.
@@ -90,8 +92,8 @@ design, so:
   (`grade.js`, which needs the strokes of every mark in `about.plane.grades`). `layout.js` finds its place: where the gap
   is under 72px, as on the shortest phones, there is no plane.
 - `contact.js` + `contact/`: Kontakt. "Gotowe." is stamped by a stamp in 3D with smoke (`stamp*.js`, `smoke.js`); the hit
-  rings the string under the address, which the pointer plucks too (`string.js`); the address, a mail link on the raw page,
-  is a copy button once built (`copy.js`; its markup is the `<template>` in `Contact.astro`).
+  rings the string under the address, which the pointer plucks too (`string.js`; a finger on the address never scrolls
+  the page); the address, a mail link on the raw page, is a copy button once built (`copy.js`; its markup is the `<template>` in `Contact.astro`).
 - `peek.js`: hover/focus preview card of client screenshots on the Realizacje list, a sheet of paper where there is WebGL
   (`paper.js`). `work-tap.js`: on phones and
   every touch screen (`hover: none`), a tap on a row, or its plus (a button), opens its screenshot under it instead. `reveal.js`: list rows come into focus on scroll. `fit.js`:
