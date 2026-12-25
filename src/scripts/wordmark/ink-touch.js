@@ -3,7 +3,7 @@
 // the page keeps still; a swipe up or down is the page's from anywhere, and the ink comes after it. Where the phone says
 // how it is held without asking for permission (Android), the two plates part as it leans.
 
-import { clamp, scroller, touch } from '../motion/live.js';
+import { clamp, onEnd, scroller, touch } from '../motion/live.js';
 import { follow, isSideways } from '../motion/touch.js';
 
 /** A finger that rests this many ms before it moves has come to play. */
@@ -13,7 +13,10 @@ const LEAN = { share: 2.6, most: 11, least: 0.9 };
 /** In this many seconds the way the phone is held becomes the usual way, and the plates close. */
 const USUAL = 1.4;
 
-/** `at(x, y)` turns a place on screen into one on the name. Returns `carry(dt)`, to be called with each frame, or null. */
+/**
+ * `at(x, y)` turns a place on screen into one on the name. Returns `carry(dt)`, to be called with each frame, which says
+ * whether the name is in view, or null.
+ */
 export function touchInk(signal, { h1, turned, gel, at, wake, drag, drop }) {
   let page = scroller().scrollTop;
   let from; // where along the name the page is taken
@@ -39,12 +42,20 @@ export function touchInk(signal, { h1, turned, gel, at, wake, drag, drop }) {
   });
 
   if (!touch.matches) return null;
-  addEventListener('scroll', wake, { signal, capture: true, passive: true });
+  // Out of view the ink stands still, and leaves the phone's time to the other slides.
+  let inView = true;
+  const watch = new IntersectionObserver(([entry]) => {
+    inView = entry.isIntersecting;
+    page = scroller().scrollTop;
+  });
+  watch.observe(h1);
+  onEnd(signal, () => watch.disconnect());
+  addEventListener('scroll', () => { if (inView) wake(); }, { signal, capture: true, passive: true });
 
   // An iPhone tells nothing until it is asked for permission, and a question here would spoil the hero.
   let usual = null;
   addEventListener('devicemotion', ({ accelerationIncludingGravity: pull, interval }) => {
-    if (pull?.x == null || scroller().scrollTop > innerHeight) return;
+    if (pull?.x == null || !inView) return;
     // Which way the ground is, on the screen as it is turned now.
     const [x, y] = [-pull.x, pull.y];
     const down = { 90: [y, -x], 180: [-x, -y], 270: [-y, x] }[screen.orientation?.angle] ?? [x, y];
@@ -60,10 +71,12 @@ export function touchInk(signal, { h1, turned, gel, at, wake, drag, drop }) {
   }, { signal });
 
   return function carry(dt) {
+    if (!inView) return false;
     const top = scroller().scrollTop;
     const speed = (top - page) / dt;
     page = top;
     // Up on screen is along the name where it stands on its side.
     gel.carry(turned ? speed : 0, turned ? 0 : -speed, from);
+    return true;
   };
 }

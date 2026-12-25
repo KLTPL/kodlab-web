@@ -110,8 +110,8 @@ function wet(signal, intro, mark) {
 
   let carry = null;
   const wake = loop(signal, (dt) => {
-    carry?.(dt);
-    const still = gel.flow(Math.min(dt, 0.025)) < STILL;
+    const away = carry?.(dt) === false;
+    const still = away || gel.flow(Math.min(dt, 0.025)) < STILL;
     const { hand } = gel;
     if (hand) {
       // The hand's speed fades between the events, so a pointer that stops lets the ink go.
