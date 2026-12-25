@@ -291,7 +291,8 @@
       /* Sideways swipes are src/scripts/lab-swipe.js's, one plate each; the browser's fling could pass two or three. */
       touch-action: pan-y pinch-zoom;
 
-      &.is-swiping { scroll-snap-type: none; }
+      /* Nor does it snap to plates that are still being dealt: Safari takes them for where they fly. */
+      &:is(.is-swiping, .has-pile) { scroll-snap-type: none; }
 
       /* The pile's tilted cards and their shadow (src/scripts/lab-deal.js) reach past the track's edges, which would cut them. */
       &.has-pile { margin-block: -1.5rem -4rem; padding-block: 1.5rem 4rem; }
