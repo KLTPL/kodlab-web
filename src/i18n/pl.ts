@@ -51,7 +51,6 @@ export const pl: Copy = {
     code: "Kod",
     previous: "Poprzedni projekt",
     next: "Następny projekt",
-    retarget: "Szukaj drogi do innego węzła",
   },
   about: {
     heading: ["Strony", "robię od", "podstawówki."],

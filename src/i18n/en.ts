@@ -53,7 +53,6 @@ export const en: Copy = {
     code: "Code",
     previous: "Previous project",
     next: "Next project",
-    retarget: "Find the path to another node",
   },
   about: {
     heading: ["Coding", "websites since", "primary school."],

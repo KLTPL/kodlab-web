@@ -60,10 +60,9 @@ export interface Copy {
     heading: string;
     lede: string;
     code: string;
-    /** Name the phone track's arrows, and the graph drawing's button that picks another node to search for. */
+    /** Name the phone track's arrows. */
     previous: string;
     next: string;
-    retarget: string;
   };
   about: {
     /** The last line is the one the reel corrects (src/scripts/about-reel.js). */

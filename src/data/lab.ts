@@ -20,6 +20,8 @@ export interface LabProject {
   /** The tech, ending with a full stop. */
   stack: string;
   model: LabModel;
+  /** Names the button that plays with the drawing from the keyboard (src/scripts/lab-toys.js). */
+  play: Localized;
   /** Work just begun, worded as such: its plate is marked as under way. */
   now?: boolean;
 }
@@ -39,6 +41,7 @@ export const lab: LabProject[] = [
     },
     stack: "Next.js, NestJS.",
     model: "eventownik",
+    play: { pl: "Zapisz kolejną osobę", en: "Sign up one more person" },
     now: true,
   },
   {
@@ -52,6 +55,7 @@ export const lab: LabProject[] = [
     },
     stack: "Python, TypeScript.",
     model: "hydrosoil",
+    play: { pl: "Spuść na pole deszcz", en: "Let it rain on the field" },
   },
   {
     title: "Warcabownik",
@@ -64,6 +68,7 @@ export const lab: LabProject[] = [
     },
     stack: "React, NestJS, PyTorch.",
     model: "warcabownik",
+    play: { pl: "Zagraj ruch w warcabach", en: "Play a move in checkers" },
   },
   {
     title: "OpenMerge",
@@ -76,6 +81,7 @@ export const lab: LabProject[] = [
     },
     stack: "TypeScript, Rust, Solana.",
     model: "openmerge",
+    play: { pl: "Dodaj zmianę do gałęzi", en: "Add a commit to the branch" },
   },
   {
     title: "Dotknij obrazu",
@@ -87,6 +93,7 @@ export const lab: LabProject[] = [
     },
     stack: "React Native.",
     model: "dotknij-obrazu",
+    play: { pl: "Dotknij kolejnej rzeczy na obrazie", en: "Touch the next thing in the painting" },
   },
   {
     title: { pl: "Szachy online", en: "Online chess" },
@@ -99,6 +106,7 @@ export const lab: LabProject[] = [
     },
     stack: "TypeScript, Astro, PostgreSQL.",
     model: "szachy",
+    play: { pl: "Rusz skoczkiem", en: "Move the knight" },
   },
   {
     title: { pl: "Algorytmy grafowe", en: "Graph algorithms" },
@@ -111,5 +119,6 @@ export const lab: LabProject[] = [
     },
     stack: "TypeScript, React.",
     model: "grafy",
+    play: { pl: "Szukaj drogi do innego węzła", en: "Find the path to another node" },
   },
 ];

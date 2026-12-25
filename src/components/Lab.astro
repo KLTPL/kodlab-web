@@ -12,10 +12,10 @@ const t = copy(lang).lab;
     <h2 id="lab-tytul">{t.heading}</h2>
     <p class="lab-lede">{t.lede}</p>
   </div>
-  <ul class="lab" data-previous={t.previous} data-next={t.next} data-retarget={t.retarget}>
+  <ul class="lab" data-previous={t.previous} data-next={t.next}>
     {
       lab.map((project) => (
-        <li data-model={project.model} class={project.now ? "is-now" : undefined}>
+        <li data-model={project.model} data-play={pick(project.play, lang)} class={project.now ? "is-now" : undefined}>
           <h3>{project.href ? <a href={project.href}>{pick(project.title, lang)}</a> : pick(project.title, lang)}</h3>
           <p class="when">{pick(project.when, lang)}</p>
           <p class="desc">{pick(project.description, lang)}</p>

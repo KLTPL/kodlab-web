@@ -23,8 +23,8 @@
     stroke-linejoin: round;
   }
 
-  /* The keyboard's way to play with a drawing (src/scripts/lab.js): the mouse goes through it to the drawing. */
-  & .lab-next {
+  /* The keyboard's way to play with a drawing (src/scripts/lab-toys.js): the mouse goes through it to the drawing. */
+  & .lab-play {
     position: absolute;
     inset: 0;
     padding: 0;
@@ -110,4 +110,15 @@
   & .hit { fill: transparent; stroke: none; pointer-events: all; }
 
   & .node:not([data-node="A"]) { cursor: pointer; }
+}
+
+/* What the toys add to the drawings (src/scripts/lab-toys/). */
+.is-styled .lab-model {
+  & svg { user-select: none; -webkit-user-select: none; }
+  & .toy-ring { stroke-width: 1.5; }
+  & .toy-spot { fill: rgb(255 255 255 / 0.85); stroke: none; }
+  & .toy-route { stroke-width: 1.5; opacity: 0.75; }
+  & .toy-route:not(.ink) { stroke-dasharray: 2 5; }
+  /* Coins on a pile, told apart by their rims. */
+  & .toy-coin { stroke: var(--panel); stroke-width: 1.5; }
 }
