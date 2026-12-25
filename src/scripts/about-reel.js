@@ -1,14 +1,17 @@
-// The O mnie heading's last word. Once the page is built the heading reads "Strony robię od wczoraj."; when its last
-// line is fully on screen, a red pen slashes the word out, as a teacher would, and the line corrects itself: the
+// The O mnie heading's last word. Once the page is built the heading reads "Strony robię od wczoraj."; when the visitor
+// comes to it (arrivals.js), a red pen slashes the word out, as a teacher would, and the line corrects itself: the
 // word takes the hit, sinking as the pen lands and staying down while it crosses, and is sent up out of the line the
 // moment the pen lifts, as the next comes up into it. "lat." goes the same way, and the line lands on "podstawówki.",
 // the one word that fills it, which the pen underlines; the underline stays. The wrong words stand in the middle of
 // the line. The heading itself never changes, so screen readers always get the true sentence: the reel is a copy
 // laid over its last line, which shows through again once the reel lands.
-// Leaving through the bottom edge resets it. With reduced motion the heading simply stays as it is.
+// With reduced motion the heading simply stays as it is.
 // The wrong endings, in the page's language, are the heading's `data-reel` (src/components/About.astro); each must be
 // narrower than the last line, which the reel is sized to.
 // Styles: src/styles/site-about-reel.css.
+
+import { entrance } from './arrivals.js';
+import { calm, isBuilt, play as animate, wait } from './motion/live.js';
 
 /** Time to read "od wczoraj." before the pen comes, and each later wrong word before it is crossed out. */
 const READ = 1100;
@@ -43,28 +46,12 @@ function spring(response) {
 
 const STEP = spring(RESPONSE);
 
-function wait(ms, signal) {
-  return new Promise((resolve, reject) => {
-    const timer = setTimeout(resolve, ms);
-    signal.addEventListener('abort', () => {
-      clearTimeout(timer);
-      reject(signal.reason);
-    }, { once: true });
-  });
-}
-
-function play(el, keyframes, options, signal) {
-  const animation = el.animate(keyframes, { fill: 'forwards', ...options });
-  signal.addEventListener('abort', () => animation.cancel(), { once: true });
-  return animation.finished;
-}
+const play = (el, keyframes, options, signal) => animate(el, keyframes, { fill: 'forwards', ...options }, signal);
 
 export function mountAboutReel(section) {
-  const root = document.documentElement;
   const heading = section.querySelector('h2');
   const line = heading.lastElementChild;
   const words = JSON.parse(heading.dataset.reel);
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const reel = document.createElement('div');
   reel.className = 'reel';
   reel.hidden = true;
@@ -95,7 +82,6 @@ export function mountAboutReel(section) {
   section.append(reel, mark);
 
   let state = 'off'; // off, armed, playing or done
-  let controller = null;
   let pitch = 0;
 
   const textBox = (node) => {
@@ -167,8 +153,6 @@ export function mountAboutReel(section) {
   }
 
   function set(next) {
-    controller?.abort(new DOMException('Reel reset', 'AbortError'));
-    controller = null;
     for (const item of track.children) item.style.visibility = '';
     state = next;
     section.classList.toggle('has-reel', next === 'armed' || next === 'playing');
@@ -176,7 +160,7 @@ export function mountAboutReel(section) {
     if (next === 'armed') measure();
   }
 
-  const arm = () => set(reduce.matches || !root.classList.contains('is-built') ? 'off' : 'armed');
+  const arm = () => set(calm.matches || !isBuilt() ? 'off' : 'armed');
 
   /** The crossed word `index` takes the hit, stays down while the pen crosses it, and leaves the line. */
   function send(index, signal) {
@@ -216,31 +200,24 @@ export function mountAboutReel(section) {
     }
   }
 
-  function start() {
-    state = 'playing';
-    controller = new AbortController();
-    const { signal } = controller;
-    story(signal).then(() => set('done'), (error) => {
-      // Cancelled by a reset, which owns the reel now.
-      if (error.name !== 'AbortError') throw error;
-    });
-  }
-
-  const observer = new IntersectionObserver(([entry]) => {
-    if (state === 'armed' && entry.intersectionRatio >= 1) start();
-    if (!entry.isIntersecting && entry.boundingClientRect.top >= entry.rootBounds.bottom) arm();
-  }, { threshold: [0, 1], rootMargin: '0px 0px -1px 0px' });
+  entrance(line, {
+    share: 1,
+    async play(signal) {
+      if (state !== 'armed') return;
+      state = 'playing';
+      await story(signal);
+      set('done');
+    },
+    rewind: arm,
+    clear: () => set('off'),
+  });
 
   new ResizeObserver(() => {
     if (state === 'playing') set('done');
     else measure();
   }).observe(line);
 
-  reduce.addEventListener('change', arm);
-  document.addEventListener('kodlab:built', () => {
-    arm();
-    observer.disconnect();
-    observer.observe(line);
+  calm.addEventListener('change', () => {
+    if (state !== 'done') arm();
   });
-  document.addEventListener('kodlab:raw', () => set('off'));
 }

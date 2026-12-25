@@ -1,9 +1,10 @@
-// The Oferta drawing (src/components/OfferArt.astro). Once the page is built and most of the slide is on screen,
-// a pencil draws the line and the drawings on it stroke by stroke, lifting between strokes, and stays where the line
-// ends. Leaving the slide through its bottom edge wipes the drawing, so it is drawn again on the way back down.
+// The Oferta drawing (src/components/OfferArt.astro). Once the visitor has come to the slide (arrivals.js), a pencil
+// draws the line and the drawings on it stroke by stroke, lifting between strokes, and stays where the line ends.
 // The route: src/scripts/offer-art-layout.js. Styles: src/styles/site-offer-art.css.
 
+import { entrance } from './arrivals.js';
 import { layoutArt, PENCIL } from './offer-art-layout.js';
+import { calm, onEnd } from './motion/live.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 // Durations, in ms, for a stroke or a lift of a given length in drawing units: long strokes go faster.
@@ -45,15 +46,14 @@ function measure(section, art) {
 }
 
 export function mountOfferArt(art) {
-  const root = document.documentElement;
   const section = art.closest('section');
   const svg = art.querySelector('svg');
   const lines = svg.querySelector('.lines');
   const pencil = svg.querySelector('.pencil');
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   let plan = null;
   let frame = 0;
   let state = 'idle'; // idle, drawing or done
+  let drawn = () => {};
 
   // Lays the strokes out for the slide's size and times them: each stroke, and the lift to the next one's start.
   function lay() {
@@ -111,56 +111,52 @@ export function mountOfferArt(art) {
     pencil.setAttribute('transform', `translate(${x} ${y - arc * lift}) scale(${plan.size * (1 + 0.08 * lift)})`);
   }
 
-  function draw() {
-    plan = lay();
-    pencil.style.visibility = 'visible';
-    if (reduce.matches) {
-      render(Infinity);
-      state = 'done';
-      return;
-    }
-    state = 'drawing';
-    const start = performance.now();
-    const tick = (now) => {
-      render(now - start);
-      if (now - start < plan.total) frame = requestAnimationFrame(tick);
-      else state = 'done';
-    };
-    frame = requestAnimationFrame(tick);
+  /** The drawing as it ends up. */
+  function finish() {
+    cancelAnimationFrame(frame);
+    render(Infinity);
+    state = 'done';
+    drawn();
   }
 
-  function reset() {
+  /** Draws it, and resolves once it is drawn. */
+  function draw(signal) {
+    plan = lay();
+    pencil.style.visibility = 'visible';
+    state = 'drawing';
+    return new Promise((resolve) => {
+      drawn = resolve;
+      if (calm.matches) {
+        finish();
+        return;
+      }
+      const start = performance.now();
+      const tick = (now) => {
+        if (now - start >= plan.total) finish();
+        else {
+          render(now - start);
+          frame = requestAnimationFrame(tick);
+        }
+      };
+      frame = requestAnimationFrame(tick);
+      onEnd(signal, () => cancelAnimationFrame(frame));
+    });
+  }
+
+  // Without the CSS the band is hidden and has no size to lay the line out in, so the raw page wipes the drawing too.
+  function wipe() {
     cancelAnimationFrame(frame);
     state = 'idle';
     lines.replaceChildren();
     pencil.style.visibility = '';
   }
 
-  // The window, one pixel short at the bottom: a slide whose top edge only touches the window's bottom edge, as the
-  // Oferta does at the hero's stop, would still count as on screen and never be wiped.
-  const edge = { threshold: [0, 0.6], rootMargin: '0px 0px -1px 0px' };
-  const observer = new IntersectionObserver(([entry]) => {
-    // Only the built page has the band to draw in; and the build shows only the top of the slide, so the drawing
-    // waits for the visitor to come to it.
-    if (!root.classList.contains('is-built') || root.classList.contains('is-building')) return;
-    if (entry.intersectionRatio >= 0.6) {
-      if (state === 'idle') draw();
-    } else if (!entry.isIntersecting && entry.boundingClientRect.top >= entry.rootBounds.bottom) {
-      // Reset only once it has left through the bottom edge, as the list rows do (reveal.js).
-      reset();
-    }
-  }, edge);
-  observer.observe(section);
-  document.addEventListener('kodlab:built', reset);
-  // Without the CSS the band is hidden and has no size to lay the line out in: stop and wipe the drawing.
-  document.addEventListener('kodlab:raw', reset);
+  entrance(section, { share: 0.6, play: draw, rewind: wipe });
 
   // A new size moves the columns and the heading: lay the line out again, finished.
   new ResizeObserver(() => {
     if (state === 'idle') return;
-    cancelAnimationFrame(frame);
     plan = lay();
-    render(Infinity);
-    state = 'done';
+    finish();
   }).observe(section);
 }

@@ -1,11 +1,15 @@
-// The hero's greeting types itself out once the page is built. A caret blinks at the start of the empty paragraph,
-// "Cześć, jestem Kacper." and "Robię strony internetowe." come in a letter at a time, the caret stops on that full
-// stop for a second, adds two more dots, and types "i nie tylko." on the line below; then it blinks a while and goes.
+// The hero's greeting types itself out once the page is built and the hero is on screen (arrivals.js). A caret blinks at
+// the start of the empty paragraph, "Cześć, jestem Kacper." and "Robię strony internetowe." come in a letter at a time,
+// the caret stops on that full stop for a second, adds two more dots, and types "i nie tylko." on the line below; then
+// it blinks a while and goes.
 // The text itself is never touched: what is still to come is only painted transparent (a CSS highlight), so every
 // line keeps its final layout and screen readers get the whole paragraph throughout. The caret stands at the edge
 // of the last typed letter's box.
-// Unbuilding stops it. With reduced motion, or a browser without CSS highlights, the paragraph is simply there.
+// With reduced motion, or a browser without CSS highlights, the paragraph is simply there.
 // Styles: src/styles/site-lede-type.css.
+
+import { entrance } from './arrivals.js';
+import { calm, wait } from './motion/live.js';
 
 const HIGHLIGHT = 'lede-untyped';
 /** The caret blinks once before the first letter. */
@@ -24,18 +28,7 @@ const DOT = 160;
 const LINGER = 1600;
 const FADE = 400;
 
-function wait(ms, signal) {
-  return new Promise((resolve, reject) => {
-    const timer = setTimeout(resolve, ms);
-    signal.addEventListener('abort', () => {
-      clearTimeout(timer);
-      reject(signal.reason);
-    }, { once: true });
-  });
-}
-
 export function mountLedeType(lede) {
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   if (!('highlights' in CSS)) return;
 
   // Every character in reading order, with where it lives; a run of spaces collapses to its first. Read once the
@@ -61,7 +54,6 @@ export function mountLedeType(lede) {
   const caret = document.createElement('i');
   caret.className = 'lede-caret';
   caret.setAttribute('aria-hidden', 'true');
-  let controller = null;
 
   /** How long the hand takes before typing character `index`. */
   function gap(index) {
@@ -107,11 +99,18 @@ export function mountLedeType(lede) {
     else place(index, true);
   }
 
-  async function type(signal) {
+  /** Nothing typed yet: the caret waits at the start. */
+  function blank() {
+    clear();
+    if (calm.matches) return;
     read();
     hideFrom(0);
     place(0, false);
     lede.append(caret);
+  }
+
+  async function type(signal) {
+    if (calm.matches) return;
     for (let index = 0; index < chars.length; index += 1) {
       const pause = gap(index);
       // Still while the hand types, blinking while it waits.
@@ -125,25 +124,15 @@ export function mountLedeType(lede) {
     await wait(LINGER, signal);
     caret.classList.add('is-leaving');
     await wait(FADE, signal);
-    stop();
+    clear();
   }
 
-  function stop() {
-    controller?.abort(new DOMException('Typing stopped', 'AbortError'));
-    controller = null;
+  /** The whole greeting, and no caret. */
+  function clear() {
     CSS.highlights.delete(HIGHLIGHT);
     caret.remove();
     caret.className = 'lede-caret';
   }
 
-  document.addEventListener('kodlab:built', () => {
-    stop();
-    if (reduce.matches) return;
-    controller = new AbortController();
-    type(controller.signal).catch((error) => {
-      // Stopped by an unbuild, which owns the paragraph now.
-      if (error.name !== 'AbortError') throw error;
-    });
-  });
-  document.addEventListener('kodlab:raw', stop);
+  entrance(lede.closest('.intro'), { play: type, rewind: blank, clear });
 }
