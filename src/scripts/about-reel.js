@@ -48,6 +48,7 @@ const STEP = spring(RESPONSE);
 
 const play = (el, keyframes, options, signal) => animate(el, keyframes, { fill: 'forwards', ...options }, signal);
 
+/** Returns `landed`, which resolves once the right answer stands and the pen is about to underline it. */
 export function mountAboutReel(section) {
   const heading = section.querySelector('h2');
   const line = heading.lastElementChild;
@@ -82,6 +83,7 @@ export function mountAboutReel(section) {
   section.append(reel, mark);
 
   let state = 'off'; // off, armed, playing or done
+  let land = () => {};
   let pitch = 0;
 
   const textBox = (node) => {
@@ -158,6 +160,7 @@ export function mountAboutReel(section) {
     section.classList.toggle('has-reel', next === 'armed' || next === 'playing');
     section.classList.toggle('has-mark', next === 'done');
     if (next === 'armed') measure();
+    if (next === 'done') land();
   }
 
   const arm = () => set(calm.matches || !isBuilt() ? 'off' : 'armed');
@@ -180,6 +183,7 @@ export function mountAboutReel(section) {
   async function underline(delay, signal) {
     await wait(delay, signal);
     section.classList.add('has-mark');
+    land();
     await play(mark, [{ scale: '0 1' }, { scale: '1 1' }], { duration: UNDERLINE, easing: PEN }, signal);
   }
 
@@ -220,4 +224,6 @@ export function mountAboutReel(section) {
   calm.addEventListener('change', () => {
     if (state !== 'done') arm();
   });
+
+  return () => (section.classList.contains('has-mark') ? Promise.resolve() : new Promise((resolve) => { land = resolve; }));
 }

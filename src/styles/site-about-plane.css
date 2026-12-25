@@ -1,0 +1,39 @@
+/*
+  The paper plane on O mnie (src/scripts/plane/): the scene over the whole slide, the button that is the plane to a pointer
+  and a keyboard, and the red pen's mark for its flight. The script sets their sizes and places.
+*/
+
+.is-built #o-mnie {
+  & .plane-stage { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+
+  & .plane-grip {
+    position: absolute;
+    inset: 0 auto auto 0;
+    z-index: 3;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: grab;
+    touch-action: pan-y; /* a swipe up or down still turns the slide; a pull starts sideways */
+    -webkit-tap-highlight-color: transparent; /* the plane answers */
+
+    &:active { cursor: grabbing; }
+    &:focus-visible { outline: 3px solid var(--red); }
+    &.is-gone { pointer-events: none; }
+  }
+
+  & .plane-grade {
+    position: absolute;
+    z-index: 1;
+    overflow: visible;
+    fill: none;
+    stroke: var(--red);
+    stroke-width: 13;
+    stroke-linejoin: round;
+    translate: -50% -50%;
+    rotate: -6deg;
+    pointer-events: none;
+  }
+
+  & .plane-told { position: absolute; margin: 0; clip-path: inset(50%); }
+}

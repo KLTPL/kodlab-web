@@ -57,6 +57,7 @@ export const en: Copy = {
   about: {
     heading: ["Coding", "websites since", "primary school."],
     reel: ["yesterday.", "forever."],
+    plane: { throw: "Throw the plane", label: "Grade for the flight", grades: ["F", "D", "C", "B", "A", "A+"] },
     text: [
       "My name is Kacper Lebiedziński. I study Algorithmic Computer Science at Wrocław Tech and I’m a full-stack developer in the Solvro student research group.",
       "KodLab is my one-person business. You talk to me directly, from the first sketch to launch and aftercare.",

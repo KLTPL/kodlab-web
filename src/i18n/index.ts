@@ -69,6 +69,9 @@ export interface Copy {
     heading: Lines;
     /** The wrong endings the reel shows first and crosses out, each narrower than the last line. */
     reel: readonly string[];
+    /** The paper plane those endings fold into (src/scripts/about-plane.js): what its button does, and the red pen's marks
+        for a flight, worst to best, as at school, with what they are called. */
+    plane: { throw: string; label: string; grades: readonly string[] };
     text: Lines;
   };
   /** `copy` is what the built page's button over the address does; `copied` is what its letters say once it is done. */

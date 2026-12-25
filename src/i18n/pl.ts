@@ -55,6 +55,7 @@ export const pl: Copy = {
   about: {
     heading: ["Strony", "robię od", "podstawówki."],
     reel: ["wczoraj.", "lat."],
+    plane: { throw: "Rzuć samolotem", label: "Ocena za lot", grades: ["1", "2", "3", "4", "5", "6"] },
     text: [
       "Nazywam się Kacper Lebiedziński. Studiuję Informatykę Algorytmiczną na Politechnice Wrocławskiej i jestem fullstack developerem w kole naukowym Solvro.",
       "KodLab to moja jednoosobowa firma. Rozmawiasz bezpośrednio ze mną, od pierwszego szkicu po publikację i opiekę.",

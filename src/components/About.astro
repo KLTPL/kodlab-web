@@ -1,5 +1,6 @@
 ---
 // The heading's last line is the one src/scripts/about-reel.js corrects, after showing the endings in `data-reel`.
+// `data-plane` holds the words of the paper plane they fold into (src/scripts/about-plane.js).
 import { copy } from "../i18n";
 
 const { about } = copy(Astro.currentLocale);
@@ -7,7 +8,7 @@ const [first, second, third] = about.heading;
 const [who, firm, stack] = about.text;
 ---
 
-<section id="o-mnie" aria-labelledby="o-mnie-tytul">
+<section id="o-mnie" aria-labelledby="o-mnie-tytul" data-plane={JSON.stringify(about.plane)}>
   <h2 id="o-mnie-tytul" data-reel={JSON.stringify(about.reel)}><span>{first}</span> <span>{second}</span> <span>{third}</span></h2>
   <div class="about">
     <p>{who}</p>
