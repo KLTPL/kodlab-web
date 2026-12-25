@@ -59,11 +59,14 @@ design, so:
   `AbortSignal`), `spring.js` (response and damping; also as a CSS `linear()`), `blur.js`, `gl.js` (WebGL 2 without a
   library), `touch.js` (whose a finger is: Safari on iPhone turns a sideways drag into a scroll in spite of
   `touch-action: pan-y` and cancels the pointer, unless its first `touchmove` is prevented; whatever a finger drags
-  needs this). WebGL and the bigger parts are imported when their slide is near, and each has a plain fallback.
+  needs this; `follow()` asks at that first move whether the finger is the page's). WebGL and the bigger parts are
+  imported when their slide is near, and each has a plain fallback.
 - `wall.js` (+ `wall-camera.js`, `wall-posters.js`): on desktop, the button in the corner or the 0 key steps back to all
   slides hanging on one wall; pick one and walk up to it. It replaces the nav's section links there; phones and touch
   screens keep the links. `jump.js`: section links, Home and End travel in one blurred brushstroke.
-- `wordmark/ink.js`: the pointer drags the hero's name like wet ink, a blue and a red plate slipping apart.
+- `wordmark/ink.js` + `gel.js`: the pointer drags the hero's name like wet ink, a blue and a red plate slipping apart. On
+  a touch screen (`ink-touch.js`) the name lands with a ripple, a finger dents it, and one that rests first or goes
+  sideways drags it; a swipe is the page's, and the ink trails behind. Out of view it sleeps.
 - `lede-type.js`: the raw page has its own greeting; the hero's (a `<template>` in `Intro.astro`) swaps in as the
   hero lands (`build.js`). It is blank until the page is built, then a caret types it out, stops a second
   on "internetowe.", adds two dots and types "i nie tylko." below. The text is never changed: the untyped rest is
@@ -73,9 +76,11 @@ design, so:
   one slide per swipe, from `site-phone.css`). Resizing keeps the visitor on the slide they are on, and
   the page follows the keyboard's focus to another slide.
 - `offer-art.js` + `offer-art-layout.js`: the Oferta slide's SVG line art, laid out in JS from measured column
-  and heading boxes, drawn stroke by stroke by a pencil. `offer-pencil.js`: with a mouse, the pencil then comes to the
-  pointer and the visitor draws on the slide.
-- `lab-deal.js`: where all Lab plates fit one screen they come in as a pile and are dealt to their places.
+  and heading boxes, drawn stroke by stroke by a pencil. On a phone (`offer-art-phone.js`) the line runs under each
+  service as on ruled paper, beats through the heart on the third, and stops short on a fourth. `offer-pencil.js`: the
+  visitor then draws on the slide. With a mouse, the pencil comes to the pointer. Under a finger (`offer-finger.js`) it
+  taps twice to be noticed and is taken from the end of its line; a quick swipe up or down is always the page's.
+- `lab-deal.js`: where all Lab plates fit one screen, and on phones, they come in as a pile and are dealt to their places.
   `lab.js` + `lab-timeline.js` + `lab-models/`: each plate's line drawing acts its project out (a few seconds, once);
   then it is a toy (`lab-toys.js` + `lab-toys/`, one per project, by `data-model`), with a button for the keyboard. A
   drawing's markup is its last frame, so reduced motion just shows it. Windows take the height the screen leaves (up to 16:10) so both rows
@@ -108,8 +113,9 @@ colours, the redrawn underline; `--field` and `--marker` are each slide's colour
 
 **Phones** (`width < 36rem`, all in `site-phone.css`): after 2020.works on a small screen, each slide makes one
 gesture at full size and sets the rest small. The hero stands "KodLab" on its side, full screen height (rotated,
-so `text-fit` still works along its length; the build's last step swings it round); the client
-list is a catalogue with tap previews; Lab plates are a sideways swipe; the address fills Kontakt. Each slide is
+so `text-fit` still works along its length; the build's last step swings it round); Oferta is ruled paper, four rows
+over the statement; the client list is a catalogue with tap previews; Lab plates are a sideways swipe; the address fills
+Kontakt. Each slide is
 exactly one screen (`100 * var(--vh)`, measured by `screen-height.js`: Firefox on Android gets `dvh` wrong here), the footer included, and snaps one per swipe: a slide taller than the screen breaks the snapping, so
 spacing and small type shrink with the screen's height (`--vh` clamps) and every slide must fit down to 375 × 553
 (320 × 568 too). Once built, phones scroll `<body>`, not the page, so the
