@@ -3,6 +3,7 @@
 // <template> in src/components/Contact.astro. Where copying is refused, the address is selected instead, to be copied by hand.
 
 import { calm, onEnd, story, wait } from '../motion/live.js';
+import { keepStill } from '../motion/touch.js';
 import { readLetters } from './letters.js';
 
 const FLIP = 260;
@@ -13,6 +14,8 @@ const STAGGER = 16;
 const HOLD = 1300;
 const TOLD = 2500;
 const LAND = 'cubic-bezier(0.2, 0.8, 0.3, 1.25)';
+/** A finger that moves further than this many px plucks the address, and does not copy it. */
+const TAP = 10;
 
 export function mountCopy(signal, section, strings) {
   const email = section.querySelector('.email');
@@ -82,7 +85,10 @@ export function mountCopy(signal, section, strings) {
     await turn(front, EDGE, 0, LAND, FLIP);
   }
 
-  button.addEventListener('click', async () => {
+  let plucked = false;
+  button.addEventListener('click', async ({ detail }) => {
+    // The keyboard's click (0) comes without a press before it.
+    if (plucked && detail > 0) return;
     try {
       await navigator.clipboard.writeText(href.replace('mailto:', ''));
     } catch {
@@ -100,10 +106,21 @@ export function mountCopy(signal, section, strings) {
     saying = null;
   });
 
+  // The page stays where it is while the address is plucked.
+  keepStill(signal, button);
   button.addEventListener('pointerdown', (event) => {
-    if (event.button) return;
-    const release = strings.press(event);
+    if (event.button || !event.isPrimary) return;
+    plucked = false;
+    const { pull, release } = strings.press(event);
     const done = new AbortController();
+    // A mouse plucks as it passes over (string.js); its press only gives.
+    if (event.pointerType !== 'mouse') {
+      button.addEventListener('pointermove', (move) => {
+        if (move.pointerId !== event.pointerId) return;
+        plucked ||= Math.hypot(move.clientX - event.clientX, move.clientY - event.clientY) > TAP;
+        if (plucked) pull(move);
+      }, { signal: done.signal });
+    }
     for (const type of ['pointerup', 'pointercancel', 'pointerleave']) {
       button.addEventListener(type, () => {
         done.abort();

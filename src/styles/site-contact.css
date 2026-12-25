@@ -45,6 +45,9 @@
     color: inherit;
     font: 700 1.125rem/1.45 var(--sans);
     cursor: pointer;
+    touch-action: pinch-zoom; /* a finger on it plucks the string, whichever way it goes */
+    -webkit-user-select: none;
+    user-select: none; /* a long hold plucks as well: Safari would select the label */
     -webkit-tap-highlight-color: transparent; /* the string answers */
 
     &:focus-visible { outline: 3px solid; outline-offset: 0.75rem; }

@@ -1,6 +1,7 @@
 // The line under the address on Kontakt is a string, and the letters stand on it. The pointer takes them along, up or
 // down, against a growing pull; the moment it turns back, slips off or stops, they are let go, and the string rings:
-// one or two soft waves, slow enough to follow. A press pulls it too, and so does the stamp's hit (../contact.js).
+// one or two soft waves, slow enough to follow. A press pulls it too, and so does the stamp's hit (../contact.js). A finger
+// has hold of the letters until it is lifted, or has pulled so far that they slip off, onto the next line if it comes to one.
 // The shape is a sum of a few sines, each on a spring of its own, so it never has a corner and any two movements blend.
 // With every string still, the page's own address shows; the copies of its letters are there only while they move.
 
@@ -15,6 +16,8 @@ const RING = 2.6; // how fast it dies away, per second; the shorter the wave, th
 /** How far it can be pulled, how far the pointer has to go for it to slip off, and the line's place under the letters:
     all in letter sizes. */
 const [DEEP, SLIP, DROP] = [0.3, 0.62, 0.075];
+/** The same for a finger, which hides what it holds; and how far a press alone pulls, as a share of that. */
+const [FINGER_DEEP, FINGER_SLIP, PRESS] = [0.32, 0.95, 0.42];
 const TURN = 4; // px back is a turn, not a trembling hand
 const STILL = 260; // ms without a move, and it is let go
 const BARRED = 420; // ms before a line that has just been let go can be caught again
@@ -185,14 +188,33 @@ export function makeStrings(signal, section) {
     fit: () => { if (!lines.length) lay(); },
     /** Hits every line, `at` 0 to 1 along it, `strength` -1 to 1. */
     strike: (at, strength) => lines.forEach((line) => strike(line, at, strength)),
-    /** A press on the address: the letters give, until the returned function is called. */
+    /** A press on the address: the letters give. `pull(event)` takes them along with a finger, until `release()`. */
     press(event) {
       const now = place(event);
-      const line = lines.find(({ y }) => now.y < y + 12) ?? lines.at(-1);
-      if (!line) return () => {};
-      held = { line, pressed: true };
-      hold(line, along(line, now.x), 0.45 * DEEP * line.size);
-      return () => { if (held?.pressed) letGo(); };
+      let line = lines.find(({ y }) => now.y < y + 12) ?? lines.at(-1);
+      // Where the finger was when it took the line, and how far the line was pulled by then.
+      let [from, given] = [now.y, PRESS];
+      /** The line gives less and less the further the finger goes. */
+      const take = ({ x, y }) => {
+        const most = FINGER_DEEP * line.size;
+        held = { line, pressed: true };
+        hold(line, along(line, x), most * Math.tanh((y - from) / (1.5 * most) + Math.atanh(given)));
+      };
+      if (line) take(now);
+      return {
+        pull(move) {
+          const at = place(move);
+          if (held && Math.abs(at.y - from) > FINGER_SLIP * line.size) letGo();
+          if (!held) {
+            // The line it has just slipped off has to ring first.
+            const next = lines.find((other) => over(other, at) && (other !== line || performance.now() > barred));
+            if (!next) return;
+            [line, from, given] = [next, at.y, 0];
+          }
+          take(at);
+        },
+        release() { if (held?.pressed) letGo(); },
+      };
     },
     /** The letters of the address, first to last. */
     faces: () => lines.flatMap(({ riders }) => riders.map(({ face }) => face)),
