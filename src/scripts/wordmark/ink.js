@@ -157,7 +157,7 @@ function wet(signal, intro, mark) {
 
   /** A ripple from the first letter to the last. */
   return function jolt() {
-    gel.ripple(bleed, bleed + mark.height / 2, 1);
+    gel.ripple(bleed, bleed + mark.height / 2, 0.9, 1.5);
     wake();
   };
 }

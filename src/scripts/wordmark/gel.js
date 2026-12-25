@@ -15,7 +15,7 @@ const REACH = 0.26; // of the name's height
 const GRIP = 0.62; // how much of the hand's speed the ink takes on
 /** Under a fingertip: how far the ink gives way, and how far around, in name heights. */
 const DENT = { depth: 0.13, reach: 0.3 };
-/** The ripple: how high, how wide and how fast, in name heights (a second), and the seconds it takes to calm down. */
+/** The ripple: how high, how wide and how fast, in name heights (a second), and the seconds a finger's takes to calm down. */
 const RIPPLE = { height: 0.085, width: 0.24, speed: 3.4, calm: 0.42 };
 /** The slosh: its spring and thickness, how much of the page's speed reaches it, at most (px), and how it spreads (px/s). */
 const SLOSH = { pull: 70, drag: 7.5, share: 0.11, most: 240, speed: 3200 };
@@ -109,12 +109,12 @@ export function makeGel({ width, height }, tall) {
           dx += ox * give;
           dy += oy * give;
         }
-        for (const { x: rx, y: ry, age, height: high } of ripples) {
+        for (const { x: rx, y: ry, age, height: high, calm } of ripples) {
           const [ox, oy] = [x - rx, y - ry];
           const away = Math.hypot(ox, oy) || 1;
           const s = (away - age * RIPPLE.speed * tall) / (RIPPLE.width * tall);
           if (Math.abs(s) > 3) continue;
-          const wave = (-2.33 * s * Math.exp(-s * s) * high * RIPPLE.height * tall * Math.exp(-age / RIPPLE.calm)) / Math.sqrt(1 + away / tall);
+          const wave = (-2.33 * s * Math.exp(-s * s) * high * RIPPLE.height * tall * Math.exp(-age / calm)) / Math.sqrt(1 + away / tall);
           dx += (ox / away) * wave;
           dy += (oy / away) * wave;
         }
@@ -124,9 +124,9 @@ export function makeGel({ width, height }, tall) {
     }
   }
 
-  /** A ripple runs out of (x, y), at most 1 high. */
-  function ripple(x, y, high) {
-    ripples = [...ripples.slice(-3), { x, y, age: 0, height: Math.min(1, high) }];
+  /** A ripple runs out of (x, y), at most 1 high. It takes `calm` seconds to calm down. */
+  function ripple(x, y, high, calm = RIPPLE.calm) {
+    ripples = [...ripples.slice(-3), { x, y, age: 0, height: Math.min(1, high), calm }];
   }
 
   return {
@@ -161,7 +161,7 @@ export function makeGel({ width, height }, tall) {
       clock += dt;
       const pressed = dent.depth.step(dt);
       for (const wave of ripples) wave.age += dt;
-      ripples = ripples.filter(({ age }) => age < 5 * RIPPLE.calm);
+      ripples = ripples.filter(({ age, calm }) => age < 5 * calm);
       const parted = Math.max(...part.map((spring) => Math.max(Math.abs(spring.step(dt)), Math.abs(spring.target))));
       const most = Math.max(drag(dt), wash(dt), Math.abs(pressed) * 10, ripples.length ? 1 : 0, parted);
       gather();
