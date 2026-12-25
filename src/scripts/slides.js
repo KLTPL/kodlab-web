@@ -165,6 +165,21 @@ export function mountSlides() {
     go(0);
   }
 
+  // The keyboard's focus moves on to another slide, and the page with it, to the nearest stop that shows all of what has
+  // focus. Left to the browser's own scroll, a glide still on its way would take the page back.
+  function onFocus({ target }) {
+    if (!on || isZoomed() || root.classList.contains('has-wall') || !target.matches(':focus-visible')) return;
+    const { top, bottom } = target.getBoundingClientRect();
+    const list = stops().filter((y) => top + scrollY >= y && bottom + scrollY <= y + innerHeight);
+    if (!list.length) return;
+    const stop = list[nearest(list, spring.target)];
+    if (Math.abs(stop - spring.target) < 2) return;
+    moved();
+    remember(stop);
+    if (reduced.matches) scrollTo({ top: stop, behavior: 'instant' });
+    else spring.to(stop);
+  }
+
   function onResize() {
     // On the poster wall the slides are not where they belong; the wall closes itself (wall.js).
     if (!on || root.classList.contains('has-wall')) return;
@@ -194,6 +209,7 @@ export function mountSlides() {
   addEventListener('wheel', onWheel, { passive: false });
   addEventListener('keydown', onKey);
   addEventListener('scrollend', onScrollEnd);
+  addEventListener('focusin', onFocus);
   addEventListener('resize', onResize);
   desktop.addEventListener('change', update);
   document.addEventListener('kodlab:built', () => { built = true; update(); });
