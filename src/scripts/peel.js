@@ -109,6 +109,15 @@ function create(live) {
     wake();
   }
 
+  /**
+   * The end of the page may lie on a fraction of a pixel. Resting there, Firefox rounds the lines of the raw page under
+   * the sticker by that fraction, and some would jump a pixel as the real one takes over.
+   */
+  function restWhole() {
+    const box = scroller();
+    if (state === 'loose' && box.scrollTop % 1) box.scrollTo({ top: Math.floor(box.scrollTop), behavior: 'instant' });
+  }
+
   /** The raw page, under the sticker: in a shadow tree, where the site's styles do not reach it. */
   function layRaw() {
     if (raw.shadowRoot) return;
@@ -178,6 +187,7 @@ function create(live) {
   corner.addEventListener('pointerdown', hold);
   keepStill(live, corner);
   addEventListener('scroll', aim, { capture: true, passive: true, signal: live });
+  addEventListener('scrollend', restWhole, { capture: true, signal: live });
   addEventListener('resize', aim, { signal: live });
   peel = leave;
   draw();
