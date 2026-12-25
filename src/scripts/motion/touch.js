@@ -11,3 +11,39 @@ export function keepStill(signal, node) {
     if (event.touches.length === 1 && event.cancelable) event.preventDefault();
   }, { signal, passive: false });
 }
+
+/**
+ * Follows a finger that starts on `node`. `start(touch)` comes with the touch, `end(ours)` when it is lifted, taken away or
+ * joined by a second one, which is a pinch. Its first move says whose it is: the page's, unless `wants(dx, dy, ms)`, given
+ * the way it has gone and the ms since the touch; then `move(touch, time)` follows it, and the page keeps still.
+ */
+export function follow(signal, node, { wants, start, move, end }) {
+  let finger = null;
+  const on = (type, listener, passive = true) => node.addEventListener(type, listener, { signal, passive });
+  const done = () => {
+    if (!finger) return;
+    const { ours } = finger;
+    finger = null;
+    end(ours);
+  };
+  on('touchstart', (event) => {
+    done();
+    if (event.touches.length > 1) return;
+    const [touch] = event.targetTouches;
+    finger = { x: touch.clientX, y: touch.clientY, time: event.timeStamp, ours: null };
+    start(touch);
+  });
+  on('touchmove', (event) => {
+    if (!finger) return;
+    const [touch] = event.targetTouches;
+    finger.ours ??= event.touches.length === 1 && wants(touch.clientX - finger.x, touch.clientY - finger.y, event.timeStamp - finger.time);
+    if (!finger.ours) {
+      done();
+      return;
+    }
+    if (event.cancelable) event.preventDefault();
+    move(touch, event.timeStamp);
+  }, false);
+  on('touchend', done);
+  on('touchcancel', done);
+}

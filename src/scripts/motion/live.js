@@ -6,6 +6,8 @@ const root = document.documentElement;
 export const calm = matchMedia('(prefers-reduced-motion: reduce)');
 /** A mouse and room for the desktop slides. */
 export const desktop = matchMedia('(hover: hover) and (pointer: fine) and (width >= 64rem)');
+/** Fingers only. */
+export const touch = matchMedia('(hover: none)');
 /** Phones have a layout of their own (src/styles/site-phone.css). */
 export const phone = matchMedia('(width < 36rem)');
 export const isBuilt = () => root.classList.contains('is-built') && !root.classList.contains('is-building');

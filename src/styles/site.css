@@ -116,6 +116,16 @@
   pointer-events: none;
 }
 
+/* A finger plays with the wet name (src/scripts/wordmark/ink-touch.js): a long press must not select it. */
+@media (hover: none) {
+  :root.is-built .wordmark {
+    touch-action: pan-y pinch-zoom;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+}
+
 /* The hint at the hero's foot, bottom right: the arrow keys move a slide at a time (src/scripts/slides.js).
    It comes in after the build has settled and leaves after the first move. */
 .slide-hint {

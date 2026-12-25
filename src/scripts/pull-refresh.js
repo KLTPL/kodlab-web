@@ -60,8 +60,9 @@ export function mountPullRefresh() {
     const dx = touch.clientX - start.x;
     const dy = touch.clientY - start.y;
     if (!pulling) {
-      // A swipe up, sideways (the Lab track) or begun once the page has moved is not a pull.
-      if (dy <= 0 || Math.abs(dx) > dy || document.body.scrollTop > 0) {
+      // A swipe up, sideways (the Lab track) or begun once the page has moved is not a pull, nor is a finger that
+      // something on the hero has taken (the wet name).
+      if (dy <= 0 || Math.abs(dx) > dy || document.body.scrollTop > 0 || event.defaultPrevented) {
         start = null;
         return;
       }

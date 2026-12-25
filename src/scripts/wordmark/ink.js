@@ -1,31 +1,30 @@
 // Wet ink: the black of the hero's name is two plates printed over each other, link blue and active red (multiplied, they
 // are exactly black). The pointer drags the wet name along; the plates give way by different amounts, so the two colours
-// slip out at the edges, like a misprint, and flow back. A field of small springs on a coarse grid moves the picture
-// (WebGL); at rest the page's own text shows. A finger does the same, sideways: up and down it scrolls.
-// It is fetched when a pointer first moves over the hero. Not with reduced motion.
+// slip out at the edges, like a misprint, and flow back. A field of offsets moves the picture (gel.js, drawn with WebGL);
+// at rest the page's own text shows. What a finger does, and a phone in the hand: ink-touch.js.
+// It is fetched when a pointer first moves over the hero, or with the built page on a touch screen. Not with reduced motion.
 
 import { context, fitCanvas, program, vertices } from '../motion/gl.js';
-import { add, calm, clamp, loop, onEnd, whileBuilt } from '../motion/live.js';
+import { add, calm, loop, onEnd, scroller, touch, whileBuilt } from '../motion/live.js';
+import { COLUMNS, makeGel, ROWS } from './gel.js';
+import { touchInk } from './ink-touch.js';
 import { letterPaths, readWordmark } from './read.js';
 
-const [COLUMNS, ROWS] = [112, 40];
-/** The ink's spring back, its thickness, and how much a cell takes its neighbours along. */
-const GEL = { pull: 46, drag: 5.2, spread: 900 };
-const REACH = 0.26; // of the name's height
-const GRIP = 0.62; // how much of the pointer's speed the ink takes on
 /** In name heights a second: the ink follows no faster than this, or a flick would fold a letter over itself. */
 const FASTEST = 4.5;
+/** Offsets under this many px are at rest. */
+const STILL = 0.25;
 
 const VERTEX = `
   layout(location = 0) in vec2 corner; out vec2 at;
   void main() { at = corner * 0.5 + 0.5; at.y = 1.0 - at.y; gl_Position = vec4(corner, 0.0, 1.0); }`;
 const FRAGMENT = `
   in vec2 at; out vec4 colour;
-  uniform sampler2D letters; uniform sampler2D field; uniform vec2 size;
+  uniform sampler2D letters; uniform sampler2D field; uniform vec2 size; uniform vec2 part;
   void main() {
     vec2 slip = texture(field, at).rg / size;
-    float blue = texture(letters, at - slip * 0.82).a;
-    float red = texture(letters, at - slip * 1.18).a;
+    float blue = texture(letters, at - slip * 0.82 + part).a;
+    float red = texture(letters, at - slip * 1.18 - part).a;
     vec3 plate = mix(vec3(1.0), vec3(0.0, 0.0, 0.933), blue) * mix(vec3(1.0), vec3(0.933, 0.0, 0.0), red);
     float cover = max(blue, red);
     colour = vec4(plate * cover, cover);
@@ -37,19 +36,24 @@ export default function mountInk(intro) {
     // Printed again whenever the name changes size.
     let run = null;
     let width = 0;
+    let landed = !touch.matches;
     const observer = new ResizeObserver(() => {
       const mark = readWordmark();
       if (Math.abs(mark.width - width) < 0.5 || document.documentElement.classList.contains('has-wall')) return;
       width = mark.width;
       run?.abort();
       run = new AbortController();
-      wet(AbortSignal.any([live, run.signal]), intro, mark);
+      const jolt = wet(AbortSignal.any([live, run.signal]), intro, mark);
+      // The name lands wet: a finger would not guess it.
+      if (!landed && scroller().scrollTop < innerHeight / 2) jolt?.();
+      landed = true;
     });
     observer.observe(intro.querySelector('.wordmark'));
     onEnd(live, () => observer.disconnect());
   });
 }
 
+/** Lays the wet ink over the name. Returns what jolts it, or nothing where there is no WebGL 2. */
 function wet(signal, intro, mark) {
   const { h1 } = mark;
   const bleed = Math.min(150, mark.height * 0.4);
@@ -61,7 +65,7 @@ function wet(signal, intro, mark) {
   Object.assign(canvas.style, { left: `${h1.offsetLeft - bleed}px`, top: `${h1.offsetTop - bleed}px`, visibility: 'hidden' });
   if (mark.turned) Object.assign(canvas.style, { rotate: style.rotate, translate: style.translate, transformOrigin: `${bleed}px ${bleed}px` });
   const gl = context(signal, canvas, { antialias: false });
-  if (!gl) return;
+  if (!gl) return null;
   const { linked, uniforms } = program(gl, VERTEX, FRAGMENT);
   const quad = vertices(gl, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), [2]);
   const texture = (unit) => {
@@ -74,46 +78,7 @@ function wet(signal, intro, mark) {
   texture(0);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, print(mark, canvas, bleed, density));
   texture(1);
-
-  // Each cell: how far the ink is from home (dx, dy) and how fast it moves.
-  const home = new Float32Array(COLUMNS * ROWS * 2);
-  const speed = new Float32Array(COLUMNS * ROWS * 2);
-  const cell = { width: size.width / (COLUMNS - 1), height: size.height / (ROWS - 1) };
-  let pointer = null;
-
-  /** Moves the ink on by `dt` seconds. Returns how far from rest it is at most. */
-  function flow(dt) {
-    const reach = mark.height * REACH;
-    const [sx, sy] = [GEL.spread / cell.width ** 2, GEL.spread / cell.height ** 2];
-    const h = dt / 2;
-    let most = 0;
-    for (let pass = 0; pass < 2; pass += 1) {
-      for (let row = 0; row < ROWS; row += 1) {
-        for (let column = 0; column < COLUMNS; column += 1) {
-          const i = 2 * (row * COLUMNS + column);
-          const [l, r] = [column ? i - 2 : i, column < COLUMNS - 1 ? i + 2 : i];
-          const [u, d] = [row ? i - 2 * COLUMNS : i, row < ROWS - 1 ? i + 2 * COLUMNS : i];
-          let grip = 0;
-          if (pointer) {
-            const [x, y] = [column * cell.width - pointer.x, row * cell.height - pointer.y];
-            grip = Math.exp(-(x * x + y * y) / (2 * reach * reach * 0.3));
-          }
-          for (let axis = 0; axis < 2; axis += 1) {
-            const [now, own] = [home[i + axis], speed[i + axis]];
-            const pull = (home[l + axis] + home[r + axis] - 2 * now) * sx * 9 + (home[u + axis] + home[d + axis] - 2 * now) * sy * 9;
-            let next = own + (pull - GEL.pull * now - GEL.drag * own) * h;
-            if (pointer) next += ((axis ? pointer.vy : pointer.vx) * GRIP - next) * grip * Math.min(1, h * 26);
-            speed[i + axis] = clamp(next, -2600, 2600);
-          }
-        }
-      }
-      for (let i = 0; i < home.length; i += 1) {
-        home[i] += speed[i] * h;
-        most = Math.max(most, Math.abs(home[i]), Math.abs(speed[i]) * 0.02);
-      }
-    }
-    return most;
-  }
+  const gel = makeGel(size, mark.height);
 
   function draw() {
     gl.viewport(0, 0, canvas.width, canvas.height);
@@ -123,8 +88,10 @@ function wet(signal, intro, mark) {
     gl.uniform1i(uniforms.letters, 0);
     gl.uniform1i(uniforms.field, 1);
     gl.uniform2f(uniforms.size, size.width, size.height);
+    const [x, y] = gel.part;
+    gl.uniform2f(uniforms.part, x / 2 / size.width, y / 2 / size.height);
     gl.activeTexture(gl.TEXTURE1);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG16F, COLUMNS, ROWS, 0, gl.RG, gl.FLOAT, home);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG16F, COLUMNS, ROWS, 0, gl.RG, gl.FLOAT, gel.field);
     gl.bindVertexArray(quad);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
@@ -135,43 +102,64 @@ function wet(signal, intro, mark) {
     h1.style.color = moving ? 'transparent' : '';
   }
 
+  /** A place on screen, on the canvas's own way round. */
+  function at(clientX, clientY) {
+    const box = h1.getBoundingClientRect();
+    return mark.turned ? { x: bleed + box.bottom - clientY, y: bleed + clientX - box.left } : { x: bleed + clientX - box.left, y: bleed + clientY - box.top };
+  }
+
+  let carry = null;
   const wake = loop(signal, (dt) => {
-    const still = flow(Math.min(dt, 0.025)) < 0.25;
-    if (pointer) {
+    carry?.(dt);
+    const still = gel.flow(Math.min(dt, 0.025)) < STILL;
+    const { hand } = gel;
+    if (hand) {
       // The hand's speed fades between the events, so a pointer that stops lets the ink go.
-      pointer.vx *= Math.exp(-dt * 14);
-      pointer.vy *= Math.exp(-dt * 14);
+      hand.vx *= Math.exp(-dt * 14);
+      hand.vy *= Math.exp(-dt * 14);
     }
     show(!still);
     if (!still) {
       draw();
       return true;
     }
-    home.fill(0);
-    speed.fill(0);
-    return Boolean(pointer) && Math.hypot(pointer.vx, pointer.vy) > 2;
+    gel.settle();
+    return Boolean(hand) && Math.hypot(hand.vx, hand.vy) > 2;
   });
   onEnd(signal, () => show(false));
 
   let last = null;
-  addEventListener('pointermove', (event) => {
-    if (document.documentElement.classList.contains('has-wall')) return;
-    const box = h1.getBoundingClientRect();
-    const x = bleed + (mark.turned ? box.bottom - event.clientY : event.clientX - box.left);
-    const y = bleed + (mark.turned ? event.clientX - box.left : event.clientY - box.top);
-    if (last && event.timeStamp - last.time < 120) {
-      const seconds = Math.max(0.004, (event.timeStamp - last.time) / 1000);
+  /** A hand that has come to (x, y) at `time` drags the ink. */
+  function drag({ x, y }, time) {
+    if (last && time - last.time < 120) {
+      const seconds = Math.max(0.004, (time - last.time) / 1000);
       if (x > -60 && x < size.width + 60 && y > -60 && y < size.height + 60) {
-        const { vx, vy } = pointer ?? { vx: 0, vy: 0 };
+        const { vx, vy } = gel.hand ?? { vx: 0, vy: 0 };
         const [dx, dy] = [(x - last.x) / seconds, (y - last.y) / seconds];
         const most = FASTEST * mark.height;
         const held = Math.tanh(Math.hypot(dx, dy) / most) * most / Math.max(1, Math.hypot(dx, dy));
-        pointer = { x, y, vx: 0.5 * vx + 0.5 * dx * held, vy: 0.5 * vy + 0.5 * dy * held };
+        gel.hand = { x, y, vx: 0.5 * vx + 0.5 * dx * held, vy: 0.5 * vy + 0.5 * dy * held };
         wake();
-      } else pointer = null;
+      } else gel.hand = null;
     }
-    last = { x, y, time: event.timeStamp };
+    last = { x, y, time };
+  }
+  function drop() {
+    gel.hand = null;
+    last = null;
+  }
+
+  addEventListener('pointermove', (event) => {
+    if (event.pointerType === 'touch' || document.documentElement.classList.contains('has-wall')) return;
+    drag(at(event.clientX, event.clientY), event.timeStamp);
   }, { signal, passive: true });
+  carry = touchInk(signal, { h1, turned: mark.turned, gel, at, wake, drag, drop });
+
+  /** A ripple from the first letter to the last. */
+  return function jolt() {
+    gel.ripple(bleed, bleed + mark.height / 2, 1);
+    wake();
+  };
 }
 
 /** The name, drawn once from its outlines, with `bleed` px of room around it. */
