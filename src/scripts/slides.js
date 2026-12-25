@@ -28,6 +28,7 @@ export function mountSlides() {
   let built = false;
   let on = false;
   const gesture = { last: 0, travel: 0, used: false };
+  let place = null; // the slide the view rests on or is on its way to, and how far down it that is (1: its whole height)
   let hint = null;
   let hinted = false;
 
@@ -74,6 +75,11 @@ export function mountSlides() {
     return list.reduce((best, stop, index) => (Math.abs(stop - y) < Math.abs(list[best] - y) ? index : best), 0);
   }
 
+  function remember(y) {
+    const part = parts.findLast((node) => pageTop(node) <= y + 2) ?? parts[0];
+    place = { part, share: (y - pageTop(part)) / part.offsetHeight };
+  }
+
   function go(direction) {
     const list = stops();
     // From where the page is heading, so a second press mid-glide moves on to the next slide.
@@ -85,6 +91,7 @@ export function mountSlides() {
       hinted = true;
       hideHint();
     }
+    remember(list[index]);
     if (reduced.matches) scrollTo({ top: list[index], behavior: 'instant' });
     else if (typeof direction === 'string') {
       // From one end to the other is a jump, not a step.
@@ -137,6 +144,7 @@ export function mountSlides() {
   // see (the hero's wordmark, focused when the build ends, once scrolled past) does not count.
   function onScrollEnd() {
     if (!on || spring.moving) return;
+    remember(scrollY);
     const list = stops();
     const stop = list[nearest(list, scrollY)];
     if (Math.abs(stop - scrollY) < 2) return;
@@ -153,8 +161,10 @@ export function mountSlides() {
   function onResize() {
     if (!on) return;
     spring.stop();
+    // The slides have other heights now: stay on the slide, not on the pixel.
+    const { part, share } = place;
     const list = stops();
-    scrollTo({ top: list[nearest(list, scrollY)], behavior: 'instant' });
+    scrollTo({ top: list[nearest(list, pageTop(part) + share * part.offsetHeight)], behavior: 'instant' });
   }
 
   function update() {
@@ -162,8 +172,10 @@ export function mountSlides() {
     if (next === on) return;
     on = next;
     root.classList.toggle('has-slides', on);
-    if (on) showHint();
-    else {
+    if (on) {
+      showHint();
+      remember(scrollY);
+    } else {
       spring.stop();
       // At once, not with the fade: on the raw page, taken apart again, it has no place.
       hint?.remove();
