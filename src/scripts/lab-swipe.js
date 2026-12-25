@@ -5,6 +5,8 @@
 // heading do the same for whoever cannot swipe; at either end the one that leads nowhere fades.
 // Styles: site-phone.css.
 
+import { isSideways } from './motion/touch.js';
+
 /** A release past this share of a plate, or faster than FLICK, moves to the next one. */
 const PAST = 0.2;
 /** px/ms */
@@ -91,46 +93,55 @@ export function mountLabSwipe(list) {
   previous.setAttribute('aria-disabled', 'true');
   list.addEventListener('scroll', mark, { passive: true });
 
-  list.addEventListener('pointerdown', (event) => {
+  // Touch events, not pointer events: Safari on iPhone may cancel the pointer in the middle of a swipe (motion/touch.js).
+  list.addEventListener('touchstart', (event) => {
     // A second finger is a pinch, not a swipe.
-    if (!event.isPrimary || event.pointerType === 'mouse' || getComputedStyle(list).overflowX !== 'auto') return;
+    if (event.touches.length > 1) {
+      release(event);
+      return;
+    }
+    if (getComputedStyle(list).overflowX !== 'auto') return;
     cancelAnimationFrame(glide);
     heading = null;
     const at = stops();
-    drag = {
-      id: event.pointerId,
-      x: event.clientX,
-      left: list.scrollLeft,
-      stops: at,
-      from: nearest(at, list.scrollLeft),
-      last: { x: event.clientX, t: event.timeStamp },
-      speed: 0,
-      moved: false,
-    };
-  });
+    const [{ clientX: x, clientY: y }] = event.touches;
+    drag = { x, y, stops: at, from: nearest(at, list.scrollLeft), hold: null, last: { x, t: event.timeStamp }, speed: 0 };
+  }, { passive: true });
 
-  list.addEventListener('pointermove', (event) => {
-    if (drag?.id !== event.pointerId) return;
-    const dx = event.clientX - drag.x;
-    if (!drag.moved) {
-      if (Math.abs(dx) < TAP) return;
-      drag.moved = true;
-      list.setPointerCapture(event.pointerId);
+  list.addEventListener('touchmove', (event) => {
+    if (!drag) return;
+    const [{ clientX: x, clientY: y }] = event.touches;
+    // The first move says whose the finger is, and it cannot be told twice.
+    drag.ours ??= isSideways(x - drag.x, y - drag.y);
+    if (!drag.ours) {
+      release(event);
+      return;
+    }
+    if (event.cancelable) event.preventDefault();
+    if (!drag.hold) {
+      if (Math.abs(x - drag.x) < TAP) return;
+      // From here on the track is under the finger; it does not catch up on what the finger has done to get here.
+      drag.hold = { x, left: list.scrollLeft };
       // Snapping would pull the track back on every step of the drag.
       list.classList.add('is-swiping');
     }
-    list.scrollLeft = drag.left - dx;
+    list.scrollLeft = drag.hold.left + drag.hold.x - x;
     const dt = event.timeStamp - drag.last.t;
-    if (dt > 0) drag.speed = (event.clientX - drag.last.x) / dt;
-    drag.last = { x: event.clientX, t: event.timeStamp };
-  });
+    if (dt > 0) drag.speed = (x - drag.last.x) / dt;
+    drag.last = { x, t: event.timeStamp };
+  }, { passive: false });
 
+  /** The finger is lifted, is not ours or was taken away by the phone: the track goes on to where the swipe was going. */
   function release(event) {
-    if (drag?.id !== event.pointerId) return;
-    const { stops: at, from, moved, speed, x, last } = drag;
+    if (!drag) return;
+    const { stops: at, from, hold, speed, x, last } = drag;
     drag = null;
-    if (!moved) return;
-    const dx = event.type === 'pointerup' ? event.clientX - x : 0;
+    if (!hold) {
+      // A tap or the page's own swipe, but it may have stopped a glide between two plates.
+      settle(at[from]);
+      return;
+    }
+    const dx = last.x - x;
     const width = at[1] - at[0] || list.clientWidth;
     // A pause before lifting the finger is not a flick.
     const flick = event.timeStamp - last.t > STILL ? 0 : speed;
@@ -144,6 +155,6 @@ export function mountLabSwipe(list) {
     setTimeout(() => list.removeEventListener('click', swallow, { capture: true }), 300);
   }
 
-  list.addEventListener('pointerup', release);
-  list.addEventListener('pointercancel', release);
+  list.addEventListener('touchend', release);
+  list.addEventListener('touchcancel', release);
 }
