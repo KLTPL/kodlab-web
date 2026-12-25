@@ -7,6 +7,11 @@ const NS = 'http://www.w3.org/2000/svg';
  * half a 60 Hz frame, so the motion reads as speed and not as a smudge.
  */
 const PER_SPEED = 3;
+/**
+ * Safari, which every browser on an iPhone is underneath, draws SVG filters on the processor (WebKit bug 263848): with one
+ * over all the slides the page stutters. There it goes by sharp.
+ */
+const TOO_SLOW = navigator.vendor.startsWith('Apple');
 let count = 0;
 
 const onScreen = (node) => {
@@ -20,6 +25,7 @@ const onScreen = (node) => {
  * not one per slide, lets neighbouring slides smear into each other with no seam between.
  */
 export function createBlur(node, most = 24) {
+  if (TOO_SLOW) return { update() {}, remove() {} };
   const id = `motion-blur-${count += 1}`;
   const svg = document.createElementNS(NS, 'svg');
   svg.classList.add('motion-blur');

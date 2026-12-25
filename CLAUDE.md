@@ -33,8 +33,8 @@ design, so:
 - Sequence: the browser's grey button turns into a pill and winds up (`effects.js`), the page prints as plain HTML top to bottom
   (`print.js`), then the design goes on in one brushstroke (`stroke.js`): every slide styled at once
   behind a bottom-up wipe (a view transition), and the view sweeps to the top on one accelerating,
-  tapering curve, motion-blurred by speed; as the view eases into the top, the hero opens to full
-  screen height in the same swipe. Last, the raw page's small Times name grows into the poster letter by letter
+  tapering curve, motion-blurred by speed (not in Safari, too slow for it: `motion/blur.js`); as the view eases into
+  the top, the hero opens to full screen height in the same swipe. Last, the raw page's small Times name grows into the poster letter by letter
   (`wordmark/morph.js`, on a canvas over the page; the matched outlines are `glyphs.json`, made by `extract-glyphs.py`),
   while the greeting and the navigation change places in a view transition (`build.css`).
 - Esc aborts the shared `AbortController` (no on-screen controls or captions during the build); every wait goes through `until`/`wait` so it can
