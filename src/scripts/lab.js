@@ -1,10 +1,11 @@
 // The Lab plates: each project acts out what it does in a small line drawing (src/scripts/lab-models/). When its plate
-// has come to the visitor (arrivals.js), a drawing tells its story once, a few seconds long, and rests on its last frame.
-// From then on it is the visitor's to play with (lab-toys.js).
+// has come to the visitor (arrivals.js), dealt from the pile on desktop (lab-deal.js), a drawing tells its story once, a
+// few seconds long, and rests on its last frame. From then on it is the visitor's to play with (lab-toys.js).
 // Drawings that arrive together start a beat apart. With reduced motion every drawing simply shows its last frame.
 // Styles: src/styles/site-lab.css.
 
 import { entrance } from './arrivals.js';
+import { mountDeal } from './lab-deal.js';
 import { createTimeline } from './lab-timeline.js';
 import { loadToys, mountToy } from './lab-toys.js';
 import { MODELS } from './lab-models/index.js';
@@ -15,11 +16,14 @@ const SHOWN = 0.6;
 /** After a plate's own entrance, and between two drawings that arrive together. */
 const LEAD = 350;
 const STAGGER = 250;
+/** The same after a plate has been dealt: the plates themselves come a beat apart. */
+const DEALT_LEAD = 120;
 /** The part of every drawing that is always whole on screen: y 20 to 180 of its 320 × 200 units. */
 const BAND = '0 20 320 160';
 
 export function mountLab(list) {
-  for (const li of list.querySelectorAll('li[data-model]')) mountPlate(li);
+  const landing = mountDeal(list);
+  for (const li of list.querySelectorAll('li[data-model]')) mountPlate(li, landing);
 
   // On a phone the plates are a sideways track (site-phone.css). Safari re-snaps it as the design goes on and the
   // drawings come in, and can settle on a later plate: until the visitor moves the track, it stays on the first.
@@ -37,7 +41,7 @@ export function mountLab(list) {
   });
 }
 
-function mountPlate(li) {
+function mountPlate(li, landing) {
   const box = document.createElement('div');
   box.className = 'lab-model';
   box.hidden = true;
@@ -76,7 +80,9 @@ function mountPlate(li) {
   async function tell(signal, order) {
     if (calm.matches) return;
     loadToys();
-    await wait(LEAD + order * STAGGER, signal);
+    const landed = landing(li);
+    await landed;
+    await wait(landed ? DEALT_LEAD : LEAD + order * STAGGER, signal);
     plate.state = 'telling';
     timeline.play();
     await timeline.finished;

@@ -60,6 +60,33 @@
       container-type: inline-size;
     }
 
+    /* Dealt from a pile (src/scripts/lab-deal.js): a plate is a card while it lies there and flies, and the
+       slide shows through it again once it has landed. */
+    &.has-pile li {
+      position: relative;
+      isolation: isolate;
+      /* Instead of coming into focus (site-work.css). */
+      opacity: 1;
+      filter: none;
+      translate: none;
+      transition: none;
+    }
+
+    &.has-pile li::before {
+      content: "";
+      position: absolute;
+      inset: -0.75rem;
+      z-index: -1;
+      border: 1px solid rgb(255 255 255 / 0.4);
+      background: var(--purple);
+      box-shadow: 0 1rem 2.5rem rgb(0 0 0 / 0.35);
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    &.has-pile li.is-card { will-change: transform; }
+    &.has-pile li.is-card::before { opacity: 1; transition: none; }
+
     & .when {
       order: -1;
       margin: 0.9rem 0 0.4rem;
