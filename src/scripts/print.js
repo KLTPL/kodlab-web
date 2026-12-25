@@ -31,6 +31,12 @@ export async function print(site, camera, signal, animations) {
     ));
   });
 
+  // The Lab entries' text prints line by line, but their list markers belong to no line: each entry shows with its first.
+  for (const entry of site.querySelectorAll('li:has(> h3)')) {
+    const delay = ((pageTop(entry) - first) / span) * DURATION;
+    animations.push(entry.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ms(LINE), delay: ms(delay), fill: 'backwards' }));
+  }
+
   // The view follows the head: the spring is re-aimed every frame, so it trails smoothly behind.
   const start = performance.now();
   await until(new Promise((resolve) => {
