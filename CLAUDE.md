@@ -46,7 +46,8 @@ design, so:
   opens the page built (`restore()`, no build). An inline script in `Base.astro`'s `<head>` sets `is-restoring`,
   which hides `<body>` until then, so the raw page never flashes. `unbuild()` forgets it. `place.js` saves the slide
   on `pagehide` and jumps back to it before the page shows; the browser's own scroll restoration is off (Firefox
-  replays it as a smooth scroll after the page shows, which the slides cut short).
+  replays it as a smooth scroll after the page shows, which the slides cut short). It also keeps the slide when a phone
+  is turned: upright `<body>` scrolls, on its side the page does.
 - Durations are written at nominal speed and pass through `ms()`; `PACE` in `effects.js` sets the whole
   build's speed. Change the pace there, not per animation.
 
@@ -67,7 +68,8 @@ design, so:
   a transparent CSS highlight, so lines never reflow and screen readers get the whole paragraph.
 - `slides.js`: on desktop (fine pointer, ≥ 64rem × 36rem, no reduced motion) one wheel/key gesture moves one
   slide on a spring and sets `has-slides`; elsewhere CSS scroll snap applies (`site.css`; on phones mandatory,
-  one slide per swipe, from `site-phone.css`). Resizing keeps the visitor on the slide they are on.
+  one slide per swipe, from `site-phone.css`). Resizing keeps the visitor on the slide they are on, and
+  the page follows the keyboard's focus to another slide.
 - `offer-art.js` + `offer-art-layout.js`: the Oferta slide's SVG line art, laid out in JS from measured column
   and heading boxes, drawn stroke by stroke by a pencil. `offer-pencil.js`: with a mouse, the pencil then comes to the
   pointer and the visitor draws on the slide.
@@ -81,6 +83,12 @@ design, so:
   crosses it out and the line moves up to "lat.", crossed out in turn, then lands on "podstawówki.", which the pen
   underlines (the underline stays). The reel is an aria-hidden copy laid over the line, sized from widths and
   placed by baselines, because `text-fit` grows the type without changing its computed font size or letter spacing.
+- `about-plane.js` + `plane/`: once the reel has landed, the crossed-out endings fold into a paper plane (WebGL) in the
+  slide's empty corner, on a phone in the gap above the text. Pulled back, it shows the flight it would make as a dashed
+  line (`flight.js` works both out at once: the harder the pull, the more loops), and let go it flies that line; swung
+  ahead, it goes with the hand; a click, Enter or Space leaves the throw to it. The red pen marks the flight as at school
+  (`grade.js`, which needs the strokes of every mark in `about.plane.grades`). `layout.js` finds its place: where the gap
+  is under 72px, as on the shortest phones, there is no plane.
 - `contact.js` + `contact/`: Kontakt. "Gotowe." is stamped by a stamp in 3D with smoke (`stamp*.js`, `smoke.js`); the hit
   rings the string under the address, which the pointer plucks too (`string.js`); the address, a mail link on the raw page,
   is a copy button once built (`copy.js`; its markup is the `<template>` in `Contact.astro`).
@@ -91,8 +99,8 @@ design, so:
 
 **Styles**: `build.css` (build-time UI), `built-base.css`, `site.css` (tokens, hero, shared slide rules, footer),
 `site-slides.css` (one composition per poster slide), `site-work.css` + `site-work-tap.css` (Realizacje, and its tap list), `site-offer-art.css`,
-`site-lab.css` + `site-lab-models.css` (Lab plates and their drawings), `site-about-reel.css`, `site-lede-type.css`,
-`site-contact.css` (the string and the copy button), `site-wall.css`, `site-peel.css`, `site-details.css` (selection
+`site-lab.css` + `site-lab-models.css` (Lab plates and their drawings), `site-about-reel.css`, `site-about-plane.css`,
+`site-lede-type.css`, `site-contact.css` (the string and the copy button), `site-wall.css`, `site-peel.css`, `site-details.css` (selection
 colours, the redrawn underline; `--field` and `--marker` are each slide's colours), `site-phone.css`.
 
 **Phones** (`width < 36rem`, all in `site-phone.css`): after 2020.works on a small screen, each slide makes one
@@ -109,8 +117,8 @@ treat it as the page again (its implicit root scroller). Desktop and tablet layo
 language as `{ pl, en }`); the rest of the copy is in `src/i18n/pl.ts` and `src/i18n/en.ts`, typed by `Copy` in
 `src/i18n/index.ts`. Components read it through `copy(Astro.currentLocale)` (Astro's `i18n` config: Polish at `/`,
 English at `/en/`). Scripts hold no copy: what they need is in `data-*` attributes (the reel's wrong endings, the
-build's screen-reader messages). Section ids stay Polish in both languages: they are CSS and JS hooks. The raw
-page's first line links to the other language and the build takes it away; the nav and the footer link it too.
+plane's marks, the build's screen-reader messages). Section ids stay Polish in both languages: they are CSS and JS
+hooks. The raw page's first line links to the other language and the build takes it away; the nav and the footer link it too.
 Each language has its link card (`public/img/og.png`, `og-en.png`: the built hero at 1200 × 630, retake after hero
 changes). Fonts are self-hosted Archivo (`src/fonts/`, no Google requests).
 
