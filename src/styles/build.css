@@ -27,7 +27,7 @@
   white-space: nowrap;
 }
 
-/* The vertical motion blur of the brushstroke (src/scripts/stroke.js): defined, never drawn. */
+/* The vertical motion blur of the brushstroke (src/scripts/motion/blur.js): defined, never drawn. */
 .motion-blur {
   position: absolute;
   inline-size: 0;

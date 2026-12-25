@@ -9,19 +9,13 @@
 import { cubicBezier } from './curves.js';
 import { ms, until } from './effects.js';
 import { refit } from './fit.js';
+import { createBlur } from './motion/blur.js';
 import { maxScroll } from './scroll-spring.js';
 
 const root = document.documentElement;
 const DURATION = 2700;
 /** The swipe's travel over time: it picks up speed over its first half, then tapers off. */
 const EASE = cubicBezier(0.6, 0, 0.4, 1);
-/**
- * Blur (px of standard deviation) per px/ms of speed: about the smear of a camera shutter open for
- * 10 ms, a little over half a 60 Hz frame, so the motion reads as speed and not as a smudge.
- */
-const BLUR_PER_SPEED = 3;
-/** The ceiling the blur eases into at top speed, so it never sits flat on it. */
-const BLUR_MAX = 24;
 /** The most the swipe's clock moves in one frame, in ms: after a stall it resumes, not jumps. */
 const MAX_STEP = 50;
 
@@ -32,8 +26,8 @@ const MAX_STEP = 50;
  * (build.js clears it).
  */
 export async function stroke(hero, site, parts, signal) {
-  const siteBlur = createBlur('stroke-blur', site);
-  const heroBlur = createBlur('stroke-blur-hero', hero);
+  const siteBlur = createBlur(site);
+  const heroBlur = createBlur(hero);
   let transition = null;
   try {
     transition = touchDown(() => {
@@ -133,61 +127,4 @@ function swipe(hero, siteBlur, heroBlur, signal) {
     };
     requestAnimationFrame(frame);
   });
-}
-
-/** Blur for a speed in px/ms: in proportion at first, easing into BLUR_MAX instead of hitting it. */
-const blurFor = (speed) => BLUR_MAX * Math.tanh((Math.abs(speed) * BLUR_PER_SPEED) / BLUR_MAX);
-
-const onScreen = (node) => {
-  const { top, bottom } = node.getBoundingClientRect();
-  return bottom > 0 && top < innerHeight;
-};
-
-/**
- * A vertical-only Gaussian blur over `node`: the motion is vertical, so only it smears. `update`
- * sets it from the node's speed and puts it on while the node is on screen. One blur over all the
- * slides, not one per slide, so neighbouring slides smear into each other with no seam between.
- */
-function createBlur(id, node) {
-  const ns = 'http://www.w3.org/2000/svg';
-  const svg = document.createElementNS(ns, 'svg');
-  svg.classList.add('motion-blur');
-  svg.setAttribute('aria-hidden', 'true');
-  const filter = document.createElementNS(ns, 'filter');
-  filter.id = id;
-  filter.setAttribute('x', '0');
-  filter.setAttribute('width', '1');
-  filter.setAttribute('color-interpolation-filters', 'sRGB');
-  const gauss = document.createElementNS(ns, 'feGaussianBlur');
-  filter.append(gauss);
-  svg.append(filter);
-  document.body.append(svg);
-  let last = -1;
-  let height = 0;
-  let on = false;
-  return {
-    update(speed) {
-      const deviation = Math.round(blurFor(speed) * 2) / 2;
-      if (deviation !== last) gauss.setAttribute('stdDeviation', `0 ${deviation}`);
-      last = deviation;
-      const next = deviation >= 0.5 && onScreen(node);
-      if (next && node.offsetHeight !== height) {
-        // The region reaches three deviations of the strongest blur past the node's top and bottom,
-        // so the smear is never cut off. The hero grows, so this follows its height.
-        height = node.offsetHeight;
-        const margin = (3 * BLUR_MAX) / height;
-        filter.setAttribute('y', String(-margin));
-        filter.setAttribute('height', String(1 + 2 * margin));
-      }
-      if (next !== on) {
-        if (next) node.style.filter = `url(#${id})`;
-        else node.style.removeProperty('filter');
-        on = next;
-      }
-    },
-    remove() {
-      node.style.removeProperty('filter');
-      svg.remove();
-    },
-  };
 }

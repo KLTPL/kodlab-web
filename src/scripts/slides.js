@@ -7,6 +7,7 @@
 // snap points in site.css).
 // While the slides are on, a hint at the hero's foot says so, until the visitor first moves a slide.
 
+import { sweepTo } from './jump.js';
 import { isZoomed } from './screen-height.js';
 import { createScrollSpring, maxScroll, pageTop } from './scroll-spring.js';
 
@@ -85,7 +86,11 @@ export function mountSlides() {
       hideHint();
     }
     if (reduced.matches) scrollTo({ top: list[index], behavior: 'instant' });
-    else spring.to(list[index]);
+    else if (typeof direction === 'string') {
+      // From one end to the other is a jump, not a step.
+      spring.stop();
+      sweepTo(list[index]);
+    } else spring.to(list[index]);
   }
 
   function onWheel(event) {
