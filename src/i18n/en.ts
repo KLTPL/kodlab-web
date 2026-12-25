@@ -39,6 +39,7 @@ export const en: Copy = {
         text: "Domain, hosting, updates and new features. You deal with one person.",
       },
     ],
+    clear: "Clear",
   },
   work: {
     heading: "Sites I’ve built for others.",

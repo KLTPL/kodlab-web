@@ -45,6 +45,8 @@ export interface Copy {
   offer: {
     heading: Lines;
     services: readonly [Service, Service, Service];
+    /** The button that takes the visitor's own drawing off the slide. */
+    clear: string;
   };
   work: {
     heading: string;

@@ -148,6 +148,12 @@
       & .thick { stroke-width: 4px; }
     }
 
+    /* In the blank row, under the third line. */
+    &#oferta .clear {
+      inset-block: 0 auto;
+      translate: none;
+    }
+
     &#oferta h2 {
       --fit: spans;
       margin-block-start: var(--over-heading);

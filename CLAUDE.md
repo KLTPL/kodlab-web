@@ -79,7 +79,8 @@ design, so:
   and heading boxes, drawn stroke by stroke by a pencil. On a phone (`offer-art-phone.js`) the line runs under each
   service as on ruled paper, beats through the heart on the third, and stops short on a fourth. `offer-pencil.js`: the
   visitor then draws on the slide. With a mouse, the pencil comes to the pointer. Under a finger (`offer-finger.js`) it
-  taps twice to be noticed and is taken from the end of its line; a quick swipe up or down is always the page's.
+  taps twice to be noticed and is taken from the end of its line; up or down is always the page's, unless the finger has
+  the pencil itself. `offer-clear.js`: a button, there once something is drawn, clears the slide.
 - `lab-deal.js`: where all Lab plates fit one screen, and on phones, they come in as a pile and are dealt to their places.
   `lab.js` + `lab-timeline.js` + `lab-models/`: each plate's line drawing acts its project out (a few seconds, once);
   then it is a toy (`lab-toys.js` + `lab-toys/`, one per project, by `data-model`), with a button for the keyboard. A

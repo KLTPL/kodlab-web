@@ -37,6 +37,7 @@ export const pl: Copy = {
         text: "Domena, hosting, aktualizacje i nowe funkcje. Piszesz do jednej osoby.",
       },
     ],
+    clear: "Wyczyść",
   },
   work: {
     heading: "Strony, które zbudowałem dla innych.",

@@ -38,6 +38,28 @@
   }
 }
 
+/* Takes the visitor's lines off again: at the left, between the drawings and the statement. It takes no room of its own,
+   or the slide would be laid out anew. */
+#oferta.is-styled .clear {
+  position: absolute;
+  grid-area: 2 / 1 / 3 / 2;
+  inset: auto auto 0 0;
+  min-block-size: 2.75rem;
+  padding: 0 0.75rem 0 0;
+  border: 0;
+  translate: 0 60%;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 1rem;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+  touch-action: manipulation;
+
+  &[hidden] { display: none; }
+}
+
 /* The pencil is with the pointer, and in its place. Under a finger the slide is paper then: no text to select. */
 #oferta.has-pencil { cursor: none; }
 

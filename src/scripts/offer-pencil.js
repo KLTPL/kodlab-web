@@ -1,11 +1,13 @@
 // Take the pencil: once the Oferta line is drawn (offer-art.js), the pencil that drew it is the visitor's, and so is the
 // slide, to draw on. It comes to a mouse by itself; a finger takes it from the end of its line (offer-finger.js). Left alone,
-// it goes back there. What is drawn stays for as long as the page stands, or until the slide changes size.
+// it goes back there. What is drawn stays for as long as the page stands, until the slide changes size or the visitor clears
+// it (offer-clear.js).
 // Not with reduced motion. Styles: src/styles/site-offer-art.css.
 
 import { isSeen } from './arrivals.js';
 import { calm, desktop, loop, onEnd, whileBuilt } from './motion/live.js';
 import { Spring } from './motion/spring.js';
+import { clearButton, unDraw } from './offer-clear.js';
 import { withFinger } from './offer-finger.js';
 
 /** A pointer still for this many ms lets the pencil go home. */
@@ -30,6 +32,11 @@ function lend(live, section) {
   const sheet = document.createElementNS(NS, 'g');
   sheet.setAttribute('class', 'drawn');
   node.before(sheet);
+  const button = clearButton(live, section, () => {
+    button.hidden = true;
+    unDraw(live, [...sheet.children]);
+    if (hand) hand.here = false;
+  });
   let home = null; // where the pencil rests, while it is with the visitor
   let hand = null; // where the hand holds it
   let stroke = null;
@@ -105,6 +112,7 @@ function lend(live, section) {
       stroke = null;
       section.classList.remove('has-pencil');
       sheet.replaceChildren();
+      button.hidden = true;
     }
     size = now;
   });
@@ -160,7 +168,9 @@ function lend(live, section) {
     },
     /** The line ends, and stays, or is taken back. */
     release(keep = true) {
-      if (!keep) stroke?.path.remove();
+      if (!stroke) return;
+      if (keep) button.hidden = false;
+      else stroke.path.remove();
       stroke = null;
     },
   };

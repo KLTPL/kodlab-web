@@ -1,11 +1,11 @@
 // The Oferta pencil under a finger (offer-pencil.js). It stands at the end of a line that stops short, and taps on the
 // paper twice once it has drawn the slide: it is waiting for someone. A finger that takes it carries that line on, holding
-// it wherever it has touched it. For a few seconds after that the whole slide is paper: the pencil comes to where the
-// finger draws.
+// it wherever it has touched it. For a moment after that the whole slide is paper: the pencil comes to where the finger
+// draws.
 //
-// The same finger may want the next slide. So a quick swipe up or down is the page's from anywhere, the pencil included,
-// and a finger that goes sideways, takes its time or rests first draws. Whatever turns out to have been a swipe leaves no
-// line behind.
+// The same finger may want the next slide, and that comes first. Up or down is the page's from anywhere, however slow,
+// and sends the pencil home; only a finger that sets off sideways draws, or one that has the pencil itself and does not
+// swipe. Whatever turns out to have been a swipe leaves no line behind.
 
 import { isSeen } from './arrivals.js';
 import { topOf } from './jump.js';
@@ -13,9 +13,7 @@ import { calm, clamp, phone, scroller, slides, story, touch, wait } from './moti
 import { follow, isSideways } from './motion/touch.js';
 
 /** For this many ms after a stroke the visitor is still drawing; then the pencil goes back to its line. */
-const BUSY = 5000;
-/** A finger that has rested for this many ms before it moves is about to draw. */
-const REST = 140;
+const BUSY = 1500;
 /** A swipe: how fast it sets off and still goes when the finger is lifted, in px per ms, where a line has slowed down by
     then (over the last so many ms), and how far and how straight it goes at least. */
 const SWIPE = { sets: 0.7, ends: 0.55, lately: 70, far: 70, straight: 2.6 };
@@ -63,16 +61,15 @@ export function withFinger(live, section, pencil) {
       if (!touch.matches || calm.matches || !isSeen(section)) return;
       const from = place(event);
       const { isOut: busy, tip } = pencil;
-      const holds = !busy && isOnPencil(from);
-      finger = { from, busy, trail: [], length: 0, wanted: busy || holds || isInRow(from), holds };
-      // Held by its body, it draws where its tip is.
-      finger.grip = holds ? { x: tip.x - from.x, y: tip.y - from.y } : { x: 0, y: 0 };
+      const holds = isOnPencil(from);
+      finger = { from, busy, trail: [], length: 0, wanted: busy || holds || isInRow(from), holds, button: event.target.closest('button') };
+      // Taken from its line by its body, it draws where its tip is; after that, where the finger is.
+      finger.grip = holds && !busy ? { x: tip.x - from.x, y: tip.y - from.y } : { x: 0, y: 0 };
       if (!busy) pencil.come(tip, BUSY, finger.wanted);
     },
     wants(x, y, ms) {
       if (!finger?.wanted) return false;
-      if (isSideways(x, y) || ms > REST) return true;
-      return (finger.busy || finger.holds) && Math.hypot(x, y) / Math.max(ms, 1) < SWIPE.sets;
+      return isSideways(x, y) || (finger.holds && Math.hypot(x, y) / Math.max(ms, 1) < SWIPE.sets);
     },
     move(event, time) {
       const { from, trail } = finger;
@@ -89,15 +86,15 @@ export function withFinger(live, section, pencil) {
     },
     end(ours, lifted) {
       if (!finger) return;
-      const { from, busy, wanted, draws, length } = finger;
-      if (ours === false || !wanted) {
-        if (!busy) pencil.leave();
-      } else if (!lifted) {
+      const { from, wanted, draws, length } = finger;
+      if (ours === false || !wanted) pencil.leave();
+      else if (!lifted) {
         // A second finger makes it a pinch, and a line that has only just begun was a part of that.
         pencil.release(length > SWIPE.far);
       } else if (!draws || length < TAP) {
         pencil.release(false);
-        tap(from);
+        // A browser takes a touch near a button for one on it, so only a tap is the button's: a drag from there draws.
+        if (!finger.button) tap(from);
       } else {
         const swiped = isSwipe();
         pencil.release(!swiped);
@@ -114,7 +111,7 @@ export function withFinger(live, section, pencil) {
 
   /** A tap calls the pencil, or picks it up; while the visitor is drawing it is a dot, as on an i. */
   function tap(at) {
-    if (!finger.holds) pencil.come(tipFor(at), BUSY);
+    if (finger.busy || !finger.holds) pencil.come(tipFor(at), BUSY);
     if (!finger.busy) return;
     pencil.press(at);
     pencil.draw({ x: at.x + 2.5, y: at.y + 0.5 });
