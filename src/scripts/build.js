@@ -50,6 +50,7 @@ export async function build(fontsReady) {
   camera = createScrollSpring(ms(350) / 1000);
   scrollTo(0, 0);
   root.classList.add('is-building');
+  document.dispatchEvent(new CustomEvent('kodlab:building'));
   try {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
       await until(fontsReady, signal);

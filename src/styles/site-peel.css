@@ -1,0 +1,46 @@
+/*
+  The loose corner at the end of the built page (src/scripts/peel.js): a layer over everything with the raw page beyond
+  the fold and the sticker's back before it. The script turns them; only the corner itself can be touched.
+*/
+
+.peel {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  overflow: clip;
+  pointer-events: none;
+
+  & div { position: absolute; inset: 0 auto auto 0; transform-origin: 0 0; }
+
+  /* As long as the screen's diagonal, so that they cover it at any angle. */
+  & :is(.peel-far, .peel-near) { inline-size: var(--reach); block-size: calc(2 * var(--reach)); overflow: hidden; }
+  & :is(.peel-raw, .peel-back) { inline-size: 100vw; block-size: 100vh; background: #fff; }
+  & :is(.peel-shade, .peel-curl) { block-size: calc(2 * var(--reach)); }
+  & :is(.peel-far, .peel-near, .peel-raw, .peel-back, .peel-shade, .peel-curl) { will-change: transform; }
+
+  /* Its shadow tree resets everything, visibility too: unset, it would stay in sight while the layer is hidden. The page
+     runs on below the screen: the layer cuts it off, and a cut of its own, at an angle, would cost a picture more. */
+  & .peel-raw { visibility: inherit; overflow: visible; }
+  & .peel-shade { inline-size: 90px; background: linear-gradient(to right, rgb(0 0 0 / 0.42), rgb(0 0 0 / 0)); }
+  & .peel-back { overflow: hidden; background: #e4e4e4; box-shadow: 0 0 26px rgb(0 0 0 / 0.42); }
+  & .peel-curl { inline-size: 210px; background: linear-gradient(to right, #9d9d9d, #d9d9d9 10%, #fff 24%, #f3f3f3 45%, #e4e4e4); }
+
+  & .peel-corner {
+    inset: auto 0 0 auto;
+    inline-size: 8.5rem;
+    block-size: 7rem;
+    clip-path: polygon(100% 0, 100% 100%, 0 100%);
+    cursor: grab;
+    pointer-events: auto;
+    touch-action: none;
+
+    /* A thumb scrolls from about here: only the corner itself is taken from it. */
+    @media (hover: none) { inline-size: 5.25rem; block-size: 4.25rem; }
+  }
+
+  &.is-held .peel-corner { cursor: grabbing; }
+  &.is-flat > :is(.peel-far, .peel-near) { visibility: hidden; }
+}
+
+/* On the poster wall the page's end is a poster like the others. */
+.has-wall .peel { display: none; }

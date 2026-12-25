@@ -1,7 +1,7 @@
 // Entry point. The page arrives as plain HTML; nothing here changes how it looks until the
 // visitor clicks the one link on it, or comes back to a page they built earlier in this tab.
 
-import { build, isBuilding, restore, skip, unbuild } from './build.js';
+import { build, isBuilding, restore, skip } from './build.js';
 import { refit } from './fit.js';
 import { mountPeek } from './peek.js';
 import { mountWorkTap } from './work-tap.js';
@@ -18,6 +18,8 @@ import { remembered } from './remember.js';
 import { mountPlace } from './place.js';
 import { mountJump } from './jump.js';
 import { mountWall } from './wall.js';
+import { mountPeel } from './peel.js';
+import { mountUndo } from './undo.js';
 
 /**
  * Fonts download while the visitor reads the raw page, so the build never waits on the network.
@@ -41,9 +43,6 @@ document.querySelector('.trigger').addEventListener('click', (event) => {
   build(fontsReady);
 });
 
-// "Zbuduj od zera" in the navigation, "Pokaż bez CSS" in the footer.
-for (const button of document.querySelectorAll('.unbuild')) button.addEventListener('click', unbuild);
-
 document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape' && isBuilding()) skip();
 });
@@ -59,6 +58,8 @@ mountReveal('.work tbody tr, .lab li');
 mountSlides();
 mountJump();
 mountWall(document.querySelector('.nav'));
+mountPeel();
+mountUndo();
 mountOfferArt(document.querySelector('.offer-art'));
 mountLab(document.querySelector('.lab'));
 mountLabSwipe(document.querySelector('.lab'));
