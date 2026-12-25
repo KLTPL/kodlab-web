@@ -84,8 +84,9 @@ design, so:
   the pencil itself. `offer-clear.js`: a button, there once something is drawn, clears the slide.
 - `lab-deal.js`: where all Lab plates fit one screen, and on phones, they come in as a pile and are dealt to their places.
   `lab.js` + `lab-timeline.js` + `lab-models/`: each plate's line drawing acts its project out (a few seconds, once);
-  then it is a toy (`lab-toys.js` + `lab-toys/`, one per project, by `data-model`), with a button for the keyboard. A
-  drawing's markup is its last frame, so reduced motion just shows it. Windows take the height the screen leaves (up to 16:10) so both rows
+  then it is a toy (`lab-toys.js` + `lab-toys/`, one per project, by `data-model`), with a button for the keyboard. On a
+  touch screen (`lab-finger.js`) a finger does what the mouse does, and a hand (`lab-hand.js`) plays each toy once and then
+  waits on what is loose in it: without it the drawings look like links. A drawing's markup is its last frame, so reduced motion just shows it. Windows take the height the screen leaves (up to 16:10) so both rows
   fit; drawings are 320 × 200 but only the band y 20–180 is sure to show, so keep what matters inside it. On phones
   the plates are a sideways track that `lab-swipe.js` moves one plate per swipe (the native fling skipped several) or per tap on its two arrows.
 - `about-reel.js`: the O mnie heading's last word reads "wczoraj."; once the line is fully in view a red pen
@@ -123,6 +124,19 @@ spacing and small type shrink with the screen's height (`--vh` clamps) and every
 (320 × 568 too). Once built, phones scroll `<body>`, not the page, so the
 browser's address bar stays put instead of moving mid-swipe; `<body>` starts 1px above the screen, or Chrome would
 treat it as the page again (its implicit root scroller). Desktop and tablet layouts are untouched by it.
+
+**Adding a Lab project**: a plate is something to play with, on a phone as much as with a mouse. Each has all of this:
+1. Its entry in `src/data/lab.ts`, first in the list, with a new `LabModel`. `pnpm check` now fails until steps 2 and 3
+   are whole.
+2. A drawing in `lab-models/` that tells in a few seconds what the project does, and rests on its last frame.
+3. A toy in `lab-toys/` that goes on from that frame and does the project's own thing (`contract.ts` says what each method
+   is for). The same play works by mouse and by finger: whatever the mouse finds by hovering stands in view where
+   `by.finger`, `reach()` says what a finger can take hold of, with `by.slack` around it, and `hint()` gives the hand a
+   gesture that shows the toy at its best.
+4. Room: the desktop slide's cells and the pile (`site-lab.css`, `lab-deal.js`) are made for seven plates.
+Done when, at 390 × 844 with touch, after its story: the hand plays the toy and rests on something loose, in full view; a
+finger taking that thing moves neither the page nor the track; a quick sideways swipe elsewhere on the window still turns
+the plate; and nothing asks for frames once it has settled.
 
 **Content**: client sites in `src/data/clients.ts`, personal projects in `src/data/lab.ts` (text written per
 language as `{ pl, en }`); the rest of the copy is in `src/i18n/pl.ts` and `src/i18n/en.ts`, typed by `Copy` in

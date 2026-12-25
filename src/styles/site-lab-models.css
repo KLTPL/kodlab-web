@@ -121,4 +121,13 @@
   & .toy-route:not(.ink) { stroke-dasharray: 2 5; }
   /* Coins on a pile, told apart by their rims. */
   & .toy-coin { stroke: var(--panel); stroke-width: 1.5; }
+
+  /* The hand that shows how to play on a touch screen (src/scripts/lab-hand.js): the one solid thing among lines. */
+  & .lab-hand {
+    pointer-events: none;
+
+    & .palm { fill: currentColor; stroke: var(--panel); stroke-width: 2.5; paint-order: stroke; }
+    & .folds { fill: none; stroke-width: 1.25; }
+    & .ring { opacity: 0; }
+  }
 }

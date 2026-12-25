@@ -1,6 +1,7 @@
 // Warcabownik as a toy: a game against its bot. The solid pieces are the visitor's and go down the board. The one under
 // the pointer shows where it can go; drag it there, or press the square. The bot weighs its answer, as in the story,
-// and plays it. Once a side has nowhere to go, the winner's pieces hop and the board is set out again.
+// and plays it. Once a side has nowhere to go, the winner's pieces hop and the board is set out again. On a touch screen
+// one of the pieces that can go is always lit.
 // The rules and the bot: draughts-rules.js.
 
 import { after, crowns, movesOf, think } from './draughts-rules.js';
@@ -18,7 +19,7 @@ const centre = ([col, row]) => ({ x: SQUARE / 2 + col * SQUARE, y: TOP + SQUARE 
 const squareAt = ({ x, y }) => [Math.floor(x / SQUARE), Math.floor((y - TOP) / SQUARE)];
 const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - 2 * (1 - t) ** 2);
 
-export default function draughts(svg, signal) {
+export default function draughts(svg, signal, by) {
   // The story's pieces, as it left them, are this game's opening.
   const told = [...svg.children].filter(({ localName }) => localName === 'g');
   const opening = told.filter((node) => !node.querySelector('.taken')).map((node) => {
@@ -152,7 +153,8 @@ export default function draughts(svg, signal) {
     cols = [Math.ceil((160 - half) / SQUARE), Math.floor((160 + half) / SQUARE) - 1];
     mine = movesOf(1, pieces, cols);
     if (mine.length === 0) return over(-1);
-    if (pointer) look(pointer);
+    if (by.finger) select(mine[0].piece);
+    else if (pointer) look(pointer);
     return undefined;
   }
 
@@ -179,15 +181,14 @@ export default function draughts(svg, signal) {
 
   // --- the pointer
 
-  const movable = (point) => mine.map(({ piece }) => piece).find((piece) => {
-    const { x, y } = centre(piece.square);
-    return Math.hypot(point.x - x, point.y - y) < SQUARE / 2;
-  }) ?? null;
-  const nearest = (point) => mine.map(({ piece }) => piece).reduce((best, piece) => {
-    const far = (one) => Math.hypot(point.x - centre(one.square).x, point.y - centre(one.square).y);
-    return best && far(best) <= far(piece) ? best : piece;
-  }, null);
-  const target = (point) => (chosen ? movesFor(chosen).find(({ path }) => Math.hypot(point.x - centre(path.at(-1)).x, point.y - centre(path.at(-1)).y) < REACH) ?? null : null);
+  const away = (point, square) => Math.hypot(point.x - centre(square).x, point.y - centre(square).y);
+  const nearest = (point) => mine.map(({ piece }) => piece)
+    .reduce((best, piece) => (best && away(point, best.square) <= away(point, piece.square) ? best : piece), null);
+  function movable(point) {
+    const piece = nearest(point);
+    return piece && away(point, piece.square) < Math.max(SQUARE / 2, by.slack) ? piece : null;
+  }
+  const target = (point) => (chosen ? movesFor(chosen).find(({ path }) => away(point, path.at(-1)) < Math.max(REACH, by.slack)) ?? null : null);
 
   function look(point) {
     const move = target(point);
@@ -255,6 +256,18 @@ export default function draughts(svg, signal) {
     act() {
       const move = mine.length > 0 && !held && think(1, pieces, cols, 3);
       if (move) visitor(move);
+    },
+    reach(point) {
+      if (mine.length === 0) return undefined;
+      return !target(point) && movable(point) ? 'hold' : 'tap';
+    },
+    /** A piece picked up and put back: the game is the visitor's. */
+    hint() {
+      if (mine.length === 0 || held) return null;
+      const [{ piece, path }] = chosen ? movesFor(chosen) : mine;
+      const [from, to] = [centre(piece.square), centre(path[0])];
+      const near = { x: mix(from.x, to.x, 0.55), y: mix(from.y, to.y, 0.55) };
+      return { path: [from, near, near, from] };
     },
   };
 }

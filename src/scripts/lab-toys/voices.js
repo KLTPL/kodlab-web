@@ -14,6 +14,9 @@ export function unlock() {
   return context.resume();
 }
 
+/** Whether a sound asked for now would be heard at once: not before the visitor's first press, or it would come late. */
+export const isAudible = () => context?.state === 'running';
+
 /** One tone that rises over `attack` and dies away over `decay` seconds, `at` seconds from now. */
 function tone(frequency, { to = frequency, type = 'sine', gain = 0.2, attack = 0.003, decay = 0.2, at = 0 } = {}) {
   if (!context) return;

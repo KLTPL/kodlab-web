@@ -5,6 +5,7 @@
 
 import type { Localized } from "../i18n";
 
+/** Each has a drawing and a toy that works by mouse and by finger: "Adding a Lab project" in CLAUDE.md. */
 export type LabModel =
   | "eventownik" | "hydrosoil" | "warcabownik" | "openmerge" | "dotknij-obrazu" | "szachy" | "grafy";
 

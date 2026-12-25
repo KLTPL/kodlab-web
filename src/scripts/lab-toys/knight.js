@@ -1,5 +1,6 @@
 // Szachy online as a toy: the white knight goes on taking the black pieces. Its moves light up as the pointer
-// comes over the board; drag it or click a lit square. When the last piece is gone they all come back.
+// comes over the board; drag it or click a lit square. When the last piece is gone they all come back. On a touch screen
+// they are lit all the time.
 
 import { loop, onEnd } from '../motion/live.js';
 
@@ -12,7 +13,7 @@ const centre = ([col, row]) => ({ x: LEFT + SIZE / 2 + col * SIZE, y: TOP + SIZE
 const squareAt = ({ x, y }) => [Math.floor((x - LEFT) / SIZE), Math.floor((y - TOP) / SIZE)];
 const same = (a, b) => a[0] === b[0] && a[1] === b[1];
 
-export default function knight(svg, signal) {
+export default function knight(svg, signal, by) {
   const pieces = [...svg.querySelectorAll('.piece:not(.taken)')].map((node) => {
     const holder = node.parentElement;
     const [, x, y] = holder.getAttribute('transform').match(/translate\(([-\d.]+) ([-\d.]+)\)/).map(Number);
@@ -104,10 +105,28 @@ export default function knight(svg, signal) {
     }
   });
   const legal = (square) => moves().some((move) => same(move, square));
+  const away = ({ x, y }, square) => Math.hypot(x - centre(square).x, y - centre(square).y);
+  /** The square the knight can go to at `point`. A finger need not hit it exactly. */
+  function goal(point) {
+    const near = moves().reduce((best, move) => (best && away(point, best) <= away(point, move) ? best : move), null);
+    const exact = squareAt(point);
+    if (legal(exact)) return exact;
+    return near && away(point, near) < by.slack ? near : null;
+  }
+  const onHorse = (point) => same(squareAt(point), horse.square) || Math.hypot(point.x - at.x, point.y - at.y) < by.slack;
+  /** Takes a piece if it can, or goes where it can take one next. */
+  function choice() {
+    const prey = (square) => others().some((piece) => same(piece.square, square));
+    const near = (square) => JUMPS.some(([dx, dy]) => prey([square[0] + dx, square[1] + dy]));
+    const options = moves();
+    return options.find(prey) ?? options.find(near) ?? options[0];
+  }
   const aim = (point) => {
     const square = squareAt(point);
     svg.style.cursor = same(square, horse.square) ? 'grab' : legal(square) ? 'pointer' : '';
   };
+
+  if (by.finger) light(true);
 
   return {
     move(point) {
@@ -118,23 +137,24 @@ export default function knight(svg, signal) {
       } else aim(point);
     },
     down(point) {
+      if (flight?.home) flight = null;
       if (flight) return;
       if (!lights.childElementCount) light(true);
-      const square = squareAt(point);
-      if (same(square, horse.square)) {
+      const square = goal(point);
+      if (!square && onHorse(point)) {
         held = point;
         start = point;
         svg.style.cursor = 'grabbing';
         wake();
-      } else if (legal(square)) go(square);
+      } else if (square) go(square);
     },
     up(point) {
       if (!held) return;
       held = null;
-      const square = squareAt(point);
-      if (Math.hypot(point.x - start.x, point.y - start.y) > 6 && legal(square)) go(square);
+      const square = goal(point);
+      if (Math.hypot(point.x - start.x, point.y - start.y) > 6 && square) go(square);
       else {
-        flight = { from: { ...at }, to: centre(horse.square), t: 0.5, land: () => light(true) };
+        flight = { from: { ...at }, to: centre(horse.square), t: 0.5, home: true, land: () => light(true) };
         wake();
       }
       aim(point);
@@ -142,13 +162,14 @@ export default function knight(svg, signal) {
     leave() {
       if (!held) light(false);
     },
-    /** Takes a piece if it can, or goes where it can take one next. */
     act() {
-      if (flight || held) return;
-      const prey = (square) => others().some((piece) => same(piece.square, square));
-      const near = (square) => JUMPS.some(([dx, dy]) => prey([square[0] + dx, square[1] + dy]));
-      const options = moves();
-      go(options.find(prey) ?? options.find(near) ?? options[0]);
+      if (!flight && !held) go(choice());
     },
+    reach(point) {
+      if (flight && !flight.home) return undefined;
+      if (goal(point)) return 'tap';
+      return onHorse(point) ? 'hold' : undefined;
+    },
+    hint: () => (flight || held ? null : { path: [centre(horse.square), centre(choice())] }),
   };
 }

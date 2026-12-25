@@ -1,6 +1,6 @@
 // Eventownik as a toy: the guest under the pointer gets up, and an empty seat shows who could sit there. A press on a
 // seat sends its guest away or lets one in (drag to do a whole row), and the form's button signs up one more. When the
-// event is full the button empties the room.
+// event is full the button empties the room. A finger only taps here.
 
 import { onEnd } from '../motion/live.js';
 
@@ -9,9 +9,10 @@ const SEATS = ROWS.flatMap((y) => COLS.map((x) => [x, y]));
 const BUTTON = { x: 66, y: 151 };
 const IN = { duration: 420, easing: 'cubic-bezier(0.3, 1.6, 0.5, 1)', fill: 'both' };
 const OUT = { duration: 200, easing: 'ease-in', fill: 'both' };
+const SHOWN = 5; // the seat the hand taps
 const FAINT = { scale: 0.85, opacity: 0.35, translate: '0 0' };
 
-export default function seats(svg, signal) {
+export default function seats(svg, signal, by) {
   const guests = [...svg.querySelectorAll('.avatar')];
   const button = svg.querySelector('.button');
   const taken = guests.map(() => true);
@@ -43,8 +44,12 @@ export default function seats(svg, signal) {
     if (free < 0) taken.forEach((_, index) => set(index, false, { delay: index * 35 }));
     else set(free, true, { from: `${BUTTON.x - SEATS[free][0]}px ${BUTTON.y - SEATS[free][1]}px` });
   }
-  const seatAt = ({ x, y }) => SEATS.findIndex(([cx, cy]) => Math.hypot(x - cx, y - cy) < 18);
-  const onButton = ({ x, y }) => Math.abs(x - BUTTON.x) < 30 && Math.abs(y - BUTTON.y) < 11;
+  function seatAt({ x, y }) {
+    const far = SEATS.map(([cx, cy]) => Math.hypot(x - cx, y - cy));
+    const near = far.indexOf(Math.min(...far));
+    return far[near] < Math.max(18, by.slack) ? near : -1;
+  }
+  const onButton = ({ x, y }) => Math.abs(x - BUTTON.x) < 30 + by.slack / 2 && Math.abs(y - BUTTON.y) < 11 + by.slack / 2;
 
   onEnd(signal, () => {
     svg.style.removeProperty('cursor');
@@ -71,5 +76,10 @@ export default function seats(svg, signal) {
       hover(-1);
     },
     act: sign,
+    reach: (point) => (seatAt(point) >= 0 || onButton(point) ? 'tap' : undefined),
+    hint() {
+      const [x, y] = SEATS[SHOWN];
+      return { path: [{ x, y }] };
+    },
   };
 }

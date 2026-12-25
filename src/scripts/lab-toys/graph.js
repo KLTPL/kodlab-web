@@ -14,7 +14,7 @@ const SHORTER = 2; // two ways about as long would flicker: the one that shows s
 const BAND = [34, 166];
 const POP = { duration: 380, easing: 'cubic-bezier(0.3, 1.5, 0.5, 1)' };
 
-export default function graph(svg, signal) {
+export default function graph(svg, signal, by) {
   const [edges, waves] = ['edge', 'wave'].map((name) => [...svg.querySelectorAll(`.${name}`)]);
   const route = svg.querySelector('.route');
   const nodes = [...svg.querySelectorAll('.node')].map((el) => {
@@ -22,6 +22,7 @@ export default function graph(svg, signal) {
     return { id: el.dataset.node, el, x, y, vx: 0, vy: 0, home: { x, y } };
   });
   const byId = Object.fromEntries(nodes.map((node) => [node.id, node]));
+  const corner = nodes.reduce((a, b) => (b.x - b.y > a.x - a.y ? b : a)); // the top right one, which the hand shows
   const nearest = (x, y) => nodes.reduce((a, b) => (Math.hypot(b.x - x, b.y - y) < Math.hypot(a.x - x, a.y - y) ? b : a));
   const links = edges.map((el) => {
     const [x0, y0, x1, y1] = el.getAttribute('d').match(/[-\d.]+/g).map(Number);
@@ -129,10 +130,11 @@ export default function graph(svg, signal) {
     wake();
   }
   const distance = (node, { x, y }) => Math.hypot(node.x - x, node.y - y);
+  const isOn = (node, at) => distance(node, at) < Math.max(REACH, by.slack);
   function look(at) {
     const node = nearest(at.x, at.y);
     if (distance(node, at) < distance(target, at) - STICK) aim(node);
-    svg.style.cursor = distance(node, at) < REACH ? 'grab' : '';
+    svg.style.cursor = isOn(node, at) ? 'grab' : '';
   }
 
   /** Where a node is dropped is where it lives from now on, and the edges are as long as they are. */
@@ -170,7 +172,7 @@ export default function graph(svg, signal) {
     down(at) {
       const node = nearest(at.x, at.y);
       aim(node);
-      if (distance(node, at) >= REACH) return;
+      if (!isOn(node, at)) return;
       held = node;
       grip = { x: node.x - at.x, y: node.y - at.y };
       svg.style.cursor = 'grabbing';
@@ -186,6 +188,12 @@ export default function graph(svg, signal) {
     act() {
       const others = nodes.filter(({ id }) => id !== START);
       aim(others[(others.indexOf(target) + 1) % others.length]);
+    },
+    reach: (at) => (isOn(nearest(at.x, at.y), at) ? 'hold' : 'tap'),
+    /** The way to the last node in the top row, which is then pulled a little further in. */
+    hint() {
+      const { x, y } = corner;
+      return { path: [{ x, y }, { x: x - 22, y: y + 26 }] };
     },
   };
 }

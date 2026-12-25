@@ -1,10 +1,11 @@
 // Once a Lab plate has told its story, its drawing is the visitor's: seats fill, water runs, the bot plays draughts back
 // (lab-toys/). A move of the mouse over the drawing is enough to start; a press during the story skips to its end. A
-// finger scrolls the page and swipes the plates, so there it only taps. From the keyboard, a button over the drawing
-// does what a press would. What the visitor has done stays until the page is taken apart.
+// finger does the same as the mouse (lab-finger.js). From the keyboard, a button over the drawing does what a press would.
+// What the visitor has done stays until the page is taken apart.
 // The toys are fetched when the first story starts: the landing page does without them.
 
-import { calm } from './motion/live.js';
+import { withFinger } from './lab-finger.js';
+import { calm, touch } from './motion/live.js';
 
 // Scrolling slides plates under a resting pointer, and the browser reports that as a move onto them: only a move of the
 // mouse itself counts. A plate's own listener runs before this one, so it still sees where the pointer was.
@@ -19,11 +20,13 @@ export const loadToys = () => (toys ??= import('./lab-toys/index.js').then(({ TO
 
 /**
  * Lets the visitor play with one plate. `plate` is lab.js's: { li, box, model, state }, with `skip()` to end its story.
- * Returns `end`, which puts the drawing back.
+ * Returns `invite`, to be called once the story is over, and `end`, which puts the drawing back.
  */
 export function mountToy(plate, label) {
   const { li, box, model: { svg } } = plate;
-  let playing = null; // the toy from its first touch on, with its controller
+  const by = { finger: touch.matches, slack: 0, hand: false }; // who plays (lab-toys/contract.ts)
+  let playing = null; // the toy from its first touch on
+  let life = new AbortController(); // until the drawing is put back
   let over = false;
   let pressed = false;
 
@@ -33,22 +36,25 @@ export function mountToy(plate, label) {
   }
   const ready = () => plate.state === 'told' && !calm.matches;
 
-  /** Starts the toy if need be and hands it to `use`; a toy still on its way answers as soon as it is here. */
-  async function play(use) {
+  /** Resolves to the toy, started if need be, or to null if the drawing is not the visitor's any more. */
+  async function start() {
     const TOYS = await loadToys();
-    if (!ready()) return;
-    if (!playing) {
-      const controller = new AbortController();
-      playing = { controller, ...TOYS[li.dataset.model](svg, controller.signal) };
-    }
-    use(playing);
+    if (!ready()) return null;
+    playing ??= TOYS[li.dataset.model](svg, life.signal, by);
+    return playing;
   }
+  /** Hands the toy to `use`; one still on its way answers as soon as it is here. */
+  const play = (use) => start().then((toy) => { if (toy) use(toy); });
+  const finger = withFinger(plate, { by, at, ready, start, playing: () => playing });
   const wind = () => { if (plate.state === 'telling') plate.skip(); };
   function end() {
-    playing?.controller.abort(new DOMException('Toy put away', 'AbortError'));
+    life.abort(new DOMException('Toy put away', 'AbortError'));
+    life = new AbortController();
     playing = null;
     over = false;
+    finger.end();
   }
+  const byMouse = () => Object.assign(by, { finger: false, slack: 0 });
   function leave() {
     if (over) playing?.leave();
     over = false;
@@ -61,8 +67,9 @@ export function mountToy(plate, label) {
       return;
     }
     over = true;
+    byMouse();
     const point = at(event);
-    play((toy) => { if (over) toy.move?.(point); });
+    play((toy) => { if (over) toy.move(point); });
   });
   li.addEventListener('pointerleave', leave);
   box.addEventListener('pointerdown', (event) => {
@@ -73,6 +80,7 @@ export function mountToy(plate, label) {
     li.setPointerCapture(event.pointerId);
     over = true;
     pressed = true;
+    byMouse();
     const point = at(event);
     play((toy) => toy.down(point));
   });
@@ -81,7 +89,7 @@ export function mountToy(plate, label) {
       if (!pressed) return;
       pressed = false;
       const point = at(event);
-      play((toy) => toy.up?.(point));
+      play((toy) => toy.up(point));
     });
   }
   // A tap; the mouse has had its answer on the press. Ahead of what the drawing itself does with a click.
@@ -90,11 +98,7 @@ export function mountToy(plate, label) {
     event.stopPropagation();
     if (pointer.type === 'mouse') return;
     wind();
-    const point = at(event);
-    play((toy) => {
-      toy.down(point);
-      toy.up?.(point);
-    });
+    finger.tap(event);
   }, { capture: true });
 
   const button = document.createElement('button');
@@ -115,5 +119,5 @@ export function mountToy(plate, label) {
   offer();
   calm.addEventListener('change', offer);
 
-  return end;
+  return { invite: () => finger.invite(life.signal), end };
 }

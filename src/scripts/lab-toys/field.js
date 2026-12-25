@@ -1,8 +1,10 @@
 // HydroSoil as a toy: the ground follows the pointer that presses on it, the cloud follows the one above it and rains,
 // and the water runs where the ground lets it. The water is a row of columns joined by pipes: each pipe speeds up
 // towards the lower surface, and no column gives more than it holds.
+// Under a finger the cloud stays in the sky, and rains for as long as it is held, wherever it is dragged. A tap on the sky
+// calls it there for a shower, and one on the ground leaves a hollow.
 
-import { clamp, loop, onEnd } from '../motion/live.js';
+import { clamp, loop, onEnd, story, tween } from '../motion/live.js';
 import { Spring } from '../motion/spring.js';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -14,9 +16,12 @@ const BRUSH = 30; // the reach of a dig, in the drawing's units
 const [HIGHEST, LOWEST] = [62, 176];
 const DROP = 5.5; // how much water a drop brings
 const LEVELS = [[126, 30, 170], [129, 168, 308]]; // the story's ponds: level, from, to
-const SHOWER = 1400; // ms of rain from one press of the button
+const SHOWER = 1400; // ms of rain from one press of the button, or a tap
+const CLOUD = { y: 36, half: 30, high: 16 }; // its middle, and its size from there
+const HOLLOW = { deep: 20, ms: 260 };
+const TAP = 5; // a finger that has moved less than this has tapped
 
-export default function field(svg, signal) {
+export default function field(svg, signal, by) {
   const line = svg.querySelector(':scope > path:not([class])');
   const original = line.getAttribute('d');
   const [air, soil] = ['air', 'soil'].map((name) => svg.querySelector(`#lab-hydro-${name} path`));
@@ -57,6 +62,7 @@ export default function field(svg, signal) {
   let drops = [];
   let pointer = null;
   let pressed = null; // 'dig' or 'pour'
+  let start = null; // where the finger came down, and how far from the cloud's middle it has it
   let owed = 0;
   let shower = 0;
   const cloudX = new Spring({ response: 0.35, damping: 0.8, value: 86 });
@@ -75,8 +81,8 @@ export default function field(svg, signal) {
   }
 
   const wake = loop(signal, (dt) => {
-    const sky = pointer && pressed !== 'dig' && pointer.y < ground[column(pointer.x)] - 8;
-    cloudIn.target = sky ? 1 : 0;
+    const sky = pointer && pressed !== 'dig' && (by.finger || isSky(pointer));
+    cloudIn.target = sky || by.finger ? 1 : 0;
     if (sky) cloudX.target = pointer.x;
     for (const spring of [cloudX, cloudIn]) spring.step(dt);
     if (sky && cloudIn.value > 0.7) owed += dt * (pressed === 'pour' ? 110 : 16);
@@ -143,7 +149,30 @@ export default function field(svg, signal) {
       ground[i] = clamp(ground[i] + by * near, HIGHEST, LOWEST);
     }
   }
-  const aim = ({ x, y }) => { svg.style.cursor = y > ground[column(x)] - 8 ? 'grab' : 'none'; };
+  const isSky = ({ x, y }) => y <= ground[column(x)] - 8;
+  const onCloud = ({ x, y }) => Math.abs(x - cloudX.value) < CLOUD.half + by.slack / 2 && Math.abs(y - CLOUD.y) < CLOUD.high + by.slack / 2;
+  const aim = (point) => { svg.style.cursor = isSky(point) ? 'none' : 'grab'; };
+
+  /** Rain where the pointer is, for a while after it has gone. */
+  function pour() {
+    clearTimeout(shower);
+    pressed = 'pour';
+    shower = setTimeout(() => {
+      pointer = null;
+      pressed = null;
+    }, SHOWER);
+    wake();
+  }
+  /** The ground gives way under a tap. */
+  function sink({ x }) {
+    let sunk = 0;
+    story(signal, () => tween(HOLLOW.ms, (t) => {
+      const deep = HOLLOW.deep * t * (2 - t);
+      dig({ x, y: ground[column(x)] + deep - sunk });
+      sunk = deep;
+      wake();
+    }, signal));
+  }
 
   onEnd(signal, () => {
     clearTimeout(shower);
@@ -158,10 +187,12 @@ export default function field(svg, signal) {
     rain.remove();
   });
   draw();
+  wake();
 
   return {
     move(point) {
-      if (!pointer) cloudX.jump(point.x);
+      if (by.finger && pressed === 'pour') point = { x: point.x + start.grip, y: point.y };
+      else if (!pointer) cloudX.jump(point.x);
       const last = pointer;
       pointer = point;
       if (pressed === 'dig') {
@@ -172,14 +203,23 @@ export default function field(svg, signal) {
       wake();
     },
     down(point) {
-      pointer = point;
-      pressed = point.y > ground[column(point.x)] - 8 ? 'dig' : 'pour';
+      clearTimeout(shower);
+      start = { ...point, grip: by.finger && onCloud(point) ? cloudX.value - point.x : 0 };
+      pointer = { x: point.x + start.grip, y: point.y };
+      pressed = isSky(point) ? 'pour' : 'dig';
       if (pressed === 'dig') svg.style.cursor = 'grabbing';
       wake();
     },
     up(point) {
+      const tapped = by.finger && Math.hypot(point.x - start.x, point.y - start.y) < TAP;
+      if (tapped && pressed === 'pour') {
+        pour();
+        return;
+      }
+      if (tapped) sink(point);
       pressed = null;
-      aim(point);
+      if (by.finger) pointer = null;
+      else aim(point);
     },
     leave() {
       pointer = null;
@@ -187,14 +227,17 @@ export default function field(svg, signal) {
     },
     /** A shower over the field, each one a little further on. */
     act() {
-      clearTimeout(shower);
       pointer = { x: 60 + ((pointer?.x ?? cloudX.value) + 47) % 200, y: 40 };
-      pressed = 'pour';
-      shower = setTimeout(() => {
-        pointer = null;
-        pressed = null;
-      }, SHOWER);
-      wake();
+      pour();
+    },
+    reach(point) {
+      if (onCloud(point)) return 'hold';
+      return isSky(point) ? 'tap' : 'surface';
+    },
+    /** The cloud, across the field. */
+    hint() {
+      const x = cloudX.value;
+      return { path: [{ x, y: CLOUD.y }, { x: x < 160 ? 214 : 96, y: CLOUD.y }] };
     },
   };
 }

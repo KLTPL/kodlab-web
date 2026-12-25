@@ -110,6 +110,11 @@ export function mountLabSwipe(list) {
 
   list.addEventListener('touchmove', (event) => {
     if (!drag) return;
+    // Something in a plate has the finger (lab-finger.js).
+    if (event.defaultPrevented && !drag.hold) {
+      release(event);
+      return;
+    }
     const [{ clientX: x, clientY: y }] = event.touches;
     // The first move says whose the finger is, and it cannot be told twice.
     drag.ours ??= isSideways(x - drag.x, y - drag.y);

@@ -1,7 +1,8 @@
 // Dotknij obrazu as a toy: the pointer is the finger. What it passes over trembles and rings; after the first press
-// the painting also sounds, each thing in its own voice; a double press on a thing opens its description.
+// the painting also sounds, each thing in its own voice; a double press on a thing opens its description. Under a real
+// finger the drawn one stays where it was left.
 
-import { bell, chirp, hum, unlock, wood } from './voices.js';
+import { bell, chirp, hum, isAudible, unlock, wood } from './voices.js';
 import { clamp, loop, onEnd } from '../motion/live.js';
 import { Spring } from '../motion/spring.js';
 
@@ -14,7 +15,7 @@ const THINGS = [
   { name: 'birds', at: [158, 57], reach: 15, play: chirp },
 ];
 
-export default function painting(svg, signal) {
+export default function painting(svg, signal, by) {
   const finger = svg.querySelector('.finger');
   const bubble = svg.querySelector('.bubble');
   const birds = [...svg.querySelectorAll(':scope > path.thin')].at(-1);
@@ -44,7 +45,7 @@ export default function painting(svg, signal) {
         .finished.then(() => ring.remove(), (error) => { if (error.name !== 'AbortError') throw error; });
     }
     nodes[thing.name].animate([0, 1.6, -1.6, 1.4, -1.4, 0.8, -0.8, 0].map((dx) => ({ translate: `${dx * (0.6 + strength)}px 0` })), 380);
-    if (audible) thing.play();
+    if (audible && (strength || isAudible())) thing.play();
   }
 
   /** The description, its tail at the thing. */
@@ -85,8 +86,8 @@ export default function painting(svg, signal) {
     },
     down(point) {
       if (!follow(point)) return;
-      unlock();
-      audible = true;
+      if (!by.hand) unlock();
+      audible = !by.hand;
       press.jump(1);
       press.target = 0;
       wake();
@@ -112,6 +113,17 @@ export default function painting(svg, signal) {
       touch(thing, 1);
       describe(thing);
       last = { name: thing.name, time: 0 };
+    },
+    up() {
+      // An iPhone lets a page sound only from the end of a touch on.
+      if (by.finger && audible) unlock();
+    },
+    reach: (point) => (inside(point) ? 'surface' : undefined),
+    /** The drawn finger, over everything there is to touch. */
+    hint() {
+      const [tree, sun, birds] = THINGS.map(({ at: [px, py] }) => ({ x: px, y: py }));
+      const from = { x: x.value, y: y.value };
+      return { path: from.x < birds.x ? [from, birds, sun] : [from, birds, tree] };
     },
     leave() {
       on = null;

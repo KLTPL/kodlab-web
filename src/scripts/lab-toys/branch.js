@@ -1,6 +1,7 @@
 // OpenMerge as a toy: the pointer pulls a branch out of the project's line. Each press leaves a commit where the
 // branch has been pulled to; after the second both are ticked off, the branch dives back into the line, and its reward
 // flies to the person who wrote it, onto their pile. Then the history moves along and a new branch can be pulled.
+// On a touch screen the loose end stands out by itself: a finger takes it, and leaves the commit where it lets go.
 
 import { clamp, loop, mix, onEnd, play, story, tween, wait } from '../motion/live.js';
 import { Spring } from '../motion/spring.js';
@@ -16,6 +17,7 @@ const TICK = 38; // how far above its commit a tick stands
 const [HIGH, LOW] = [72, 130];
 const BOUNDS = [[116, 184], [150, 222]];
 const APART = 34;
+const OUT_THERE = { x: 40, y: -30 }; // from the last commit to the loose end that waits for a finger
 const POP = { duration: 420, easing: 'cubic-bezier(0.3, 1.5, 0.5, 1)', fill: 'both' };
 const IN = [{ scale: 0, opacity: 0 }, { scale: 1, opacity: 1 }];
 const OUT = [{ scale: 1, opacity: 1 }, { scale: 0.5, opacity: 0 }];
@@ -28,7 +30,7 @@ const coin = ({ x, y }) => `<g transform="translate(${x} ${y})"><g class="coin p
 const reach = (from, to) => ` C${(from.x + to.x) / 2} ${from.y} ${(from.x + to.x) / 2} ${to.y} ${to.x} ${to.y}`;
 const smooth = (t) => t * t * (3 - 2 * t);
 
-export default function branch(svg, signal) {
+export default function branch(svg, signal, by) {
   const [person, paid] = [svg.querySelector('.person'), svg.querySelector('.coin').parentElement];
   const told = [...svg.querySelectorAll('.out, .back, .commit')];
   for (const check of svg.querySelectorAll('.check')) told.push(check.parentElement);
@@ -43,6 +45,7 @@ export default function branch(svg, signal) {
   const [x, y] = [new Spring({ response: 0.28, damping: 0.86, value: FORK.x }), new Spring({ response: 0.28, damping: 0.86, value: FORK.y })];
   let commits = [];
   let pointer = null;
+  let held = false; // a finger has the loose end
   let merging = true;
 
   const ends = () => [FORK, ...commits];
@@ -63,14 +66,21 @@ export default function branch(svg, signal) {
     const [from, to] = BOUNDS[commits.length];
     return { x: clamp(point.x, commits.length ? Math.max(from, commits[0].x + APART) : from, to), y: clamp(point.y, HIGH, LOW) };
   }
+  /** Where the loose end belongs now. */
+  function loose() {
+    const last = ends().at(-1);
+    if (pointer) return spotFor(pointer);
+    return by.finger ? spotFor({ x: last.x + OUT_THERE.x, y: last.y + OUT_THERE.y }) : last;
+  }
   function pull() {
     if (merging) return;
-    const end = pointer ? spotFor(pointer) : ends().at(-1);
+    const end = loose();
     [x.target, y.target] = [end.x, end.y];
     // The commit to be rides on the loose end.
     const next = marks.querySelector('.toy-next');
-    if (pointer && !next) marks.insertAdjacentHTML('beforeend', '<g class="toy-next"><circle class="pop" r="4.5" /></g>');
-    else if (!pointer) next?.remove();
+    const shows = pointer || by.finger;
+    if (shows && !next) marks.insertAdjacentHTML('beforeend', `<g class="toy-next"><circle class="pop${by.finger ? ' commit' : ''}" r="${by.finger ? 7 : 4.5}" /></g>`);
+    else if (!shows) next?.remove();
     draw();
     wake();
   }
@@ -177,6 +187,15 @@ export default function branch(svg, signal) {
       pull();
     },
     down(point) {
+      if (merging) return;
+      held = by.finger;
+      if (held) this.move(point);
+      else commit(spotFor(point));
+    },
+    up(point) {
+      if (!held) return;
+      held = false;
+      pointer = null;
       if (!merging) commit(spotFor(point));
     },
     leave() {
@@ -186,6 +205,15 @@ export default function branch(svg, signal) {
     /** The next commit, a little further along. */
     act() {
       if (!merging) commit(spotFor(commits.length ? { x: commits[0].x + 48, y: commits[0].y } : { x: 136, y: 96 }));
+    },
+    reach(point) {
+      if (merging) return undefined;
+      return Math.hypot(point.x - x.value, point.y - y.value) < Math.max(18, by.slack * 1.4) ? 'hold' : 'tap';
+    },
+    hint() {
+      if (merging) return null;
+      const from = loose();
+      return { path: [from, spotFor({ x: from.x + 26, y: from.y - 34 })] };
     },
   };
 }
