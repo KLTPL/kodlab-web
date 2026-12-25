@@ -2,7 +2,8 @@
 // pointer. It follows on a critically damped spring (damping 1, response 0.3 s: it trails a little
 // and never overshoots) and leans into horizontal motion around the pointer. Keyboard focus on a
 // row's link opens it over that row. Decorative: the row already says everything the card shows,
-// so the card is aria-hidden. Styles: src/styles/site-work.css.
+// so the card is aria-hidden. Styles: src/styles/site-work.css. Unless the visitor asked for less
+// motion, the card is made of paper, which bends a little as it travels: paper.js draws it.
 
 const RESPONSE = 0.3;
 const OMEGA = (2 * Math.PI) / RESPONSE;
@@ -86,9 +87,11 @@ export function mountPeek(table) {
     near.disconnect();
     if (!pointer.matches) return;
     rows.forEach((row, index) => loadShot(row, layers[index]));
+    import('./paper.js').then(({ default: makePaper }) => { paper = makePaper({ peek, card, layers, hand: { x, y } }); });
   }, { rootMargin: '100% 0px' });
   near.observe(table);
 
+  let paper = null;
   const x = { x: 0, v: 0 };
   const y = { x: 0, v: 0 };
   const target = { x: 0, y: 0 };
@@ -114,9 +117,13 @@ export function mountPeek(table) {
       step(x, target.x, dt);
       step(y, target.y, dt);
     }
-    render();
     const resting = Math.abs(x.x - target.x) < 0.1 && Math.abs(y.x - target.y) < 0.1
       && Math.abs(x.v) < 1 && Math.abs(y.v) < 1;
+    if (resting) {
+      Object.assign(x, { x: target.x, v: 0 });
+      Object.assign(y, { x: target.y, v: 0 });
+    }
+    render();
     frame = resting ? 0 : requestAnimationFrame(tick);
   }
 
@@ -143,21 +150,25 @@ export function mountPeek(table) {
     setBrowseTime(layers[index]);
     layers[index].setAttribute('data-active', '');
     current = index;
+    if (peek.classList.contains('is-paper')) paper.show(index);
   }
 
   function open(row, clientX, clientY) {
     if (!usable()) return;
     const opening = !peek.hasAttribute('data-open');
+    if (opening) peek.classList.toggle('is-paper', Boolean(paper) && !calm.matches);
     show(rows.indexOf(row));
     // A fresh card appears at the pointer and grows from it, instead of flying in from its last spot.
     aim(clientX, clientY, opening);
     peek.toggleAttribute('data-open', true);
+    if (opening && peek.classList.contains('is-paper')) paper.open();
   }
 
   function close() {
     peek.removeAttribute('data-open');
     layers[current]?.removeAttribute('data-active');
     current = -1;
+    paper?.close();
   }
 
   // Scrolling slides rows under a resting pointer, and the browser reports that as hovering.

@@ -131,6 +131,10 @@
     scale: 1;
   }
 
+  /* The same card as a sheet of paper that bends (src/scripts/paper.js): the plain one keeps its place. */
+  & .peek-paper { position: absolute; visibility: hidden; }
+  & .peek.is-paper .peek-card { visibility: hidden; }
+
   & .peek-stack { display: grid; }
 
   & .peek-layer {
