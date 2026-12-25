@@ -1,6 +1,6 @@
 /*
-  The poster wall (src/scripts/wall.js), on desktop: every slide as a poster on one grey wall. The posters are the
-  slides themselves, moved by the script; the labels under them are links that cover them.
+  The poster wall (src/scripts/wall.js), on desktop and on phones: every slide as a poster on one grey wall. The posters
+  are the slides themselves, moved by the script; the labels under them are links that cover them.
 */
 
 .wall-button {
@@ -26,6 +26,17 @@
 
   &:hover svg { scale: 1.2; }
   &:focus-visible { outline: 3px solid currentColor; outline-offset: -5px; }
+
+  /* Phones: the bottom corner has text on half of the slides, the top one on O mnie alone (src/scripts/wall.js). The icon
+     ends at the slides' margin, level with their first line. */
+  @media (width < 36rem) {
+    inset: calc(var(--pad) - 0.75rem) calc(var(--pad) - 0.75rem) auto auto;
+    -webkit-tap-highlight-color: transparent;
+
+    & svg { transition: scale 0.15s ease; }
+    &:hover svg { scale: 1; }
+    &:active svg { scale: 0.85; }
+  }
 
   /* It comes in where the hint at the hero's foot was (src/scripts/slides.js), after the visitor's first move. */
   :root:not(.has-moved) &, &.is-away {
@@ -68,6 +79,11 @@
   & .reveal:not(.is-seen) { opacity: 0.6; filter: none; transition: none; }
 }
 
+/* A phone scrolls <body> (site-phone.css), which has to stand still while the posters hang, and not snap to them. */
+@media (width < 36rem) {
+  :root.is-built.has-wall body { overflow: hidden; scroll-snap-type: none; }
+}
+
 .wall-back {
   position: fixed;
   inset: 0;
@@ -87,8 +103,12 @@
   inset: 0;
   z-index: 12;
 
+  /* A finger that slides over the posters moves nothing. */
+  touch-action: pinch-zoom;
+
   & a {
     position: absolute;
+    -webkit-tap-highlight-color: transparent;
     cursor: zoom-in;
     color: #000;
     font: 600 0.9375rem/1.2 Archivo, "Arial Narrow", Arial, sans-serif;

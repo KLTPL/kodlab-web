@@ -4,7 +4,8 @@
 // back into it as it draws near: only the one it flies to is ever large, so only that one is painted at full size.
 // The shadows are one small canvas scaled up: blurred edges need no more, and the compositor moves it like a picture.
 
-import { pageTop } from './scroll-spring.js';
+import { topOf } from './jump.js';
+import { scroller } from './motion/live.js';
 
 const COLUMNS = 3;
 const ROWS = 2;
@@ -23,6 +24,7 @@ export function createPosters(nodes, footer, canvas) {
   let size = { width: 0, height: 0 };
   let fit = { scale: 1, x: 0, y: 0 };
   let near = 0; // the poster the camera comes from or flies to
+  let scrolled = 0; // how far the page is, which stands still behind the wall
 
   /** How much of the other posters shows in a view. */
   function clarity({ z }) {
@@ -36,6 +38,7 @@ export function createPosters(nodes, footer, canvas) {
 
   /** Reads the page. `current` is the poster in view. */
   function measure(current) {
+    scrolled = scroller().scrollTop;
     size = { width: document.documentElement.clientWidth, height: innerHeight };
     const { width, height } = size;
     const [margin, gap] = [width * MARGIN, width * GAP];
@@ -47,12 +50,12 @@ export function createPosters(nodes, footer, canvas) {
       y: (height - (ROWS * height * scale + (ROWS - 1) * rowGap)) / 2,
     };
     posters = nodes.map((node, index) => {
-      const top = pageTop(node);
+      const top = topOf(node);
       const last = index === nodes.length - 1;
       const room = Math.max(0, node.offsetHeight + (last ? footer.offsetHeight : 0) - height);
-      const start = index === current ? Math.min(Math.max(0, scrollY - top), room) : 0; // where on the slide its poster begins
+      const start = index === current ? Math.min(Math.max(0, scrolled - top), room) : 0; // where on the slide its poster begins
       const pieces = [{ node, top, below: Math.max(0, node.offsetHeight - height - start) }];
-      if (last && start + height > node.offsetHeight + 1) pieces.push({ node: footer, top: pageTop(footer), below: 0 });
+      if (last && start + height > node.offsetHeight + 1) pieces.push({ node: footer, top: topOf(footer), below: 0 });
       const [col, row] = [index % COLUMNS, Math.floor(index / COLUMNS)];
       return { top, start, pieces, at: { x: col * (width + gap / scale), y: row * (height + rowGap / scale) }, lift: 0 };
     });
@@ -63,7 +66,7 @@ export function createPosters(nodes, footer, canvas) {
     const lift = 1 + poster.lift * z;
     const x = tx + s * poster.at.x - ((lift - 1) * s * size.width) / 2;
     const y = ty + s * poster.at.y - ((lift - 1) * s * size.height) / 2 + s * lift * (top - poster.top - poster.start);
-    return `translate(${x.toFixed(3)}px, ${(y - (top - scrollY)).toFixed(3)}px) scale(${(s * lift).toFixed(6)})`;
+    return `translate(${x.toFixed(3)}px, ${(y - (top - scrolled)).toFixed(3)}px) scale(${(s * lift).toFixed(6)})`;
   }
   const shade = ({ s, tx, ty }) => `translate(${(tx - s * SHADOW.room).toFixed(3)}px, ${(ty - s * SHADOW.room).toFixed(3)}px) scale(${(s * SHADOW.by).toFixed(6)})`;
 

@@ -1,20 +1,22 @@
-// The poster wall, on desktop: step back and every slide hangs on one wall, the real slides, still running; pick one and
-// walk up to it. It takes the place of links to the sections: the button in the corner comes once the visitor has moved
-// on from the hero, so at first there is one way through the page, down. The 0 key does the same as the button.
+// The poster wall, on desktop and on phones: step back and every slide hangs on one wall, the real slides, still running;
+// pick one and walk up to it. On desktop it takes the place of links to the sections: the button in the corner comes once
+// the visitor has moved on from the hero, so at first there is one way through the page, down. The 0 key does the same as
+// the button. A phone keeps the links, and its button stands in the top corner, which the slides leave free.
 // A slide not yet visited hangs as it waits, before its entrance, which plays when the visitor walks up to it
 // (arrivals.js): nothing is missed by looking at the wall first.
 // Its links are the navigation's own, one over each poster, with its name on the wall below it like a museum label.
 // The camera: wall-camera.js. The posters: wall-posters.js. Styles: src/styles/site-wall.css.
 
 import { hold } from './arrivals.js';
-import { calm, onEnd, slides, story, whileBuilt } from './motion/live.js';
-import { pageTop } from './scroll-spring.js';
+import { topOf } from './jump.js';
+import { calm, onEnd, phone, scroller, slides, story, whileBuilt } from './motion/live.js';
 import { atRest, DESKTOP } from './slides.js';
 import { createCamera } from './wall-camera.js';
 import { createPosters } from './wall-posters.js';
 
 const root = document.documentElement;
-const desktop = matchMedia(DESKTOP);
+/** Tablets have slides taller than their screen, and links to them. */
+const hangs = matchMedia(`${DESKTOP}, ${phone.media}`);
 /** How long a flight waits before it moves, in ms: the browser paints the posters at the size they will have meanwhile. */
 const READY = 70;
 const ICON = '<svg viewBox="0 0 20 13" aria-hidden="true"><path d="M0 0h6v6H0zM7 0h6v6H7zM14 0h6v6h-6zM0 7h6v6H0zM7 7h6v6H7zM14 7h6v6h-6z"/></svg>';
@@ -24,15 +26,29 @@ export function mountWall(nav) {
   whileBuilt((live) => {
     let mounted = null;
     const update = () => {
-      if (desktop.matches === Boolean(mounted)) return;
+      if (hangs.matches === Boolean(mounted)) return;
       mounted?.abort(new DOMException('No room for the wall', 'AbortError'));
-      mounted = desktop.matches ? new AbortController() : null;
+      mounted = hangs.matches ? new AbortController() : null;
       if (mounted) create(nav, AbortSignal.any([live, mounted.signal]));
     };
-    desktop.addEventListener('change', update, { signal: live });
+    hangs.addEventListener('change', update, { signal: live });
     update();
   });
 }
+
+/** Resolves once a page that a finger has set going stands still. */
+async function atStop() {
+  const frame = () => new Promise(requestAnimationFrame);
+  let last;
+  do {
+    last = scroller().scrollTop;
+    await frame();
+    await frame();
+  } while (scroller().scrollTop !== last);
+}
+const jumpTo = (top) => scroller().scrollTo({ top, behavior: 'instant' });
+/** The wall is up, or down again (bar-color.js). */
+const tell = () => document.dispatchEvent(new Event('kodlab:wall'));
 
 function create(nav, signal) {
   const nodes = slides();
@@ -107,6 +123,7 @@ function create(nav, signal) {
     camera.wall = posters.fit;
     camera.stand(posters.at(current));
     layLinks();
+    tell();
   }
   /**
    * On the wall the slides are pictures: nothing in them can be pressed or focused. Set once the camera flies, which the
@@ -140,11 +157,14 @@ function create(nav, signal) {
     for (const node of [document.querySelector('.intro'), document.querySelector('#strona')]) node.inert = false;
     // The posters are slides again from the next frame on, and only the frame after knows which of them is in view.
     const letGo = release;
-    requestAnimationFrame(() => requestAnimationFrame(letGo));
+    requestAnimationFrame(() => {
+      tell();
+      requestAnimationFrame(letGo);
+    });
   }
 
   async function stepBack(byKeyboard) {
-    await atRest();
+    await (phone.matches ? atStop() : atRest());
     if (signal.aborted || open) return;
     interrupt();
     open = true;
@@ -172,7 +192,7 @@ function create(nav, signal) {
     if (!calm.matches && !await fly(index)) return;
     const top = posters.scrollOf(index);
     takeDown();
-    scrollTo({ top, behavior: 'instant' });
+    jumpTo(top);
     focus(index);
   }
   const toButton = () => button.focus({ preventScroll: true, focusVisible: false });
@@ -234,20 +254,23 @@ function create(nav, signal) {
   addEventListener('resize', () => {
     if (!hung) return;
     takeDown();
-    scrollTo({ top: pageTop(nodes[current]), behavior: 'instant' });
+    jumpTo(topOf(nodes[current]));
   }, { signal });
 
   // The button's colour is the text's on whatever slide lies under it. Over the footer it makes room for the page's
-  // corner (peel.js).
+  // corner (peel.js), and on a phone for the one headline that runs into its own.
   let line = null;
   const watch = () => {
     line?.disconnect();
+    const taken = phone.matches ? [footer, document.querySelector('#o-mnie')] : [footer];
     line = new IntersectionObserver((entries) => {
-      for (const { isIntersecting, target } of entries) {
-        if (target === footer) button.classList.toggle('is-away', isIntersecting);
-        else if (isIntersecting) button.style.color = getComputedStyle(target).color;
+      for (const { target } of entries.filter(({ isIntersecting }) => isIntersecting)) {
+        button.classList.toggle('is-away', taken.includes(target));
+        if (!taken.includes(target)) button.style.color = getComputedStyle(target).color;
+        // On desktop slides.js says so.
+        if (phone.matches && target !== nodes[0]) root.classList.add('has-moved');
       }
-    }, { rootMargin: `-${innerHeight - 24}px 0px -23px` });
+    }, { rootMargin: phone.matches ? `-23px 0px -${innerHeight - 24}px` : `-${innerHeight - 24}px 0px -23px` });
     for (const node of [...nodes, footer]) line.observe(node);
   };
   watch();

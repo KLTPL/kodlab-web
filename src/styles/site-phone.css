@@ -9,7 +9,12 @@
 @media (width < 36rem) {
   /* A hundredth of the screen's height: Firefox on Android gets `dvh` wrong here, so src/scripts/screen-height.js
      measures it; this is the fallback until it has. */
-  :root { --vh: 1dvh; }
+  :root {
+    --vh: 1dvh;
+    /* What the button to the poster wall (site-wall.css) leaves of a headline's first line. The longest line, in ems of
+       its own size, in either language, is what a headline divides it by. */
+    --beside-wall: (100vw - 2 * var(--pad) - 2.25rem);
+  }
 
   /* One swipe moves one slide, as a wheel gesture does on the desktop (src/scripts/slides.js), and every slide is
      exactly one screen. Phone browsers slide their address bar away when the page scrolls down and bring it back on
@@ -171,7 +176,7 @@
 
     &#realizacje h2 {
       max-inline-size: none;
-      font-size: clamp(1.75rem, 5 * var(--vh), 2.75rem);
+      font-size: clamp(1.75rem, min(5 * var(--vh), var(--beside-wall) / 8.7), 2.75rem);
     }
 
     & .work tbody tr {
@@ -233,7 +238,7 @@
       --rows-gap: clamp(1rem, 4 * var(--vh), 1.75rem);
     }
 
-    & .lab-head h2 { font-size: clamp(2rem, 6.5 * var(--vh), 2.5rem); }
+    & .lab-head h2 { font-size: clamp(1.9rem, min(6.5 * var(--vh), var(--beside-wall) / 8.1), 2.5rem); }
 
     /* The arrows sit beside the lede, over the track, and take no height from it. */
     & .lab-head { position: relative; }

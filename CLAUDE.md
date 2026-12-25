@@ -61,9 +61,10 @@ design, so:
   `touch-action: pan-y` and cancels the pointer, unless its first `touchmove` is prevented; whatever a finger drags
   needs this; `follow()` asks at that first move whether the finger is the page's). WebGL and the bigger parts are
   imported when their slide is near, and each has a plain fallback.
-- `wall.js` (+ `wall-camera.js`, `wall-posters.js`): on desktop, the button in the corner or the 0 key steps back to all
-  slides hanging on one wall; pick one and walk up to it. It replaces the nav's section links there; phones and touch
-  screens keep the links. `jump.js`: section links, Home and End travel in one blurred brushstroke.
+- `wall.js` (+ `wall-camera.js`, `wall-posters.js`): on desktop and on phones, the button in the corner or the 0 key steps
+  back to all slides hanging on one wall; pick one and walk up to it. On desktop it replaces the nav's section links;
+  phones keep the links, and have the button in the top right corner: every slide's first line leaves it free
+  (`--beside-wall` in `site-phone.css`) but O mnie's, where the button steps aside. Tablets have no wall. `jump.js`: section links, Home and End travel in one blurred brushstroke.
 - `wordmark/ink.js` + `gel.js`: the hero's name is wet ink, a blue and a red plate slipping apart. It lands with a ripple,
   the pointer drags it, a press (`ink-touch.js`: a finger or the mouse's button) dents it and lets a ripple go as it
   lifts, and it trails behind a page that scrolls. A finger that rests first or goes sideways drags it; a swipe is the
