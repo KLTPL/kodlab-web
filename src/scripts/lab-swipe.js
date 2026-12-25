@@ -25,10 +25,10 @@ export function mountLabSwipe(list) {
   let glide = 0;
   let heading = null; // the plate an arrow is taking the track to
 
-  /** Where the track stands when each plate is in place. */
+  /** Where the track stands when each plate is in place, wherever it flies now (lab-deal.js). */
   function stops() {
-    const first = list.firstElementChild.getBoundingClientRect().left;
-    return [...list.children].map((plate) => plate.getBoundingClientRect().left - first);
+    const first = list.firstElementChild.offsetLeft;
+    return [...list.children].map((plate) => plate.offsetLeft - first);
   }
 
   function nearest(at, left) {

@@ -256,6 +256,9 @@
 
       &.is-swiping { scroll-snap-type: none; }
 
+      /* The pile's tilted cards and their shadow (src/scripts/lab-deal.js) reach past the track's edges, which would cut them. */
+      &.has-pile { margin-block: -1.5rem -4rem; padding-block: 1.5rem 4rem; }
+
       &::-webkit-scrollbar { display: none; }
 
       & li {
