@@ -137,8 +137,14 @@
 :root.is-touching-down {
   &::view-transition-group(*) { animation-duration: calc(0.45s * var(--ts, 1)); }
 
+  /* The raw page lies on top, a white sheet: the design under it must not blend into it, or its colours show
+     through the black text. */
+  &::view-transition-new(root) { mix-blend-mode: normal; }
+
   &::view-transition-old(root) {
     display: block;
+    z-index: 1;
+    background: #fff;
     mix-blend-mode: normal;
     mask-image: linear-gradient(to top, transparent 40%, #000 60%);
     mask-size: 100% 250%;
