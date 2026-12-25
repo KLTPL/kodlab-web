@@ -51,16 +51,20 @@ export function touchInk(signal, { h1, turned, gel, at, wake, drag, drop }) {
   h1.addEventListener('pointerdown', (event) => {
     if (event.pointerType !== 'mouse' || event.button || document.documentElement.classList.contains('has-wall')) return;
     h1.setPointerCapture(event.pointerId);
+    h1.style.cursor = 'grabbing';
     pressAt(event);
   }, { signal });
   h1.addEventListener('pointermove', (event) => {
     if (event.pointerType === 'mouse' && h1.hasPointerCapture(event.pointerId)) pressAt(event);
   }, { signal, passive: true });
   h1.addEventListener('lostpointercapture', () => {
+    h1.style.cursor = 'grab';
     gel.lift();
     wake();
   }, { signal });
-  // A press plays with the name, and does not select it.
+  // A press plays with the name, and does not select it: a hand says so, in place of the text's cursor.
+  h1.style.cursor = 'grab';
+  onEnd(signal, () => h1.style.removeProperty('cursor'));
   h1.addEventListener('mousedown', (event) => {
     if (event.button) return;
     event.preventDefault();
