@@ -66,6 +66,9 @@ export const en: Copy = {
   contact: {
     heading: "Done.",
     text: "We’ve built this site, so now it’s time for yours. Tell me what you need.",
+    copy: "Copy the address",
+    copied: "Copied.",
+    refused: "It could not be copied. The address is selected.",
   },
   footer: {
     taxId: "NIP (Polish tax ID)",

@@ -71,7 +71,8 @@ export interface Copy {
     reel: readonly string[];
     text: Lines;
   };
-  contact: { heading: string; text: string };
+  /** `copy` is what the built page's button over the address does; `copied` is what its letters say once it is done. */
+  contact: { heading: string; text: string; copy: string; copied: string; refused: string };
   footer: { taxId: string; phone: string; privacy: string; source: string; unbuild: string };
   notFound: { title: string; text: string; back: string };
   /** How this language names itself, in the other one's switch. */

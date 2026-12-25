@@ -12,6 +12,7 @@ import { mountOfferPencil } from './offer-pencil.js';
 import { mountLab } from './lab.js';
 import { mountLabSwipe } from './lab-swipe.js';
 import { mountAboutReel } from './about-reel.js';
+import { mountContact } from './contact.js';
 import { mountLedeType } from './lede-type.js';
 import { mountScreenHeight } from './screen-height.js';
 import { mountPullRefresh } from './pull-refresh.js';
@@ -66,6 +67,7 @@ mountOfferPencil(document.querySelector('#oferta'));
 mountLab(document.querySelector('.lab'));
 mountLabSwipe(document.querySelector('.lab'));
 mountAboutReel(document.querySelector('#o-mnie'));
+mountContact(document.querySelector('#kontakt'));
 mountLedeType(document.querySelector('.lede'));
 
 // The name's wet ink comes with the first pointer over the hero.

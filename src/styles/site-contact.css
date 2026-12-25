@@ -1,0 +1,70 @@
+/*
+  Kontakt's moving parts (src/scripts/contact.js): the string the address stands on with the copies of its letters, and
+  the button over the address. They are there only on the built page. The slide itself: site-slides.css.
+*/
+
+.is-built #kontakt {
+  position: relative;
+
+  /* The string is its underline. */
+  &.has-strings .email a { text-decoration: none; }
+  &.is-ringing .email a { color: transparent; }
+  &:not(.is-ringing) .strings > span { visibility: hidden; }
+
+  & .strings {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+
+    & svg {
+      position: absolute;
+      inset: 0;
+      inline-size: 100%;
+      block-size: 100%;
+      overflow: visible;
+      fill: none;
+      stroke: currentColor;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* A letter: a point on the line, and the letter standing on it. */
+    & > span { position: absolute; inline-size: 0; block-size: 0; white-space: pre; will-change: translate, rotate; }
+    & > span > span { position: absolute; inset-inline-start: 0; line-height: 1; }
+  }
+
+  /* Over the address, and as big. Its label stands at the address's top right corner. */
+  & .copy {
+    grid-area: 3 / 1 / auto / -1;
+    position: relative;
+    z-index: 1;
+    min-block-size: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: 700 1.125rem/1.45 var(--sans);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent; /* the string answers */
+
+    &:focus-visible { outline: 3px solid; outline-offset: 0.75rem; }
+
+    & > span {
+      position: absolute;
+      inset: auto 0 calc(100% + 0.5rem) auto;
+      display: flex;
+      align-items: center;
+      gap: 0.4em;
+      transition: opacity 0.2s ease;
+    }
+
+    & svg { inline-size: 1.25em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    @media (hover: hover) { &:hover > span { text-decoration: underline; text-underline-offset: 0.2em; } }
+  }
+
+  &.is-copied .copy > span { opacity: 0; }
+  & .stamp { position: absolute; z-index: 2; pointer-events: none; }
+  & .copy-status { position: absolute; margin: 0; clip-path: inset(50%); }
+
+  @media (width < 48rem) { & .copy { grid-row: 4; } }
+}

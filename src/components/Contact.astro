@@ -10,6 +10,14 @@ const { contact } = copy(Astro.currentLocale);
   <h2 id="kontakt-tytul"><span>{contact.heading}</span></h2>
   <p>{contact.text}</p>
   <p class="email"><a href="mailto:kontakt@kodlab.pl"><span>kontakt@</span><span>kodlab.pl</span></a></p>
+  <!-- On the built page this button lies over the address (src/scripts/contact/copy.js). -->
+  <template>
+    <button type="button" class="copy"><span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15a2 2 0 0 1-1-1.7V6a2 2 0 0 1 2-2h7.3A2 2 0 0 1 15 5" /></svg>
+      {contact.copy}
+    </span></button>
+    <p class="copy-status" role="status" data-copied={contact.copied} data-refused={contact.refused}></p>
+  </template>
   <ul class="elsewhere">
     <li><a href="tel:+48510026152">510&nbsp;026&nbsp;152</a></li>
     <li><a href="https://www.linkedin.com/in/kacper-lebiedzinski-kodlab/">LinkedIn</a></li>
