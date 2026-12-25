@@ -199,6 +199,8 @@ export async function restore(fontsReady) {
 
 /** Takes the CSS away again: the whole document is shown as raw HTML, ready to be rebuilt. */
 export function unbuild() {
+  // While the page is still this tall: Firefox would go on showing where the shorter one cuts the scroll off.
+  scrollTo({ top: 0, behavior: 'instant' });
   root.classList.remove(...STEPS);
   for (const part of parts) part.classList.remove('is-styled');
   el.nav.hidden = true;
