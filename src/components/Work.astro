@@ -1,5 +1,6 @@
 ---
-// Client sites as a giant index; src/scripts/peek.js adds the hover preview from `data-shot`.
+// Client sites as a giant index; src/scripts/peek.js adds the hover preview from `data-shot`. A browser that translates
+// the page leaves names and addresses alone (`translate="no"`).
 import { clients } from "../data/clients";
 import { copy, langOf, pick } from "../i18n";
 
@@ -20,9 +21,9 @@ const [year, client, scope, address, status] = work.columns;
         clients.map((client) => (
           <tr class={client.offline ? "is-offline" : undefined} data-shot={client.shot}>
             <td>{client.year}</td>
-            <th scope="row">{client.url ? <a href={client.url}>{client.name}</a> : client.name}</th>
+            <th scope="row" translate="no">{client.url ? <a href={client.url}>{client.name}</a> : client.name}</th>
             <td>{pick(client.scope, lang)}</td>
-            <td>{client.address}</td>
+            <td translate="no">{client.address}</td>
             <td>{pick(client.status, lang)}</td>
           </tr>
         ))

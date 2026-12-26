@@ -16,6 +16,7 @@
   background: none;
   color: inherit;
   cursor: pointer;
+  touch-action: manipulation; /* two quick taps must not zoom the page */
   transition: opacity 0.4s ease, visibility 0.4s;
 
   & svg {

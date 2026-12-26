@@ -57,6 +57,7 @@
   cursor: pointer;
   touch-action: manipulation;
 
+  @media (hover: hover) { &:hover { text-decoration-thickness: 0.12em; } }
   &[hidden] { display: none; }
 }
 

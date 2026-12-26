@@ -179,6 +179,12 @@
     padding: 0;
     font-weight: 700;
     list-style: none;
+
+    /* Larger to a finger than they look. */
+    @media (hover: none) {
+      & a { position: relative; }
+      & a::after { content: ""; position: absolute; inset: -0.75rem -0.5rem; }
+    }
   }
 
   @media (width < 48rem) {
