@@ -136,6 +136,13 @@
 
     & .code { text-align: end; }
     & .code a { font-weight: 600; }
+
+    /* Small print, larger to a finger: up to the text over it. Under it the plate ends, and on phones the track, which
+       must not get anything to scroll down to. */
+    @media (hover: none) {
+      & .code a { position: relative; }
+      & .code a::after { content: ""; position: absolute; inset: -0.85rem -0.2rem 0; }
+    }
   }
 
   & .lab-model {

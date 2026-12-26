@@ -9,6 +9,9 @@
      window and spills past it as far as the window reaches (src/scripts/lab-models/index.js). */
   overflow: hidden;
 
+  /* Quick taps play with it, and must not zoom the page. On phones the track says what a finger may do (site-phone.css). */
+  @media (hover: none) and (width >= 36rem) { touch-action: manipulation; }
+
   & svg {
     position: absolute;
     inset: 0;

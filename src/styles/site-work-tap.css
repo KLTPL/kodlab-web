@@ -11,6 +11,7 @@
   @media (hover: none), (width < 36rem) {
     & .work tbody tr {
       cursor: pointer;
+      touch-action: manipulation; /* opened and closed again quickly, a row must not zoom the page */
       -webkit-tap-highlight-color: transparent;
     }
 
