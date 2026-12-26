@@ -118,7 +118,8 @@ export function mountAboutReel(section) {
    * takes its place from the baselines.
    */
   function measure() {
-    if (state === 'off') return;
+    // On the poster wall the slide is scaled down; measured again once it is back (below).
+    if (state === 'off' || document.documentElement.classList.contains('has-wall')) return;
     const text = textBox(line);
     const box = section.getBoundingClientRect();
     const style = getComputedStyle(line);
@@ -220,6 +221,9 @@ export function mountAboutReel(section) {
     if (state === 'playing') set('done');
     else measure();
   }).observe(line);
+  document.addEventListener('kodlab:wall', () => {
+    if (state === 'armed') measure();
+  });
 
   calm.addEventListener('change', () => {
     if (state !== 'done') arm();
