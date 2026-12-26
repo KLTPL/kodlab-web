@@ -94,6 +94,9 @@
       align-items: start;
       gap: 0.125rem;
       margin: 0;
+
+      /* A button centres its text; beside narrow links it wraps. */
+      & .unbuild { text-align: start; }
     }
 
     & .lede {
