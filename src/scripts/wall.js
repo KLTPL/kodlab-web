@@ -5,6 +5,7 @@
 // A slide not yet visited hangs as it waits, before its entrance, which plays when the visitor walks up to it
 // (arrivals.js): nothing is missed by looking at the wall first.
 // Its links are the navigation's own, one over each poster, with its name on the wall below it like a museum label.
+// A dot before the name marks a slide the visitor has not been to (wall-visits.js).
 // The camera: wall-camera.js. The posters: wall-posters.js. Styles: src/styles/site-wall.css.
 
 import { hold } from './arrivals.js';
@@ -13,6 +14,7 @@ import { calm, onEnd, phone, scroller, slides, story, whileBuilt } from './motio
 import { atRest, DESKTOP } from './slides.js';
 import { createCamera } from './wall-camera.js';
 import { createPosters } from './wall-posters.js';
+import { watchVisits } from './wall-visits.js';
 
 const root = document.documentElement;
 /** Tablets have slides taller than their screen, and links to them. */
@@ -77,6 +79,7 @@ function create(nav, signal) {
     return link;
   });
   document.body.append(button);
+  const visits = watchVisits(signal);
 
   const camera = createCamera();
   const posters = createPosters(nodes, footer, back.firstElementChild);
@@ -116,6 +119,14 @@ function create(nav, signal) {
     current = Math.max(0, nodes.findLastIndex((node) => node.getBoundingClientRect().top <= innerHeight / 2));
     release = hold();
     hung = true;
+    // The one in view counts, however short the stop.
+    visits.visit(current);
+    for (const [index, link] of links.entries()) {
+      const isNew = !visits.has(index);
+      link.classList.toggle('is-new', isNew);
+      if (isNew) link.setAttribute('aria-label', `${link.textContent}, ${nav.dataset.unvisited}`);
+      else link.removeAttribute('aria-label');
+    }
     // The scrollbar goes, and leaves its room, or everything would shift.
     root.style.scrollbarGutter = innerWidth > root.clientWidth ? 'stable' : '';
     root.classList.add('has-wall');

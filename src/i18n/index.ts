@@ -32,6 +32,8 @@ export interface Copy {
     rebuild: string;
     /** Names the button that shows every slide on one wall (src/scripts/wall.js), and that wall. */
     wall: string;
+    /** Said after a slide's name on the wall, for its dot: the visitor has not been there yet. */
+    unvisited: string;
     /** The raw page's greeting. */
     lede: string;
     /** "… ->", the button, "<-" */

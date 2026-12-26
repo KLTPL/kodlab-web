@@ -63,6 +63,7 @@ design, so:
   imported when their slide is near, and each has a plain fallback.
 - `wall.js` (+ `wall-camera.js`, `wall-posters.js`): on desktop and on phones, the button in the corner or the 0 key steps
   back to all slides hanging on one wall; pick one and walk up to it. It replaces the nav's section links;
+  a dot before a name marks a slide that has not filled the screen yet (`wall-visits.js`, kept per tab by `remember.js`);
   phones have the button in the top right corner: every slide's first line leaves it free
   (`--beside-wall` in `site-phone.css`) but O mnie's, where the button steps aside. Tablets have no wall, and keep the links. `swipe-hint.js`: with the links gone,
   an arrow at the phone hero's foot says there is more below, until the first swipe. `jump.js`: section links, Home and End travel in one blurred brushstroke.

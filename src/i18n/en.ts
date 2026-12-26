@@ -17,6 +17,7 @@ export const en: Copy = {
     nav: { oferta: "Services", realizacje: "Work", lab: "Lab", oMnie: "About", kontakt: "Contact" },
     rebuild: "Build from scratch",
     wall: "All slides",
+    unvisited: "not visited yet",
     lede: "Hi, I’m Kacper. This is my website.",
     trigger: ["You need to help me build it ->", "Build it", "<-"],
     ledeBuilt: ["Hi, I’m Kacper.", "I build websites...", "and more."],
