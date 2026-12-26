@@ -65,9 +65,28 @@
     @media (hover: hover) { &:hover > span { text-decoration: underline; text-underline-offset: 0.2em; } }
   }
 
-  &.is-copied .copy > span { opacity: 0; }
+  &:is(.is-copied, .is-refused) .copy > span { opacity: 0; }
   & .stamp { position: absolute; z-index: 2; pointer-events: none; }
   & .copy-status { position: absolute; margin: 0; clip-path: inset(50%); }
+
+  /* Copying was refused: the news stands where the label does, and the selected address under the button can be reached. */
+  &.is-refused {
+    & .copy { pointer-events: none; }
+    & .email a { color: inherit; -webkit-user-select: all; user-select: all; }
+    /* The letters that ring are as white as the marker: the address's own show through it. */
+    & .strings > span { visibility: hidden; }
+
+    & .copy-status {
+      grid-area: 3 / 1 / auto / -1;
+      inset: auto 0 calc(100% + 1rem) auto; /* clear of the button's focus ring */
+      max-inline-size: 100%;
+      clip-path: none;
+      font: 700 1.125rem/1.45 var(--sans);
+      text-align: end;
+      text-wrap: balance;
+      @media (width < 48rem) { grid-row: 4; }
+    }
+  }
 
   @media (width < 48rem) { & .copy { grid-row: 4; } }
 }

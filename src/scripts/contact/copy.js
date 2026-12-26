@@ -1,6 +1,7 @@
 // The address on Kontakt is a copy button. On the raw page it is a mail link; once the page is built, a button lies over
 // it, the giant letters turn over one after another to say it is copied, and turn back. The button and its words are the
-// <template> in src/components/Contact.astro. Where copying is refused, the address is selected instead, to be copied by hand.
+// <template> in src/components/Contact.astro. Where copying is refused, the address is selected instead, to be copied by hand:
+// the slide says so in the label's place, and the button lets the pointer through to the address (site-contact.css).
 
 import { calm, onEnd, story, wait } from '../motion/live.js';
 import { keepStill } from '../motion/touch.js';
@@ -13,6 +14,8 @@ const STAGGER = 16;
 /** How long the word stands before the address comes back, and how long screen readers can find it. */
 const HOLD = 1300;
 const TOLD = 2500;
+/** A refusal stands longer: it is there to be read, and the address to be copied. */
+const REFUSED = 5000;
 const LAND = 'cubic-bezier(0.2, 0.8, 0.3, 1.25)';
 /** A finger that moves further than this many px plucks the address, and does not copy it. */
 const TAP = 10;
@@ -21,24 +24,31 @@ export function mountCopy(signal, section, strings) {
   const email = section.querySelector('.email');
   const link = email.querySelector('a');
   const { href } = link;
+  const address = href.replace('mailto:', '');
   const parts = section.querySelector('template').content.cloneNode(true);
   const button = parts.querySelector('button');
   const status = parts.querySelector('[role="status"]');
+  let told = 0;
   link.removeAttribute('href');
   email.after(parts);
   onEnd(signal, () => {
     link.href = href;
     button.remove();
     status.remove();
+    clearTimeout(told);
+    section.classList.remove('is-refused');
   });
 
-  let told = 0;
-  function tell(message) {
+  function tell(message, refused = false) {
     clearTimeout(told);
+    section.classList.toggle('is-refused', refused);
     // A screen reader may skip what it has just said: a no-break space more makes it another message.
     status.textContent = status.dataset.last === message ? `${message}\u00A0` : message;
     status.dataset.last = status.textContent;
-    told = setTimeout(() => { status.textContent = ''; }, TOLD);
+    told = setTimeout(() => {
+      status.textContent = '';
+      section.classList.remove('is-refused');
+    }, refused ? REFUSED : TOLD);
   }
 
   /** The word as it will stand: in the address's letters, as wide as the address. */
@@ -90,10 +100,10 @@ export function mountCopy(signal, section, strings) {
     // The keyboard's click (0) comes without a press before it.
     if (plucked && detail > 0) return;
     try {
-      await navigator.clipboard.writeText(href.replace('mailto:', ''));
+      await navigator.clipboard.writeText(address);
     } catch {
       getSelection().selectAllChildren(link);
-      tell(status.dataset.refused);
+      tell(status.dataset.refused, true);
       return;
     }
     tell(status.dataset.copied);
@@ -105,6 +115,13 @@ export function mountCopy(signal, section, strings) {
     saying.abort(new DOMException('Said', 'AbortError'));
     saying = null;
   });
+
+  // On a phone the address is two lines, and copied by hand it would keep the break between them.
+  document.addEventListener('copy', (event) => {
+    if (String(getSelection()).replace(/\s/g, '') !== address) return;
+    event.clipboardData.setData('text/plain', address);
+    event.preventDefault();
+  }, { signal });
 
   // The page stays where it is while the address is plucked.
   keepStill(signal, button);
