@@ -100,7 +100,9 @@
       grid-column: 2;
       grid-row: 2;
       align-self: end;
-      margin: 0;
+      /* Its last line stands level with the K's foot, which ends short of the name's box by the letter's own margin
+         (0.0152 of the length, as in site.css). The line's box reaches 0.24em below its baseline. */
+      margin: 0 0 calc(0.0152 * var(--len) - 0.24em);
       font-size: 1.125rem;
       line-height: 1.15;
       letter-spacing: -0.01em;
