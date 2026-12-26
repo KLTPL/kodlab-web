@@ -1,12 +1,13 @@
 // The Lab plates: each project acts out what it does in a small line drawing (src/scripts/lab-models/). When its plate
 // has come to the visitor (arrivals.js), dealt from the pile on desktop (lab-deal.js), a drawing tells its story once, a
-// few seconds long, and rests on its last frame. From then on it is the visitor's to play with (lab-toys.js); on a touch
-// screen a hand says so (lab-hand.js).
+// few seconds long, and rests on its last frame. From then on it is the visitor's to play with (lab-toys.js); a hand says
+// so, on a touch screen in each (lab-hand.js), with a mouse in one of them (lab-demo.js).
 // Drawings that arrive together start a beat apart. With reduced motion every drawing simply shows its last frame.
 // Styles: src/styles/site-lab.css.
 
 import { entrance } from './arrivals.js';
 import { mountDeal } from './lab-deal.js';
+import { mountDemo } from './lab-demo.js';
 import { createTimeline } from './lab-timeline.js';
 import { loadToys, mountToy } from './lab-toys.js';
 import { MODELS } from './lab-models/index.js';
@@ -38,7 +39,7 @@ function inFront(box, signal) {
 
 export function mountLab(list) {
   const landing = mountDeal(list);
-  for (const li of list.querySelectorAll('li[data-model]')) mountPlate(li, landing);
+  mountDemo(list, [...list.querySelectorAll('li[data-model]')].map((li) => mountPlate(li, landing)));
 
   // On a phone the plates are a sideways track (site-phone.css). Safari re-snaps it as the design goes on and the
   // drawings come in, and can settle on a later plate: until the visitor moves the track, it stays on the first.
@@ -109,4 +110,5 @@ function mountPlate(li, landing) {
   arm();
   entrance(box, { share: SHOWN, play: tell, rewind: arm });
   calm.addEventListener('change', () => { if (calm.matches) arm(); });
+  return Object.assign(plate, { demo: toy.demo });
 }

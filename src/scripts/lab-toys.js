@@ -5,7 +5,8 @@
 // The toys are fetched when the first story starts: the landing page does without them.
 
 import { withFinger } from './lab-finger.js';
-import { calm, touch } from './motion/live.js';
+import { showHand } from './lab-hand.js';
+import { calm, onEnd, touch } from './motion/live.js';
 
 // Scrolling slides plates under a resting pointer, and the browser reports that as a move onto them: only a move of the
 // mouse itself counts. A plate's own listener runs before this one, so it still sees where the pointer was.
@@ -20,7 +21,8 @@ export const loadToys = () => (toys ??= import('./lab-toys/index.js').then(({ TO
 
 /**
  * Lets the visitor play with one plate. `plate` is lab.js's: { li, box, model, state }, with `skip()` to end its story.
- * Returns `invite`, to be called once the story is over, and `end`, which puts the drawing back.
+ * Returns `invite`, to be called once the story is over, `demo`, which has the hand play once as a mouse would, and
+ * `end`, which puts the drawing back.
  */
 export function mountToy(plate, label) {
   const { li, box, model: { svg } } = plate;
@@ -119,5 +121,16 @@ export function mountToy(plate, label) {
   offer();
   calm.addEventListener('change', offer);
 
-  return { invite: () => finger.invite(life.signal), end };
+  /** Resolves once the hand has gone, which it does at the latest when `signal` ends. */
+  async function demo(signal) {
+    const { signal: here } = life;
+    const toy = await start();
+    if (!toy || signal.aborted || here.aborted) return;
+    byMouse();
+    const hand = showHand(svg, toy, by, here, { mouse: true });
+    onEnd(signal, hand.go);
+    await hand.gone;
+  }
+
+  return { invite: () => finger.invite(life.signal), demo, end };
 }

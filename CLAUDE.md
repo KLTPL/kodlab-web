@@ -90,7 +90,8 @@ design, so:
   `lab.js` + `lab-timeline.js` + `lab-models/`: each plate's line drawing acts its project out (a few seconds, once);
   then it is a toy (`lab-toys.js` + `lab-toys/`, one per project, by `data-model`), with a button for the keyboard. On a
   touch screen (`lab-finger.js`) a finger does what the mouse does, and a hand (`lab-hand.js`) plays each toy once and then
-  waits on what is loose in it: without it the drawings look like links. A drawing's markup is its last frame, so reduced motion just shows it. Windows take the height the screen leaves (up to 16:10) so both rows
+  waits on what is loose in it: without it the drawings look like links. With a mouse (`lab-demo.js`) the hand comes to one
+  drawing only, once the Lab is quiet, makes one move and goes; not to a visitor who has pressed a toy already. A drawing's markup is its last frame, so reduced motion just shows it. Windows take the height the screen leaves (up to 16:10) so both rows
   fit; drawings are 320 × 200 but only the band y 20–180 is sure to show, so keep what matters inside it. On phones
   the plates are a sideways track that `lab-swipe.js` moves one plate per swipe (the native fling skipped several) or per tap on its two arrows.
 - `about-reel.js`: the O mnie heading's last word reads "wczoraj."; once the line is fully in view a red pen

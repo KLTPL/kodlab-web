@@ -25,6 +25,7 @@ export interface By {
 /**
  * What a finger is shown: the hand comes to the path's first point, presses there, goes along the rest and lets go. The
  * toy answers it as it would a finger. One point is a tap. Then the hand waits at the first point of the next hint.
+ * With a mouse the hand plays one toy, as a mouse would, and goes (../lab-demo.js).
  */
 export interface Hint {
   path: Point[];
