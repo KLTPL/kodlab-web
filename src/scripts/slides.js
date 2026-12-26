@@ -127,6 +127,7 @@ export function mountSlides() {
   const KEYS = {
     ArrowDown: 1, PageDown: 1, ' ': 1,
     ArrowUp: -1, PageUp: -1,
+    ArrowRight: 1, ArrowLeft: -1, // as in a presentation
     Home: 'first', End: 'last',
   };
 
@@ -135,6 +136,8 @@ export function mountSlides() {
     let direction = KEYS[event.key];
     if (direction === undefined) return;
     if (event.target.closest?.('input, textarea, select, [contenteditable]')) return;
+    // Shift with a sideways arrow selects text.
+    if (event.shiftKey && ['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
     // Space presses a focused button; Shift+Space goes back, as in the browser.
     if (event.key === ' ') {
       if (event.target.closest?.('button, summary')) return;
