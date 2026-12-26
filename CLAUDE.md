@@ -75,8 +75,9 @@ design, so:
   hero lands (`build.js`). It is blank until the page is built, then a caret types it out, stops a second
   on "internetowe.", adds two dots and types "i nie tylko." below. The text is never changed: the untyped rest is
   a transparent CSS highlight, so lines never reflow and screen readers get the whole paragraph.
-- `slides.js`: on desktop (fine pointer, ≥ 64rem × 36rem, no reduced motion) one wheel/key gesture moves one
-  slide on a spring and sets `has-slides`; elsewhere CSS scroll snap applies (`site.css`; on phones mandatory,
+- `slides.js`: on desktop (fine pointer, ≥ 64rem × 36rem, no reduced motion) one wheel/key gesture (← → as well as ↑ ↓) moves one
+  slide on a spring and sets `has-slides`; until the first, a mouse rolls its wheel at the hero's foot, since the slides are
+  there to be played with; elsewhere CSS scroll snap applies (`site.css`; on phones mandatory,
   one slide per swipe, from `site-phone.css`). Resizing keeps the visitor on the slide they are on, and
   the page follows the keyboard's focus to another slide.
 - `offer-art.js` + `offer-art-layout.js`: the Oferta slide's SVG line art, laid out in JS from measured column

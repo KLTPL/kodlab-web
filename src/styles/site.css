@@ -128,14 +128,13 @@
   }
 }
 
-/* The hint at the hero's foot, bottom right: the arrow keys move a slide at a time (src/scripts/slides.js).
+/* The hint at the hero's foot, bottom right: a mouse, to scroll with and to play with (src/scripts/slides.js).
    It comes in after the build has settled and leaves after the first move. It takes no room of its own: on a short
    screen the hero has none to spare. */
 .slide-hint {
   position: absolute;
   inset: auto var(--pad) var(--pad) auto;
   display: flex;
-  gap: 0.25rem;
   margin: 0;
   transition: opacity 0.6s ease;
 
@@ -155,11 +154,20 @@
     stroke-linecap: round;
     stroke-linejoin: round;
   }
+
+  & .mouse { inline-size: 1.25rem; block-size: 2rem; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .slide-hint { transition-delay: 0.8s; }
   .slide-hint.is-leaving { transition-delay: 0s; }
+  /* Three turns, once the greeting beside it has typed itself out (src/scripts/lede-type.js); then it rests. */
+  .slide-hint .wheel { animation: wheel-turn 1.5s ease-in-out 7s 3; }
+}
+
+@keyframes wheel-turn {
+  50% { translate: 0 7px; opacity: 0; }
+  50.01% { translate: 0 -2px; opacity: 0; }
 }
 
 /* Each part of the page switches its design on by itself: the build styles them one at a time,

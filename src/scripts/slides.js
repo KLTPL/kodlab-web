@@ -5,8 +5,9 @@
 // for its foot as well.
 // Touch screens, small windows and reduced motion keep the browser's own scrolling (with the CSS
 // snap points in site.css).
-// While the slides are on, a hint at the hero's foot says so, until the visitor first moves a slide; then the way to the
-// poster wall takes its place (wall.js).
+// While the slides are on, a mouse at the hero's foot rolls its wheel, until the visitor first moves a slide; then the way
+// to the poster wall takes its place (wall.js). A mouse and not the arrow keys, which work as well: most of what there is
+// to play with on the slides takes one.
 
 import { sweepTo } from './jump.js';
 import { isZoomed } from './screen-height.js';
@@ -43,11 +44,8 @@ export function mountSlides() {
     if (hinted || hint) return;
     hint = document.createElement('p');
     hint.className = 'slide-hint';
-    // The arrows already do what they always do; the hint only tells sighted visitors how far they go.
     hint.setAttribute('aria-hidden', 'true');
-    // An arrow up and an arrow down, drawn in a 24 unit box.
-    hint.innerHTML = ['M12 20V4M5 11l7-7 7 7', 'M12 4v16M5 13l7 7 7-7']
-      .map((d) => `<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`).join('');
+    hint.innerHTML = '<svg class="mouse" viewBox="0 0 20 32"><rect x="0.75" y="0.75" width="18.5" height="30.5" rx="9.25"/><path class="wheel" d="M10 7v5"/></svg>';
     document.querySelector('.intro').append(hint);
   }
 
