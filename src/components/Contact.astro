@@ -18,7 +18,8 @@ const { contact } = copy(Astro.currentLocale);
     </span></button>
     <p class="copy-status" role="status" data-copied={contact.copied} data-refused={contact.refused}></p>
   </template>
-  <ul class="elsewhere">
+  <!-- Safari takes a list without markers for no list, unless the role says so. -->
+  <ul class="elsewhere" role="list">
     <li><a href="tel:+48510026152">510&nbsp;026&nbsp;152</a></li>
     <li><a href="https://www.linkedin.com/in/kacper-lebiedzinski-kodlab/">LinkedIn</a></li>
     <li><a href="https://github.com/KLTPL">GitHub</a></li>
