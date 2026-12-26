@@ -153,6 +153,11 @@ changes). Fonts are self-hosted Archivo (`src/fonts/`, no Google requests).
 - Client screenshots (`public/img/work/*.webp`, used by `peek.js`): rewrite and blur phone numbers, e-mail
   addresses and other people's names before capture. Sites that are offline are captured from their repos' dev
   servers.
+- The live site sends a Content-Security-Policy (`public/_headers`) that blocks whatever comes from another domain:
+  analytics, embeds, web fonts, a form service. `pnpm dev` and `pnpm preview` send no headers, so what it blocks works
+  locally and breaks only on the live site. Allow a new origin there first, and test with a server that sends the
+  headers of `dist/_headers`. A script written into the page is allowed by its hash, worked out at every build
+  (`src/integrations/csp-hash.mjs`); inline handlers (`onclick="…"`) are blocked.
 - Motion on the built page is timed (about a second), triggered by scrolling into view (through `entrance()`), never
   scroll-linked. Each slide has one trick of its own; do not repeat one slide's trick on another.
   Keep reduced-motion paths working: each module has one.
