@@ -1,7 +1,8 @@
 // Personal projects for the "Lab" slide, newest first. Each plate acts its project out in a small
 // line drawing: `model` names it in src/scripts/lab-models/. A name that is the same in every language is a plain
 // string; text is written in each (src/i18n/). Keep every description no longer than the Polish one: the plates'
-// height budgets (site-lab.css, site-phone.css) assume it.
+// height budgets (site-lab.css, site-phone.css) assume it. Non-breaking spaces ( ) keep one-letter Polish words with the
+// word after them, as in src/i18n/pl.ts.
 
 import type { Localized } from "../i18n";
 
@@ -37,7 +38,7 @@ export const lab: LabProject[] = [
     },
     when: { pl: "Teraz, w kole Solvro", en: "Now, at Solvro" },
     description: {
-      pl: "Zapisy i organizacja wydarzeń studenckich na Politechnice Wrocławskiej. Dołączyłem do zespołu: frontend i backend.",
+      pl: "Zapisy i organizacja wydarzeń studenckich na Politechnice Wrocławskiej. Dołączyłem do zespołu: frontend i backend.",
       en: "Sign-ups and organisation for student events at Wrocław Tech. I joined the team: frontend and backend.",
     },
     stack: "Next.js, NestJS.",
@@ -51,7 +52,7 @@ export const lab: LabProject[] = [
     code: "https://github.com/KLTPL/HydroSoil-hacknation2026",
     when: "HackNation 2026",
     description: {
-      pl: "Rolnik podaje numer działki, a po pół minuty widzi, dokąd ucieka z niej woda i gdzie ją zatrzymać.",
+      pl: "Rolnik podaje numer działki, a po pół minuty widzi, dokąd ucieka z niej woda i gdzie ją zatrzymać.",
       en: "A farmer enters a plot number and in 30 seconds sees where water runs off it and where to stop it.",
     },
     stack: "Python, TypeScript.",
@@ -64,7 +65,7 @@ export const lab: LabProject[] = [
     code: "https://github.com/KLTPL/warcabownik",
     when: "Solvro, 2026",
     description: {
-      pl: "Warcaby online na żywo, także z botem, który nauczył się grać metodą prób i błędów.",
+      pl: "Warcaby online na żywo, także z botem, który nauczył się grać metodą prób i błędów.",
       en: "Live online checkers, also against a bot that learned to play by trial and error.",
     },
     stack: "React, NestJS, PyTorch.",
@@ -77,7 +78,7 @@ export const lab: LabProject[] = [
     code: "https://github.com/HackYeah2026-Pro-Coding/open-merge-fullstack",
     when: "HackYeah 2026",
     description: {
-      pl: "Płatne zadania w projektach open source. AI ocenia poprawkę, a po jej przyjęciu autor od razu dostaje nagrodę.",
+      pl: "Płatne zadania w projektach open source. AI ocenia poprawkę, a po jej przyjęciu autor od razu dostaje nagrodę.",
       en: "Paid tasks in open-source projects. AI reviews the fix; once it is merged, the author gets paid right away.",
     },
     stack: "TypeScript, Rust, Solana.",
@@ -89,7 +90,7 @@ export const lab: LabProject[] = [
     code: "https://github.com/KLTPL/Dotknij-obrazu",
     when: "BEST Hacks 2026, Code For Culture",
     description: {
-      pl: "Niewidomi poznają obraz dotykiem: obiekt pod palcem gra swój dźwięk, krawędzie wibrują, a podwójne stuknięcie czyta opis.",
+      pl: "Niewidomi poznają obraz dotykiem: obiekt pod palcem gra swój dźwięk, krawędzie wibrują, a podwójne stuknięcie czyta opis.",
       en: "Blind people explore a painting by touch: each object plays its sound, edges vibrate, a double tap reads its description.",
     },
     stack: "React Native.",
@@ -102,7 +103,7 @@ export const lab: LabProject[] = [
     code: "https://github.com/KLTPL/chess-game",
     when: "2022–2024",
     description: {
-      pl: "Gra w szachy pisana ręcznie od zera: zasady, konta, zaproszenia i ruchy przeciwnika na żywo.",
+      pl: "Gra w szachy pisana ręcznie od zera: zasady, konta, zaproszenia i ruchy przeciwnika na żywo.",
       en: "Chess written by hand from scratch: rules, accounts, invites and the opponent’s moves, live.",
     },
     stack: "TypeScript, Astro, PostgreSQL.",
@@ -115,7 +116,7 @@ export const lab: LabProject[] = [
     code: "https://github.com/KLTPL/graph-algorithms-visualisation",
     when: "2023",
     description: {
-      pl: "Wizualizacja, która krok po kroku pokazuje, jak BFS, DFS i algorytm Dijkstry szukają drogi w grafie.",
+      pl: "Wizualizacja, która krok po kroku pokazuje, jak BFS, DFS i algorytm Dijkstry szukają drogi w grafie.",
       en: "A step-by-step visualisation of how BFS, DFS and Dijkstra’s algorithm find a path through a graph.",
     },
     stack: "TypeScript, React.",
