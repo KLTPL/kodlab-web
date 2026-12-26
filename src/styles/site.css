@@ -210,5 +210,7 @@ main > .is-styled {
   font-size: 0.9375rem;
 
   & p { margin: 0; }
+  /* The address and the phone number, one under the other: 24px apart, so that neither is tapped for the other. */
+  & p:first-child { line-height: 1.6; }
   & .unbuild { color: inherit; }
 }

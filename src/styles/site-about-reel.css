@@ -68,3 +68,9 @@
   & .reel { visibility: visible; }
   & h2 > span:last-child, & h2 > span:last-child::selection { color: transparent; }
 }
+
+/* High contrast: the browser would paint the red strokes in the page's own colour, over the letters they cross, and lay
+   a plate behind the wrong words that cuts the line above (as in site-slides.css). */
+@media (forced-colors: active) {
+  .is-styled :is(.reel, .reel-mark) { color: CanvasText; forced-color-adjust: none; }
+}

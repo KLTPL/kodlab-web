@@ -61,6 +61,7 @@ function create(nav, signal) {
   button.innerHTML = ICON;
   const back = document.createElement('div');
   back.className = 'wall-back';
+  back.setAttribute('aria-hidden', 'true');
   back.append(document.createElement('canvas'));
   const labels = document.createElement('nav');
   labels.className = 'wall';
