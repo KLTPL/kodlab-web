@@ -129,10 +129,11 @@
 }
 
 /* The hint at the hero's foot, bottom right: the arrow keys move a slide at a time (src/scripts/slides.js).
-   It comes in after the build has settled and leaves after the first move. */
+   It comes in after the build has settled and leaves after the first move. It takes no room of its own: on a short
+   screen the hero has none to spare. */
 .slide-hint {
-  align-self: end;
-  justify-self: end;
+  position: absolute;
+  inset: auto var(--pad) var(--pad) auto;
   display: flex;
   gap: 0.25rem;
   margin: 0;
