@@ -1,5 +1,6 @@
 // @ts-check
 import { defineConfig } from "astro/config";
+import cspHash from "./src/integrations/csp-hash.mjs";
 
 export default defineConfig({
   site: "https://kodlab.pl",
@@ -9,6 +10,7 @@ export default defineConfig({
   compressHTML: false,
   // Files as named in src/pages: en/404.astro must become en/404.html, the name Cloudflare Pages looks for.
   build: { format: "preserve" },
+  integrations: [cspHash()],
   // Polish at /, English at /en/: components read the page's language from Astro.currentLocale (src/i18n/).
   i18n: {
     locales: ["pl", "en"],
