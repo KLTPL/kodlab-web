@@ -1,3 +1,14 @@
+# The site loads nothing from anywhere else, and the policy holds it to that. The build puts the hash of the page's
+# inline script in its place in script-src (src/integrations/csp-hash.mjs). Styles may be inline: the peel
+# (src/scripts/peel.js) writes some into its shadow tree. HSTS starts at one day; once it has run live, make it a year
+# (31536000).
+/*
+  Content-Security-Policy: default-src 'none'; script-src 'self' 'inline-script-hashes'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+  X-Frame-Options: DENY
+  Cross-Origin-Opener-Policy: same-origin
+  Permissions-Policy: camera=(), geolocation=(), microphone=()
+  Strict-Transport-Security: max-age=86400
+
 # Astro puts a hash of the contents in every file name under /_astro/, so a changed file gets a
 # new name and these can be cached for good. The HTML and /img/ keep the default revalidation.
 /_astro/*

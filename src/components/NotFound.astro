@@ -16,8 +16,10 @@ const { notFound } = copy(lang);
     <title>{notFound.title}</title>
   </head>
   <body>
-    <h1>404</h1>
-    <p>{notFound.text}</p>
-    <p><a href={home(lang)}>{notFound.back}</a></p>
+    <main>
+      <h1>404</h1>
+      <p>{notFound.text}</p>
+      <p><a href={home(lang)}>{notFound.back}</a></p>
+    </main>
   </body>
 </html>

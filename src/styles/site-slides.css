@@ -106,6 +106,13 @@
       }
 
       & span:first-child { margin-block-end: max(0px, var(--descender-room) * 100% - var(--line-gap)); }
+
+      /* High contrast: the browser lays a plate behind each line of text, and the next line's cut the descenders off
+         this tight lockup. Without the plates it keeps the visitor's own colours. */
+      @media (forced-colors: active) {
+        color: CanvasText;
+        forced-color-adjust: none;
+      }
     }
   }
 

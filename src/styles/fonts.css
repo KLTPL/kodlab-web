@@ -1,8 +1,13 @@
 /*
   Archivo, self-hosted so the site makes no requests to Google (GDPR). One variable file per
-  subset covers every weight (100–900) and width (62–125%); latin-ext carries the Polish letters.
+  subset covers every weight (100–900) and width (62–125%); Polish has a file of its own.
   The browser downloads a file only when text uses it, and src/scripts/main.js asks for both
   while the visitor reads the raw page. Licence: src/fonts/OFL.txt.
+
+  archivo-polish holds only the Polish letters outside latin, an eighth of Google's latin-ext file. For letters of
+  another language, make it again with their code points added, here and in its unicode-range below:
+  pyftsubset archivo-latin-ext.woff2 --unicodes=U+0104-0107,U+0118-0119,U+0141-0144,U+015A-015B,U+0179-017C
+    --layout-features='*' --name-IDs='*' --flavor=woff2 --output-file=archivo-polish.woff2
 */
 @font-face {
   font-family: Archivo;
@@ -10,10 +15,8 @@
   font-weight: 100 900;
   font-stretch: 62% 125%;
   font-display: swap;
-  src: url("../fonts/archivo-latin-ext.woff2") format("woff2");
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308,
-    U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113,
-    U+2C60-2C7F, U+A720-A7FF;
+  src: url("../fonts/archivo-polish.woff2") format("woff2");
+  unicode-range: U+0104-0107, U+0118-0119, U+0141-0144, U+015A-015B, U+0179-017C;
 }
 
 @font-face {
