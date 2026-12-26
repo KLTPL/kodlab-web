@@ -1,7 +1,7 @@
 // The poster wall, on desktop and on phones: step back and every slide hangs on one wall, the real slides, still running;
 // pick one and walk up to it. On desktop it takes the place of links to the sections: the button in the corner comes once
 // the visitor has moved on from the hero, so at first there is one way through the page, down. The 0 key does the same as
-// the button. A phone keeps the links, and its button stands in the top corner, which the slides leave free.
+// the button. On a phone its button stands in the top corner, which the slides leave free.
 // A slide not yet visited hangs as it waits, before its entrance, which plays when the visitor walks up to it
 // (arrivals.js): nothing is missed by looking at the wall first.
 // Its links are the navigation's own, one over each poster, with its name on the wall below it like a museum label.

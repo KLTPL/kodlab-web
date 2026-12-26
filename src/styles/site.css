@@ -142,6 +142,9 @@
 
   &.is-leaving { opacity: 0; }
 
+  /* The phones' own (src/scripts/swipe-hint.js, site-phone.css). */
+  &.is-swipe { display: none; }
+
   & svg {
     inline-size: 1.5rem;
     block-size: 1.5rem;

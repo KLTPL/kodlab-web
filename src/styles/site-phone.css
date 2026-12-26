@@ -97,6 +97,19 @@
 
       /* A button centres its text; beside narrow links it wraps. */
       & .unbuild { text-align: start; }
+
+      /* The poster wall is the way to a section (src/scripts/wall.js), as on desktop; at first there is one way on, down. */
+      & a[href^="#"] { display: none; }
+    }
+
+    /* Beside the greeting's short last line, its tip on that line's baseline and its side on the margin. */
+    & .slide-hint.is-swipe {
+      display: flex;
+      grid-column: 2;
+      grid-row: 2;
+      margin: 0 -0.2rem calc(0.0152 * var(--len) - 0.17rem) 0;
+
+      & svg { inline-size: 1.25rem; block-size: 1.25rem; }
     }
 
     & .lede {
