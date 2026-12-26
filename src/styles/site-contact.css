@@ -50,7 +50,12 @@
     user-select: none; /* a long hold plucks as well: Safari would select the label */
     -webkit-tap-highlight-color: transparent; /* the string answers */
 
-    &:focus-visible { outline: 3px solid; outline-offset: 0.75rem; }
+    &:focus-visible {
+      outline: 3px solid;
+      outline-offset: 0.75rem;
+
+      & > span { inset-block-end: calc(100% + 1rem); } /* clear of the ring */
+    }
 
     & > span {
       position: absolute;
