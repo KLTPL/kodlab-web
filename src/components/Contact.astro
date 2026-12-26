@@ -1,6 +1,7 @@
 ---
 // The phone number goes without +48 in every language: at 320px wide the row has one pixel to spare, and the link
 // carries the country code.
+// <!--email_off--> keeps Cloudflare from rewriting the address into a link that only works with JavaScript.
 import { copy } from "../i18n";
 
 const { contact } = copy(Astro.currentLocale);
@@ -9,7 +10,7 @@ const { contact } = copy(Astro.currentLocale);
 <section id="kontakt" aria-labelledby="kontakt-tytul">
   <h2 id="kontakt-tytul"><span>{contact.heading}</span></h2>
   <p>{contact.text}</p>
-  <p class="email"><a href="mailto:kontakt@kodlab.pl"><span>kontakt@</span><span>kodlab.pl</span></a></p>
+  <!--email_off--><p class="email"><a href="mailto:kontakt@kodlab.pl"><span>kontakt@</span><span>kodlab.pl</span></a></p><!--/email_off-->
   <!-- On the built page this button lies over the address (src/scripts/contact/copy.js). -->
   <template>
     <button type="button" class="copy"><span>
