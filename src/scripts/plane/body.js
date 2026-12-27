@@ -23,7 +23,7 @@ export function makeBody() {
   const folds = [0, 0, 0, 0];
 
   return {
-    x, y, climb, off, far, air,
+    x, y, climb, roll, off, far, air,
     side: -1, // the way it faces: 1 right, -1 left
     /** Steps its springs, or in a flight, which says where it is itself, only those that turn it. */
     step(dt, flying) {

@@ -2,7 +2,7 @@
 // back and a dashed line shows the flight it would make, loops and all; let go and it flies that line, out of the slide.
 // The red pen marks the flight, as at school, and the plane comes back to be thrown again.
 // The hand: hand.js, on a button: grip.js. How it flies: flight.js. Its place: layout.js. How it moves: body.js. How it
-// looks: scene.js, model.js, line.js. The mark: grade.js.
+// looks: scene.js, model.js, line.js. The mark: grade.js. How it asks to be thrown: invite.js.
 
 import { topOf } from '../jump.js';
 import { loop, onEnd, scroller, story, wait } from '../motion/live.js';
@@ -12,15 +12,17 @@ import { along, plan, rate } from './flight.js';
 import { makeGrade } from './grade.js';
 import { makeGrip } from './grip.js';
 import { makeHand } from './hand.js';
+import { invite } from './invite.js';
 import { layout, NOSE } from './layout.js';
 import { makeScene } from './scene.js';
 
-/** How hard it is drawn back when it shows what it does, under the pointer, and by each click in turn. */
-const SHOWN = 0.62;
+/** How hard it is drawn back under the pointer, and by each click in turn. */
 const INVITED = 0.56;
 const CLICKS = [0.74, 0.58, 1];
-/** The hand's way of drawing it back, and a slower one to show it. */
-const [BACK, SLOWLY] = [0.34, 0.8];
+/** The hand's way of drawing it back. */
+const BACK = 0.34;
+/** How far it goes when it is drawn back by itself, as a share of the longest pull, and when it asks to be thrown. */
+const [NEAR, FAR] = [0.3, 0.55];
 
 /** Makes the plane over `section`. Null where there is no WebGL 2. */
 export function makePlane(live, section, { throw: name, ...marks }) {
@@ -29,8 +31,10 @@ export function makePlane(live, section, { throw: name, ...marks }) {
   const grade = makeGrade(live, section, marks);
   // Under a mouse, or found with the keyboard, it is drawn back a little and the line shows where a click sends it.
   const { grip, invited, fit, put } = makeGrip(live, section, name, () => {
-    // Drawn further back, it is showing or throwing itself.
-    if (state === 'resting' && drawn.target <= INVITED) drawBack(invited() ? INVITED : 0);
+    // It asks until the visitor comes to it. Otherwise, drawn further back, it is throwing itself.
+    if (state !== 'resting' || !(asking ? invited() : drawn.target <= INVITED)) return;
+    if (asking) anew();
+    drawBack(invited() ? INVITED : 0);
   });
 
   let state = 'away'; // away, folding, resting, held, flying, gone or returning
@@ -41,6 +45,7 @@ export function makePlane(live, section, { throw: name, ...marks }) {
   let swing = 0; // how far its nose was off its way when it was let go
   let caught = false; // the hand took it from the air
   let clicks = 0;
+  let asking = false; // to be thrown (invite.js)
   let folded = () => {};
   let came = false; // the visitor has seen it come, or would have, had there been room
   let run = new AbortController(); // of what it does by itself, until a hand takes it
@@ -67,6 +72,7 @@ export function makePlane(live, section, { throw: name, ...marks }) {
   function anew() {
     run.abort(new DOMException('Interrupted', 'AbortError'));
     run = new AbortController();
+    asking = false;
     return AbortSignal.any([live, run.signal]);
   }
 
@@ -151,7 +157,7 @@ export function makePlane(live, section, { throw: name, ...marks }) {
         body.point(aim.way.x, aim.way.y);
       }
     } else if (state === 'resting') {
-      const back = 0.3 * reach() * drawn.value;
+      const back = (asking ? FAR : NEAR) * reach() * drawn.value;
       [x.target, y.target] = [home.x - ahead.x * back, home.y - ahead.y * back];
       const taut = drawn.target > 0;
       out.target = taut ? 1 : 0;
@@ -190,15 +196,11 @@ export function makePlane(live, section, { throw: name, ...marks }) {
     });
   }
 
-  /** Shows what a pull does, once: it is drawn back, the line runs out, and it is not let go. */
-  function show() {
+  /** Asks to be thrown, until the visitor comes to it. */
+  function ask() {
     const signal = anew();
-    story(signal, async () => {
-      await wait(300, signal);
-      drawBack(SHOWN, SLOWLY);
-      await wait(1500, signal);
-      drawBack(invited() ? INVITED : 0, SLOWLY);
-    });
+    asking = true;
+    story(signal, () => invite(signal, section, body, drawBack));
   }
 
   const hand = makeHand(live, grip, {
@@ -281,7 +283,7 @@ export function makePlane(live, section, { throw: name, ...marks }) {
         folded = resolve;
         onEnd(signal, () => reject(signal.reason));
       });
-      if (!invited()) show();
+      if (!invited()) ask();
     },
     /** As before it came. */
     hide() {
